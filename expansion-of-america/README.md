@@ -1,19 +1,50 @@
-# The Expansion of America — data
+# The Expansion of America
 
-`states.json`: all 50 states, sorted by year of statehood. Each entry:
+A history of the country's political geography in heroic quatrains, read beside a map that keeps pace with it. The poem is on the left; the map on the right shows who held what at the point the reader has reached. Clicking a place lists the sections of the poem that concern it.
+
+## Files
+
+- `index.html` — the page: layout, styles, and script. No build step.
+- `poem.txt` — the poem, and the only file to edit when revising it. The page parses it on load.
+- `geo.js` — generated boundary data (`var GEO`). Do not edit by hand; rebuild with `build/build-geo.js`.
+- `build/build-geo.js` — generates `geo.js` from the source boundary dataset.
+- `states.json`, `images/` — source material, not loaded by the page: a paragraph on each state's path to statehood with a rank from 1 (most interesting) to 50, and for each state a historical illustration, a period map, and a flag. The paragraphs' lengths and ranks set the proportions of the poem.
+
+## The poem format
 
 ```
-{postal, name, rank, year, blurb, illustration, map, flag}
+# Title                     first "# " line only
+# I. Part Heading           every later "# " line
+## Section Heading
+@ 1845-12 · TX, MX · 1845   date · places · date as printed (optional)
+
+Four lines of verse,
+a blank line between stanzas.
 ```
 
-- `rank` — 1 (most interesting) to 50 (least), as ranked in the source doc; not otherwise used.
-- `blurb` — one paragraph on the state's path to statehood.
-- `illustration` / `map` / `flag` — paths into `images/`: a historical illustration or portrait, a period map, and the state flag, respectively.
+- **Date** is `YYYY` or `YYYY-MM`. It picks the map: the latest snapshot on or before that month (or before the end of that year, if no month is given). A section with no printed date shows the year.
+- **Places** are comma-separated tags: state postal codes, plus `DC PR GU PH CU AS VI CZ MP TT MX`. A click on that place offers a link to the section. A section may carry any number of tags, or none.
+- Sections appear in file order, which is chronological with one exception: "Plymouth and Massachusetts Bay" precedes "New Netherland" so that the two English colonies are introduced before the Dutch one that lay between them.
+- An HTML comment block (`<!-- … -->`) is ignored; the one under the title restates this format.
 
-## Provenance
+Cutting a section means deleting it from `poem.txt`; nothing else refers to it. Line numbers, the slider, and the place index are all derived on load.
 
-Sourced from a user-supplied doc ("State Origins Illustrated"), which paired each state with four images: a highlight map stamped with its admission year, a historical illustration, a period map, and its flag. The admission-year highlight map is **not** carried over here — the exhibit has its own interactive map for that — so each state keeps only the other three.
+## The map data
 
-## Not yet built
+`geo.js` holds one table of deduplicated shapes (SVG paths in an Albers USA projection, each with a label anchor), one table of polities (a label and a kind: state, organised territory, colony, Spanish, French, and so on), and a list of dated snapshots, each a list of shape–polity pairs.
 
-This is data prep only. The actual visualization (`index.html`: a map you scroll through time, states/territory changing as the US grew, hover for a state's story) hasn't been built yet.
+- **1789–1959**: Michael Porath's `us-history-maps` (github.com/poezn/us-history-maps), 141 GeoJSON snapshots made for his "Manifest Destiny" project and derived in turn from the maps in Wikipedia's "Territorial evolution of the United States". That repository carries no licence statement.
+- **1783–1787 and 1893**: derived from neighbouring snapshots in the same dataset by relabelling.
+- **1565–1777**: assembled by the build script from the same shapes. The 1789 and 1959 layers are overlaid to cut the continent into pieces, a hand-drawn polygon separates Plymouth from Massachusetts Bay, and each colonial date assigns pieces to polities. Colonies therefore appear in their modern outlines, not their charter limits, and claims are approximate.
+
+Indian nations' own boundaries are not drawn. Overseas possessions other than Alaska and Hawaiʻi are not drawn either; the page lists them under the map with their status at the date shown.
+
+## Rebuilding `geo.js`
+
+```
+git clone https://github.com/poezn/us-history-maps
+npm install mapshaper topojson-client polylabel
+node build/build-geo.js /path/to/us-history-maps/GeoJSON
+```
+
+The script writes `geo.js` beside `index.html`. Polity labels, kinds, and the colonial assignments all live in the script.
