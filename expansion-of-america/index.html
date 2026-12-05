@@ -121,11 +121,11 @@ svg.map{display:block;width:100%;height:100%}
 .pop .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--mid)}
 .pop .nil{font-size:13.5px;color:var(--mid);font-style:italic}
 
-.over{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:27px;align-items:center;align-content:flex-start}
-.over .lbl{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-right:2px}
-.chip{font-family:var(--sans);font-size:11.5px;border:1px solid var(--rule);background:var(--blank);padding:3px 8px 3px 6px;cursor:pointer}
-.chip .sw{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
-.chip:hover,.chip.hot{border-color:var(--accent);color:var(--accent)}
+/* the District and the places overseas, each in open water at its own scale (GEO.insets) */
+.ins{stroke:var(--mid);stroke-width:.4;stroke-opacity:.75;stroke-linejoin:round;transition:fill .45s ease}
+.ins-lead{fill:none;stroke:var(--mid);stroke-width:.5;pointer-events:none}
+.ins-coast{fill:none;stroke:var(--faint);stroke-width:.6;stroke-linejoin:round;pointer-events:none}
+.ins-hit{fill:transparent;stroke:none;cursor:pointer}
 .legend{display:flex;gap:3px 13px;flex-wrap:wrap;margin-top:8px;font-family:var(--sans);font-size:11.5px;color:var(--mid);min-height:19px;align-content:flex-start}
 .legend span{white-space:nowrap}
 .legend .sw.fade{width:24px;border:0;background:linear-gradient(90deg,var(--mid),rgba(107,95,71,0))}
@@ -137,7 +137,7 @@ svg.map{display:block;width:100%;height:100%}
   .nowyr{font-size:28px}.nowtt{font-size:15px}.now{height:28px;column-gap:10px}
   .pt,.pt.num{padding-left:2px;letter-spacing:0}
   .scrub{gap:5px;margin:5px 0 6px}.ctl{padding:5px 8px;font-size:10px}#play{min-width:4.6em}#fold{min-width:9.6em}
-  .legend{display:none}.over .lbl{display:none}
+  .legend{display:none}
   .body{margin-left:0}.stanza{white-space:normal;font-size:15.5px}.stanza .n{display:none}
   .sec{scroll-margin-top:53vh}
 }
@@ -178,12 +178,11 @@ svg.map{display:block;width:100%;height:100%}
         <pattern id="p-disp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="5" height="5" fill="#fbf7ec"/><rect width="1.6" height="5" fill="#8d8470"/></pattern>
         <pattern id="p-joint" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="7" height="7" fill="#cdd9ea"/><rect width="2.4" height="7" fill="#dba99f"/></pattern>
       </defs>
-      <g id="gUnd"></g><g id="gPoly"></g><g id="gOver"></g><g id="gLab"></g><g id="gHl"></g><g id="gHit"></g>
+      <g id="gUnd"></g><g id="gPoly"></g><g id="gOver"></g><g id="gIns"></g><g id="gLab"></g><g id="gHl"></g><g id="gHit"></g>
     </svg>
     <div class="tip" id="tip"></div>
     <div class="pop" id="pop" role="dialog" aria-label="This place in the poem"></div>
   </div>
-  <div class="over" id="over"></div>
   <div class="legend" id="legend"></div>
 </aside>
 
@@ -220,7 +219,8 @@ var KINDS = [
 ];
 var KIND = {}; KINDS.forEach(function (k) { KIND[k[0]] = k; });
 
-/* places off the map: [tag, short name, [fromYYYYMM, toYYYYMM, kind, status]...] */
+/* places drawn in insets (GEO.insets): [tag, short name, [fromYYYYMM, toYYYYMM, kind, status]...]; an inset shows
+   only while its place has a status here */
 var OVERSEAS = [
   ["DC", "D.C.", [179007, 999999, "terr", "Federal district: no state, no vote in Congress"]],
   ["CU", "Cuba", [189808, 190205, "unorg", "Under U.S. military occupation"], [190205, 193405, "disp", "Independent, under the Platt Amendment"]],
@@ -283,14 +283,16 @@ function parse(src) {
     "from the same shapes, so colonies appear in their modern outlines. A claim that outran any government (a charter running west “from sea to sea,” " +
     "Louisiana beyond the river, the north of New Spain and of Mexico, a colony’s back country before it was bought or settled) is drawn fading out; " +
     "a rival claim is hatched over the holder’s ground; a state that declared itself and was never recognized has a wavering edge. " +
-    "Indian nations’ own boundaries are not drawn.</p>");
+    "Indian nations’ own boundaries are not drawn. The District of Columbia and the places overseas are drawn in insets set in open water, " +
+    "each at its own scale, after Natural Earth’s coastlines; the insets are not to scale with the mainland or with one another, " +
+    "and the smallest islands are shown larger than they are.</p>");
   text.innerHTML = html.join("");
   SECS.forEach(function (s, i) { s.el = text.querySelector('[data-i="' + i + '"]'); });
   $("slider").max = SECS.length - 1;
 }
 
 /* ---------- the map ---------- */
-var map = $("map"), gUnd = $("gUnd"), gPoly = $("gPoly"), gOver = $("gOver"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
+var map = $("map"), gUnd = $("gUnd"), gPoly = $("gPoly"), gOver = $("gOver"), gIns = $("gIns"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
 map.setAttribute("viewBox", "0 0 " + GEO.w + " " + GEO.h);
 var polyEls = {}, overEls = {}, shownSnap = -1;
 Object.keys(GEO.modern).forEach(function (st) {            // invisible modern outlines: what a click on the map is "in"
@@ -352,6 +354,12 @@ function highlight(s) {
     if (!place && GEO.fx[f[2]]) el.style.stroke = grad("hl", f[2]);
     gHl.appendChild(el);
   });
+  insetsAt(s.ym).forEach(function (n) {    // and the insets it names, or a named group within one
+    if (s.places.indexOf(n.ins.tag) >= 0) gHl.appendChild(svg("path", { d: n.ins.hl || n.d, class: "hl" }));
+    (n.ins.parts || []).forEach(function (p) {
+      if (p.tag && s.places.indexOf(p.tag) >= 0) gHl.appendChild(svg("path", { d: p.hl, class: "hl" }));
+    });
+  });
 }
 
 function shortLabel(label, kind) {
@@ -409,30 +417,66 @@ function renderMap(si) {
     if (!l[3] && decl.some(function (e) { return e.isPointInFill(pt); })) return;
     drawLabel(l[0], l[1], l[2]);
   });
-  $("legend").innerHTML = legendHTML(si);
+}
+/* The insets showing at a date: those whose place then has a status, each with its shape for the date. */
+function insetsAt(ym) {
+  var st = {};
+  overseasAt(ym).forEach(function (o) { st[o.tag] = o; });
+  return GEO.insets.filter(function (n) { return st[n.tag]; }).map(function (n) {
+    var d = n.d.filter(function (x) { return ym >= x[0] && ym < x[1]; })[0];
+    return { ins: n, d: d ? d[2] : n.d[n.d.length - 1][2], kind: st[n.tag].kind, status: st[n.tag].status };
+  });
+}
+var shownIns = "";
+function renderInsets(s) {
+  var list = insetsAt(s.ym), sig = list.map(function (n) { return n.ins.tag + n.kind + n.d.length; }).join();
+  if (sig === shownIns) return;
+  shownIns = sig;
+  var old = {};
+  Array.prototype.forEach.call(gIns.querySelectorAll("path.ins"), function (e) { old[e.dataset.ins] = e; });
+  gIns.textContent = "";
+  list.forEach(function (n) {
+    var g = svg("g", {}), ins = n.ins, el = old[ins.tag];        // the same element, so that a change of status fades
+    if (ins.frame) g.appendChild(svg("path", { d: ins.frame, class: "ins-coast" }));
+    if (ins.lead) g.appendChild(svg("path", { d: ins.lead, class: "ins-lead" }));
+    if (!el) { el = svg("path", {}); el.dataset.ins = ins.tag; }
+    el.setAttribute("d", n.d); el.setAttribute("class", "ins k-" + n.kind);
+    g.appendChild(el);
+    ins.lab.forEach(function (l) {
+      var lines = l[3].split("|"), t = svg("text", { x: l[0], y: l[1], class: "lab", "font-size": l[2] });
+      lines.forEach(function (x, i) { var ts = svg("tspan", { x: l[0], dy: i ? l[2] * 1.08 : 0 }); ts.textContent = x; t.appendChild(ts); });
+      g.appendChild(t);
+    });
+    [{ box: ins.box }].concat(ins.parts || []).forEach(function (p, i) {   // what the pointer finds: the inset, then its groups
+      var b = p.box, r = svg("rect", { x: b[0], y: b[1], width: b[2], height: b[3], class: "ins-hit" });
+      r.dataset.ins = ins.tag; if (i) r.dataset.part = i - 1;
+      g.appendChild(r);
+    });
+    gIns.appendChild(g);
+  });
 }
 var legendCache = {};
-function legendHTML(si) {
-  if (legendCache[si]) return legendCache[si];
+function legendHTML(s) {
+  var list = insetsAt(s.ym), key = s.snap + "|" + list.map(function (n) { return n.kind; }).join();
+  if (legendCache[key]) return legendCache[key];
   var here = {}, fade = false, rival = false, seen = {};
-  GEO.snaps[si][1].forEach(function (f) { here[GEO.polities[f[1]][1]] = 1; if (GEO.fx[f[2]]) fade = true; if (f[2] === "h") rival = true; });
-  return (legendCache[si] = KINDS.filter(function (k) { return here[k[0]] && !seen[k[1]] && (seen[k[1]] = 1); }).map(function (k) {
+  GEO.snaps[s.snap][1].forEach(function (f) { here[GEO.polities[f[1]][1]] = 1; if (GEO.fx[f[2]]) fade = true; if (f[2] === "h") rival = true; });
+  list.forEach(function (n) { here[n.kind] = 1; });
+  return (legendCache[key] = KINDS.filter(function (k) { return here[k[0]] && !seen[k[1]] && (seen[k[1]] = 1); }).map(function (k) {
     return "<span>" + swatch(k[0]) + esc(k[1]) + "</span>";
   }).join("") + (fade ? '<span><span class="sw fade"></span>Claimed, not held</span>' : "") +
     (rival ? '<span><svg class="sw" viewBox="0 0 11 11"><rect width="11" height="11" fill="url(#p-claim)"/><rect width="11" height="11" fill="url(#p-rival)"/></svg>Rival claim</span>' : ""));
 }
-/* The key and the row of places off the map keep the height of their fullest state, so the map never moves. */
+/* The key keeps the height of its fullest state, so the map never moves. */
 function fixHeights() {
-  var lg = $("legend"), ov = $("over"), keepL = lg.innerHTML, keepO = ov.innerHTML, hL = 0, hO = 0, seen = {};
-  lg.style.minHeight = ov.style.minHeight = "";
+  var lg = $("legend"), keep = lg.innerHTML, h = 0, seen = {};
+  lg.style.minHeight = "";
   SECS.forEach(function (s) {
-    var a = legendHTML(s.snap), b = overseasHTML(s);
-    if (!seen["L" + a]) { seen["L" + a] = 1; lg.innerHTML = a; hL = Math.max(hL, lg.offsetHeight); }
-    if (!seen["O" + b]) { seen["O" + b] = 1; ov.innerHTML = b; hO = Math.max(hO, ov.offsetHeight); }
+    var a = legendHTML(s);
+    if (!seen[a]) { seen[a] = 1; lg.innerHTML = a; h = Math.max(h, lg.offsetHeight); }
   });
-  lg.innerHTML = keepL; ov.innerHTML = keepO;
-  if (hL) lg.style.minHeight = hL + "px";
-  if (hO) ov.style.minHeight = hO + "px";
+  lg.innerHTML = keep;
+  if (h) lg.style.minHeight = h + "px";
 }
 function swatch(kind) {
   var f = KIND[kind][2];
@@ -444,14 +488,6 @@ function overseasAt(ym) {
     for (var i = 2; i < o.length; i++) if (ym >= o[i][0] && ym < o[i][1]) return { tag: o[0], name: o[1], kind: o[i][2], status: o[i][3] };
     return null;
   }).filter(Boolean);
-}
-function renderOverseas(s) { $("over").innerHTML = overseasHTML(s); }
-function overseasHTML(s) {
-  var list = overseasAt(s.ym);
-  return (list.length ? '<span class="lbl">Off the map</span>' : "") + list.map(function (o) {
-    return '<button class="chip' + (s.places.indexOf(o.tag) >= 0 ? " hot" : "") + '" data-tag="' + o.tag + '" title="' + esc(o.status) + '">' +
-      swatch(o.kind).replace('class="sw"', 'class="sw"') + esc(o.name) + "</button>";
-  }).join("");
 }
 
 /* ---------- moving through the poem ---------- */
@@ -465,7 +501,8 @@ function setActive(i, opt) {
     $("nowyr").textContent = s.shown === "—" ? String(s.ym / 100 | 0) : s.shown;
     setTitle(s.title); markPart(i);
     $("slider").value = i;
-    renderMap(s.snap); renderOverseas(s);
+    renderMap(s.snap); renderInsets(s);
+    $("legend").innerHTML = legendHTML(s);
     highlight(s);
     closePop();
     try { history.replaceState(null, "", "#" + s.id); } catch (e) {}
@@ -558,8 +595,23 @@ function place(el, evt, w) {
   el.style.left = Math.max(6, Math.min(x + 14, box.width - w - 8)) + "px";
   el.style.top = Math.max(6, Math.min(y + 12, box.height - el.offsetHeight - 8)) + "px";
 }
+/* An inset under the pointer: -> {tag (for the poem's links), name, what (the small print), kind} or null */
+function insetUnder(evt) {
+  var els = document.elementsFromPoint(evt.clientX, evt.clientY), tag = null, part = null;
+  for (var i = 0; i < els.length && !tag; i++) {
+    var c = els[i].classList;
+    if (c && (c.contains("poly") || c.contains("hit"))) return null;
+    if (els[i].dataset && els[i].dataset.ins) { tag = els[i].dataset.ins; part = els[i].dataset.part; }
+  }
+  var n = tag && insetsAt(SECS[cur].ym).filter(function (x) { return x.ins.tag === tag; })[0];
+  if (!n) return null;
+  var p = part != null ? n.ins.parts[+part] : null, own = p && p.tag;
+  return { tag: own || tag, name: NAMES[own || tag], kind: n.kind,
+    what: (p ? (own ? "Part of the " + NAMES[tag] : p.name.charAt(0).toUpperCase() + p.name.slice(1)) + " · " : "") + esc(n.status) };
+}
 map.addEventListener("mousemove", function (e) {
-  var u = under(e), tip = $("tip");
+  var u = under(e), tip = $("tip"), n = u.pol == null && insetUnder(e);
+  if (n) { tip.innerHTML = esc(n.name) + "<i>" + n.what + "</i>"; place(tip, e, 250); tip.classList.add("on"); return; }
   if (u.pol == null) { tip.classList.remove("on"); return; }
   tip.innerHTML = esc(GEO.polities[u.pol][0]) + "<i>" + what(u) + "</i>" + alsoHTML(u);
   place(tip, e, 250); tip.classList.add("on");
@@ -581,21 +633,17 @@ function openPop(html, evt) {
 }
 function closePop() { $("pop").classList.remove("on"); }
 map.addEventListener("click", function (e) {
-  var u = under(e);
+  var u = under(e), n = u.pol == null && insetUnder(e), s = SECS[cur];
+  if (n) {
+    stop(); $("tip").classList.remove("on");
+    openPop("<h4>" + esc(n.name) + '</h4><div class="what">' + swatch(n.kind) + n.what + " · " + esc(s.shown) + "</div>" + linksFor(n.tag), e);
+    return;
+  }
   if (u.pol == null) { closePop(); return; }
   stop(); $("tip").classList.remove("on");
-  var pol = GEO.polities[u.pol], s = SECS[cur];
+  var pol = GEO.polities[u.pol];
   openPop("<h4>" + esc(pol[0]) + '</h4><div class="what">' + swatch(pol[1]) + what(u) + " · " + esc(s.shown === "—" ? "1565" : s.shown) +
     alsoHTML(u) + "</div>" + (u.st ? linksFor(u.st) : ""), e);
-});
-$("over").addEventListener("click", function (e) {
-  var b = e.target.closest(".chip"); if (!b) return;
-  stop();
-  var o = overseasAt(SECS[cur].ym).filter(function (x) { return x.tag === b.dataset.tag; })[0];
-  var box = $("mapcard").getBoundingClientRect();
-  openPop("<h4>" + esc(NAMES[o.tag]) + '</h4><div class="what">' + swatch(o.kind) + esc(o.status) + "</div>" + linksFor(o.tag),
-    { clientX: b.getBoundingClientRect().left, clientY: box.bottom - 10 });
-  var pop = $("pop"); pop.style.top = Math.max(6, box.height - pop.offsetHeight - 8) + "px";
 });
 $("pop").addEventListener("click", function (e) {
   if (e.target.closest(".x")) { closePop(); return; }

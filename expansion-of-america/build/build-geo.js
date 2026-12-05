@@ -6,7 +6,7 @@
    "Territorial evolution of the United States" maps). Those begin in March 1789; everything
    earlier is assembled here from the same shapes — see COLONIAL below.
 
-   Usage:   npm install mapshaper topojson-client polylabel
+   Usage:   npm install mapshaper topojson-client polylabel world-atlas
             node build-geo.js /path/to/us-history-maps/GeoJSON [output file]
 */
 "use strict";
@@ -637,10 +637,144 @@ Object.keys(FADES).forEach((n) => {
   fx[n] = [r1(mx - nx * F.back), r1(my - ny * F.back), r1(mx + nx * F.fwd), r1(my + ny * F.fwd), F.stops];
 });
 
+/* ---------- 5. insets: the District and the places overseas ----------
+   Each is drawn in open water at its own scale, in a Lambert azimuthal projection centred on the
+   place: "mag" is its scale against the mainland's, "at" where its centre "c" falls on the map.
+   Coastlines are Natural Earth's (10m countries, from the world-atlas package); the District's
+   outline is the source maps' own, the ten-mile square until the retrocession of Alexandria and the
+   present District after. The Canal Zone is drawn as what the treaty of 1903 granted, five miles
+   either side of the canal's line, clipped to the land, with the coast of the isthmus around it.
+   Small islands ("dot") are drawn no smaller than a dot that can be seen. Philippines and Trust
+   Territory share one projection, so the western Pacific is in one piece; they never show together.
+   Which inset shows at a date, and in what colour, is the page's business (OVERSEAS in index.html):
+   here there is only geometry. The viewBox grows at the bottom to INSET_H to make water for Cuba
+   below Florida and for Guam and Samoa below Alaska and Hawaii. */
+const INSET_H = 715;
+const WORLD = require("world-atlas/countries-10m.json");
+const WORLD_FC = topojson.feature(WORLD, WORLD.objects.countries);
+const country = (name) => { const f = WORLD_FC.features.filter((g) => g.properties.name === name)[0];
+  if (!f) throw new Error("no country " + name); return { type: "Feature", properties: {}, geometry: f.geometry }; };
+const dcAt = (key) => { const f = readJ(path.join(SRC, key + ".geojson")).features.filter((g) => g.properties.STATE === "DC")[0];
+  if (!f) throw new Error("no District in " + key); return { type: "Feature", properties: {}, geometry: f.geometry }; };
+const CANAL = [[-79.918, 9.40], [-79.918, 9.345], [-79.92, 9.272], [-79.885, 9.225], [-79.835, 9.19], [-79.775, 9.16], [-79.725, 9.135],
+  [-79.685, 9.115], [-79.66, 9.08], [-79.645, 9.05], [-79.615, 9.018], [-79.592, 8.998], [-79.572, 8.96], [-79.545, 8.92], [-79.52, 8.875]];
+const WPAC = { c: [144.5, 11.0], at: [224, 541], mag: 0.104 };          // the western Pacific: Philippines, Trust Territory
+const INSETS = [
+  { tag: "DC", c: [-77.04, 38.89], at: [958, 331], mag: 10, lead: true,
+    d: [[0, 184609, [dcAt("1791090")]], [184609, 999999, [dcAt("1959080")]]], lab: [[958, 367, 8.6, "District of|Columbia"]] },
+  { tag: "PR", c: [-65.9, 18.15], at: [668, 614], mag: 2.8, win: [-67.5, 17.6, -65.15, 18.7],
+    d: [[0, 999999, [country("Puerto Rico")]]], lab: [[640, 643, 9, "Puerto Rico"]] },
+  { tag: "VI", c: [-65.9, 18.15], at: [668, 614], mag: 2.8, win: [-65.15, 17.6, -64.4, 18.7], dot: 2.4,
+    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[757, 657, 9, "Virgin Is."]] },
+  { tag: "CU", c: [-79.5, 21.6], at: [846, 690], mag: 0.55,
+    d: [[0, 999999, [country("Cuba")]]], lab: [[759, 684, 9, "Cuba"]] },
+  { tag: "CZ", c: [-79.72, 9.13], at: [380, 643], mag: 3.6, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
+    d: [[0, 999999, []]], lab: [[368, 706, 9, "Canal Zone"]] },
+  { tag: "GU", c: [144.79, 13.45], at: [138, 687], mag: 3,
+    d: [[0, 999999, [country("Guam")]]], lab: [[162, 693, 9, "Guam"]] },
+  { tag: "AS", c: [-170.1, -14.27], at: [262, 682], mag: 3.4, win: [-171.2, -14.6, -169.2, -14.0], dot: 2.4,
+    d: [[0, 999999, [country("American Samoa")]]], lab: [[262, 704, 9, "American Samoa"]] },
+  Object.assign({ tag: "PH", d: [[0, 999999, [country("Philippines")]]], lab: [[194, 568, 9, "Philippines"]] }, WPAC),
+  Object.assign({ tag: "TT", dot: 3.2, hull: 3.5, d: [[0, 999999, [country("N. Mariana Is."), country("Micronesia"), country("Palau"), country("Marshall Is.")]]],
+    lab: [[276, 576, 9, "Trust Territory"]],
+    parts: [{ tag: "MP", name: "the Mariana Islands", from: [country("N. Mariana Is.")] },
+      { name: "the Caroline Islands, with Palau", from: [country("Micronesia"), country("Palau")] },
+      { name: "the Marshall Islands", from: [country("Marshall Is.")] }] }, WPAC),
+];
+function insetProject(feats, ins) {     // lon/lat features -> [[ring of map points]] per polygon, in this inset's frame
+  const n = tmpN++, a = path.join(TMP, "ins" + n + ".geojson"), b = path.join(TMP, "insp" + n + ".geojson");
+  fs.writeFileSync(a, JSON.stringify(fc(feats)));
+  const k = S * ins.mag, args = ["-i", a];
+  if (ins.win) args.push("-clip", "bbox=" + ins.win.join(","));
+  args.push("-proj", "+proj=laea +lat_0=" + ins.c[1] + " +lon_0=" + ins.c[0] + " +datum=WGS84");
+  if (!ins.dot) args.push("-simplify", "interval=" + Math.round(0.25 / k));
+  args.push("-o", b, "format=geojson", "geojson-type=FeatureCollection");
+  ms(args);
+  const polys = [];
+  readJ(b).features.forEach((f) => { if (!f.geometry) return;
+    (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach((p) =>
+      polys.push(p.map((r) => r.map((q) => [Math.round((ins.at[0] + q[0] * k) * 10) / 10, Math.round((ins.at[1] - q[1] * k) * 10) / 10])))); });
+  return polys;
+}
+const ext = (pts) => pts.reduce((e, p) => [Math.min(e[0], p[0]), Math.min(e[1], p[1]), Math.max(e[2], p[0]), Math.max(e[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
+const r1 = (v) => Math.round(v * 10) / 10;
+const dot = (x, y, r) => "M" + r1(x - r) + " " + r1(y) + "a" + r + " " + r + " 0 1 0 " + 2 * r + " 0a" + r + " " + r + " 0 1 0 " + -2 * r + " 0Z";
+function insetPath(polys, ins) {        // tiny islands become dots ("dot" is their least diameter); specks are dropped
+  return polys.map((p) => {
+    const e = ext(p[0]), size = Math.max(e[2] - e[0], e[3] - e[1]);
+    if (ins.dot && size < ins.dot) return dot((e[0] + e[2]) / 2, (e[1] + e[3]) / 2, ins.dot / 2);
+    if (size < 0.8) return "";
+    return p.map((ring) => "M" + ring.slice(0, -1).map((q) => q[0] + " " + q[1]).join("L") + "Z").join("");
+  }).join("");
+}
+function hull(polys, pad) {             // a rounded outline round a group of islands: convex hull of their points, padded
+  const pts = [];
+  polys.forEach((p) => p[0].forEach((q) => { for (let i = 0; i < 12; i++) pts.push([q[0] + pad * Math.cos(i * Math.PI / 6), q[1] + pad * Math.sin(i * Math.PI / 6)]); }));
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+  pts.forEach((p) => { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+  pts.slice().reverse().forEach((p) => { while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); });
+  const h = lo.slice(0, -1).concat(hi.slice(0, -1));
+  return { d: "M" + h.map((q) => r1(q[0]) + " " + r1(q[1])).join("L") + "Z", e: ext(h) };
+}
+function labelExt(l) {                  // rough extent of a label [x, y, size, "line|line"]
+  const lines = l[3].split("|"), w = Math.max.apply(null, lines.map((s) => s.length)) * l[2] * 0.6;
+  return [l[0] - w / 2, l[1] - l[2], l[0] + w / 2, l[1] + (lines.length - 1) * l[2] * 1.08 + l[2] * 0.3];
+}
+const boxOf = (es, pad) => { const e = es.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
+  return [r1(e[0] - pad), r1(e[1] - pad), r1(e[2] - e[0] + 2 * pad), r1(e[3] - e[1] + 2 * pad)]; };
+/* -> GEO.insets: [{tag, d: [[fromYYYYMM, toYYYYMM, path]...], lab: [[x, y, size, "line|line"]...], box: [x, y, w, h] (what a
+   pointer is over), hl (highlight outline, if not the shape's own), lead (a line to the place), frame (coast around it),
+   parts: [{name, box, tag, hl}] (named groups within it)}] */
+const insets = INSETS.map((ins) => {
+  const o = { tag: ins.tag, d: [], lab: ins.lab }, es = ins.lab.map(labelExt);
+  let all = [];
+  if (ins.canal) {                      // the Zone: the canal's line buffered five miles, cut to the land
+    const pan = path.join(TMP, "pan.geojson"), line = path.join(TMP, "canal.geojson"), zone = path.join(TMP, "zone.geojson");
+    fs.writeFileSync(pan, JSON.stringify(fc([country("Panama")])));
+    fs.writeFileSync(line, JSON.stringify(fc([{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ins.canal } }])));
+    ms(["-i", line, "-buffer", "radius=8047", "-clip", pan, "-o", zone, "geojson-type=FeatureCollection"]);
+    ins.d[0][2] = readJ(zone).features;
+    /* the isthmus: Panama's coast within the frame, without the frame's own edges */
+    const fr = insetProject([country("Panama")], Object.assign({}, ins, { win: ins.frame }));
+    const fe = ext([].concat.apply([], fr.map((p) => p[0]))), on = (q) => Math.abs(q[0] - fe[0]) < 0.6 || Math.abs(q[0] - fe[2]) < 0.6 ||
+      Math.abs(q[1] - fe[1]) < 0.6 || Math.abs(q[1] - fe[3]) < 0.6;
+    let frame = "";
+    fr.forEach((p) => p.forEach((ring) => { let run = [];
+      const flush = () => { if (run.length > 1) frame += "M" + run.map((q) => q[0] + " " + q[1]).join("L"); run = []; };
+      ring.forEach((q, i) => { if (i && on(q) && on(ring[i - 1])) { flush(); run = [q]; } else run.push(q); }); flush(); }));
+    o.frame = frame; es.push(fe);
+  }
+  ins.d.forEach(([from, to, feats]) => {
+    const polys = insetProject(feats, ins);
+    all = all.concat(polys);
+    polys.forEach((p) => es.push(ext(p[0])));
+    o.d.push([from, to, insetPath(polys, ins)]);
+  });
+  if (ins.hull) { const h = hull(all, ins.hull); o.hl = h.d; }
+  if (ins.lead) {                       // a hairline from the place itself to the nearest corner of its inset
+    const t = shapes[modern[ins.tag]], near = all[all.length - 1][0].reduce((b, q) =>
+      Math.hypot(q[0] - t[1], q[1] - t[2]) < Math.hypot(b[0] - t[1], b[1] - t[2]) ? q : b);
+    o.lead = "M" + t[1] + " " + t[2] + "L" + near[0] + " " + near[1];
+  }
+  if (ins.parts) o.parts = ins.parts.map((pt) => {
+    const polys = insetProject(pt.from, ins), h = hull(polys, ins.hull), q = { name: pt.name, box: boxOf([h.e], 0) };
+    if (pt.tag) { q.tag = pt.tag; q.hl = h.d; }
+    return q;
+  });
+  o.box = boxOf(es, 2);
+  return o;
+});
+insets.forEach((a, i) => insets.forEach((b, j) => {      // warn of insets whose boxes touch (PH and TT never show together)
+  if (j <= i || (a.tag === "PH" && b.tag === "TT")) return;
+  const x = a.box, y = b.box;
+  if (x[0] < y[0] + y[2] && y[0] < x[0] + x[2] && x[1] < y[1] + y[3] && y[1] < x[1] + x[3]) console.warn("insets overlap:", a.tag, b.tag);
+}));
+
 fs.writeFileSync(OUT,
   "/* Generated by build/build-geo.js — do not edit by hand. Boundaries after Michael Porath's\n" +
   "   us-history-maps (github.com/poezn/us-history-maps); colonial-era maps assembled from the same shapes. */\n" +
-  "var GEO = " + JSON.stringify({ w: W, h: H, shapes: shapes, polities: polities, snaps: out, modern: modern, fx: fx }) + ";\n");
-console.log("snapshots", out.length, "shapes", shapes.length, "polities", polities.length, "viewBox", W, H,
+  "var GEO = " + JSON.stringify({ w: W, h: INSET_H, shapes: shapes, polities: polities, snaps: out, modern: modern, fx: fx, insets: insets }) + ";\n");
+console.log("snapshots", out.length, "shapes", shapes.length, "polities", polities.length, "viewBox", W, INSET_H, "insets", insets.length,
   "bytes", fs.statSync(OUT).size);
 fs.rmSync(TMP, { recursive: true, force: true });

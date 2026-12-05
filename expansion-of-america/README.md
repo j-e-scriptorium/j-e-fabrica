@@ -41,13 +41,15 @@ Cutting a section means deleting it from `poem.txt`; nothing else refers to it. 
 - **Self-declared polities** the poem has sections for (Transylvania, Westsylvania, Franklin, the East Florida and Gutiérrez–Magee republics, Fredonia, Indian Stream, the Rio Grande, the Bear Flag, Deseret, the Pico Act's Colorado, Jefferson Territory, Sequoyah, Absaroka, Jefferson) are drawn from vertex lists in the script, with a wavering edge. Deseret's follows the boundary recited in its constitution of 1849; several of the others are reconstructions from secondary descriptions and are approximate.
 - **Cuts** (`CUTS`) subdivide the atoms where an old line crossed a modern state: the charter strips, the Delaware's west bank before Penn, Maine at the Kennebec, the Jersey division of 1676, Georgia at the Altamaha.
 
-Indian nations' own boundaries are not drawn. Overseas possessions other than Alaska and Hawaiʻi are not drawn either; the page lists them under the map with their status at the date shown.
+Indian nations' own boundaries are not drawn.
+
+Insets (`GEO.insets`, section 5 of the script) put the District of Columbia and the places overseas in open water, the way Alaska and Hawaiʻi already sit in the corner, each at its own scale and none to scale with the mainland: the District enlarged in the Atlantic off Maryland, with a hairline to where it is; Puerto Rico and the Virgin Islands in the Gulf of Mexico; Cuba below Florida; the Canal Zone south of the Rio Grande, as the treaty's strip five miles either side of the canal, inside the coast of the isthmus; the Philippines and the Trust Territory west of Mexico, in one projection, since they never show together; Guam and American Samoa below Alaska and Hawaiʻi. The viewBox is a little taller than the mainland needs, for Cuba, Guam and Samoa. Coastlines are Natural Earth's (the `world-atlas` package), the smallest islands drawn as dots so they can be seen; the District is the source maps' ten-mile square until Alexandria went back to Virginia in 1846, the present District after. When each shows, and in what colour, is the `OVERSEAS` table in `index.html`: an inset appears only while its place has a status there, and behaves like any other place on the map. The Trust Territory is the islands Natural Earth carries, not the two thousand it had; a section tagged `MP` outlines the Marianas within it.
 
 ## Rebuilding `geo.js`
 
 ```
 git clone https://github.com/poezn/us-history-maps
-npm install mapshaper topojson-client polylabel
+npm install mapshaper topojson-client polylabel world-atlas
 node build/build-geo.js /path/to/us-history-maps/GeoJSON
 ```
 
