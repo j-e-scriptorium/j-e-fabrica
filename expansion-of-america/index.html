@@ -30,9 +30,8 @@ button{font:inherit;color:inherit}
 .backlink:hover{color:var(--ink)}
 h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:-.01em;line-height:1.15}
 .standfirst{color:var(--mid);font-size:14.5px;margin:0 0 14px;max-width:46ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .ctl{font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);
-  border:1px solid var(--rule);padding:6px 11px;cursor:pointer;color:var(--ink);border-radius:0}
+  border:1px solid var(--rule);padding:6px 11px;cursor:pointer;color:var(--ink);border-radius:0;white-space:nowrap;flex:none}
 .ctl:hover{border-color:var(--accent);color:var(--accent)}
 .ctl[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 
@@ -55,15 +54,19 @@ h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:
 
 /* ---------- the map ---------- */
 #side{display:flex;flex-direction:column;min-width:0;padding:16px 22px 12px;overflow:hidden}
-.now{display:flex;align-items:baseline;gap:16px;min-height:52px}
+.now{display:flex;align-items:baseline;gap:16px;height:60px;overflow:hidden}
 .nowyr{font-size:42px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nowtt{font-variant:small-caps;letter-spacing:.04em;font-size:19px;color:var(--ink);line-height:1.2}
+.nowtt{font-variant:small-caps;letter-spacing:.04em;font-size:19px;color:var(--ink);line-height:1.2;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .nowpart{font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:block}
 .scrub{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+#play{min-width:5.2em} #fold{min-width:10.4em}
 .scrub input{flex:1;accent-color:var(--accent);min-width:0}
 .mapcard{position:relative;flex:1;min-height:0;border:1px solid var(--rule);background:var(--paper-2);display:flex}
 svg.map{display:block;width:100%;height:100%}
 .poly{stroke:var(--paper);stroke-width:.9;stroke-linejoin:round;transition:fill .45s ease}
+.und{fill:var(--blank);stroke:none}
+.poly.fx-h{fill:url(#p-claim);stroke-dasharray:3 2}
 .k-state{fill:var(--state)} .k-terr{fill:var(--terr)} .k-unorg{fill:var(--unorg)}
 .k-colony{fill:var(--colony)} .k-uk{fill:var(--uk)} .k-es{fill:var(--es)} .k-fr{fill:var(--fr)} .k-mx{fill:var(--mx)}
 .k-nl,.k-se,.k-ru{fill:var(--other)} .k-tx,.k-hi,.k-vt,.k-sec{fill:var(--rep)} .k-csa{fill:var(--csa)}
@@ -85,6 +88,7 @@ svg.map{display:block;width:100%;height:100%}
 .pop.on{display:block}
 .pop h4{margin:0 22px 2px 0;font-weight:400;font-size:17px;line-height:1.25}
 .pop .what{font-family:var(--sans);font-size:11px;color:var(--mid);margin-bottom:8px}
+.pop .what i{display:block;font-style:normal;margin-top:3px}
 .pop .sw,.legend .sw{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(44,36,24,.35)}
 .pop .lead{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:8px 0 2px}
 .pop ol{list-style:none;margin:0;padding:0}
@@ -95,18 +99,21 @@ svg.map{display:block;width:100%;height:100%}
 .pop .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--mid)}
 .pop .nil{font-size:13.5px;color:var(--mid);font-style:italic}
 
-.over{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:27px;align-items:center}
+.over{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:27px;align-items:center;align-content:flex-start}
 .over .lbl{font-family:var(--sans);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-right:2px}
 .chip{font-family:var(--sans);font-size:11.5px;border:1px solid var(--rule);background:var(--blank);padding:3px 8px 3px 6px;cursor:pointer}
 .chip .sw{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
 .chip:hover,.chip.hot{border-color:var(--accent);color:var(--accent)}
-.legend{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:8px;font-family:var(--sans);font-size:11.5px;color:var(--mid);min-height:38px;align-content:flex-start}
+.legend{display:flex;gap:3px 13px;flex-wrap:wrap;margin-top:8px;font-family:var(--sans);font-size:11.5px;color:var(--mid);min-height:19px;align-content:flex-start}
+.legend span{white-space:nowrap}
+.legend .sw.fade{width:24px;border:0;background:linear-gradient(90deg,var(--mid),rgba(107,95,71,0))}
 
 @media (max-width:860px){
-  .split{display:block;height:auto}
-  #side{position:sticky;top:0;z-index:6;background:var(--paper);height:52vh;padding:8px 10px 6px;border-bottom:1px solid var(--rule)}
+  .split{display:flex;flex-direction:column;height:auto}
+  #side{order:-1;position:sticky;top:0;z-index:6;background:var(--paper);height:52vh;padding:8px 10px 6px;border-bottom:1px solid var(--rule)}
   #poem{overflow:visible;border-right:0;padding:16px 16px 60vh 22px}
-  .nowyr{font-size:26px}.nowtt{font-size:15px}.now{min-height:34px;gap:10px}
+  .nowyr{font-size:26px}.nowtt{font-size:15px;-webkit-line-clamp:1}.now{height:44px;gap:10px}
+  .scrub{gap:5px;margin:5px 0 6px}.ctl{padding:5px 8px;font-size:10px}#play{min-width:4.6em}#fold{min-width:9.6em}
   .legend{display:none}.over .lbl{display:none}
   .body{margin-left:0}.stanza{white-space:normal;font-size:15.5px}.stanza .n{display:none}
   .sec{scroll-margin-top:53vh}
@@ -121,29 +128,28 @@ svg.map{display:block;width:100%;height:100%}
   <a class="backlink" href="../index.html">&larr; the Fabrica</a>
   <h1 id="title">The Expansion of America</h1>
   <p class="standfirst">A history in heroic quatrains of how each piece of the country came to be what it is, and whose. Scroll, and the map keeps pace. Click the map for what the poem says of a place.</p>
-  <div class="tools">
-    <button class="ctl" id="play" aria-pressed="false">Play</button>
-    <button class="ctl" id="fold">Headings only</button>
-  </div>
   <div id="text" aria-live="off"></div>
 </main>
 
 <aside id="side">
   <div class="now"><div class="nowyr" id="nowyr">&nbsp;</div><div><span class="nowpart" id="nowpart"></span><span class="nowtt" id="nowtt"></span></div></div>
   <div class="scrub">
+    <button class="ctl" id="play" aria-pressed="false">Play</button>
     <button class="ctl" id="prev" aria-label="Previous event">&larr;</button>
     <input type="range" id="slider" min="0" max="0" step="1" value="0" aria-label="Event">
     <button class="ctl" id="next" aria-label="Next event">&rarr;</button>
+    <button class="ctl" id="fold">Headings only</button>
   </div>
   <div class="mapcard" id="mapcard">
     <svg class="map" id="map" role="img" aria-label="Political map of the territory of the present United States at the date of the current section">
-      <defs>
+      <defs id="defs">
+        <pattern id="p-claim" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.7" height="5" fill="#fbf7ec" fill-opacity=".8"/></pattern>
         <pattern id="p-recon" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#b4b4b4"/><rect width="3" height="6" fill="#2b5c9e"/></pattern>
         <pattern id="p-border" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#2b5c9e"/><rect width="2" height="7" fill="#9a9a9a"/></pattern>
         <pattern id="p-disp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="5" height="5" fill="#fbf7ec"/><rect width="1.6" height="5" fill="#8d8470"/></pattern>
         <pattern id="p-joint" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="7" height="7" fill="#cdd9ea"/><rect width="2.4" height="7" fill="#dba99f"/></pattern>
       </defs>
-      <g id="gPoly"></g><g id="gLab"></g><g id="gHl"></g><g id="gHit"></g>
+      <g id="gUnd"></g><g id="gPoly"></g><g id="gOver"></g><g id="gLab"></g><g id="gHl"></g><g id="gHit"></g>
     </svg>
     <div class="tip" id="tip"></div>
     <div class="pop" id="pop" role="dialog" aria-label="This place in the poem"></div>
@@ -172,17 +178,16 @@ var NAMES = { AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California
   AS:"American Samoa",VI:"U.S. Virgin Islands",CZ:"Panama Canal Zone",TT:"Trust Territory of the Pacific Islands",
   MP:"Northern Mariana Islands" };
 
-/* what each map colour means; order is legend order */
+/* what each map colour means: [kind, key label, fill, light label on it]; order is the key's order */
 var KINDS = [
-  ["state", "State of the Union", "var(--state)", 1], ["terr", "Organized U.S. territory", "var(--terr)"],
-  ["unorg", "U.S. land, not organized", "var(--unorg)"], ["colony", "English colony", "var(--colony)", 1],
-  ["uk", "Other British possession", "var(--uk)"], ["es", "Spain", "var(--es)"], ["fr", "France", "var(--fr)"],
-  ["mx", "Mexico", "var(--mx)"], ["nl", "Netherlands", "var(--other)"], ["se", "Sweden", "var(--other)"],
-  ["ru", "Russia", "var(--other)"], ["tx", "Independent republic or kingdom", "var(--rep)"], ["vt", "Independent republic or kingdom", "var(--rep)"],
-  ["hi", "Independent republic or kingdom", "var(--rep)"], ["sec", "Seceded state, on its own", "var(--rep)"],
-  ["csa", "Confederate state", "var(--csa)", 1], ["recon", "Out of the Union, under reconstruction", "url(#p-recon)"],
-  ["border", "Union state claimed by the Confederacy", "url(#p-border)", 1], ["joint", "Joint occupation", "url(#p-joint)"],
-  ["disp", "Disputed", "url(#p-disp)"], ["none", "No colonial or federal government", "var(--blank)"]
+  ["state", "State", "var(--state)", 1], ["terr", "Territory", "var(--terr)"], ["unorg", "Unorganized", "var(--unorg)"],
+  ["colony", "English colony", "var(--colony)", 1], ["uk", "British", "var(--uk)"], ["es", "Spanish", "var(--es)"],
+  ["fr", "French", "var(--fr)"], ["mx", "Mexican", "var(--mx)"], ["nl", "Other European", "var(--other)"],
+  ["se", "Other European", "var(--other)"], ["ru", "Other European", "var(--other)"], ["tx", "Independent", "var(--rep)"],
+  ["vt", "Independent", "var(--rep)"], ["hi", "Independent", "var(--rep)"], ["sec", "Independent", "var(--rep)"],
+  ["csa", "Confederate", "var(--csa)", 1], ["recon", "Reconstruction", "url(#p-recon)"],
+  ["border", "Border state", "url(#p-border)", 1], ["joint", "Joint occupation", "url(#p-joint)"],
+  ["disp", "Disputed", "url(#p-disp)"], ["none", "No colonial rule", "var(--blank)"]
 ];
 var KIND = {}; KINDS.forEach(function (k) { KIND[k[0]] = k; });
 
@@ -246,21 +251,44 @@ function parse(src) {
   });
   html.push('<p class="fin">' + n + ' lines. Boundaries after Michael Porath’s <a href="https://github.com/poezn/us-history-maps">us-history-maps</a> ' +
     "(1789–1959), themselves drawn from Wikipedia’s maps of the territorial evolution of the United States; the maps before 1783 are assembled " +
-    "from the same shapes, so colonies appear in their modern outlines rather than their charter limits. Indian nations’ own boundaries are not drawn.</p>");
+    "from the same shapes, so colonies appear in their modern outlines. A claim that outran any government (a charter running west “from sea to sea,” " +
+    "Louisiana beyond the river, the north of New Spain and of Mexico) is drawn fading out. Indian nations’ own boundaries are not drawn.</p>");
   text.innerHTML = html.join("");
   SECS.forEach(function (s, i) { s.el = text.querySelector('[data-i="' + i + '"]'); });
   $("slider").max = SECS.length - 1;
 }
 
 /* ---------- the map ---------- */
-var map = $("map"), gPoly = $("gPoly"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
+var map = $("map"), gUnd = $("gUnd"), gPoly = $("gPoly"), gOver = $("gOver"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
 map.setAttribute("viewBox", "0 0 " + GEO.w + " " + GEO.h);
-var polyEls = {}, hlEls = {}, shownSnap = -1;
+var polyEls = {}, overEls = {}, hlEls = {}, shownSnap = -1;
 Object.keys(GEO.modern).forEach(function (st) {
   var d = GEO.shapes[GEO.modern[st]][0];
   gHl.appendChild(hlEls[st] = svg("path", { d: d, class: "hl" }));
   var h = svg("path", { d: d, class: "hit" }); h.dataset.st = st; gHit.appendChild(h);
 });
+/* A feature is [shape, polity, fx, home]. fx names a fade in GEO.fx: the fill (and the outline) runs
+   from full strength where the claim was a government to nothing where it was only a claim. A fade
+   with a home is part of the base map and gets a blank underlay; one without is a rival claim laid
+   over the base map. home is the modern state whose centre carries the label ("-": no label). */
+function grad(kind, fx) {
+  var id = "g-" + kind + "-" + fx;
+  if (!$(id)) {
+    var v = GEO.fx[fx], g = svg("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: v[0], y1: v[1], x2: v[2], y2: v[3] });
+    [[0, v[4]], [0.55, v[4] + (v[5] - v[4]) * 0.62], [1, v[5]]].forEach(function (p) {
+      var st = svg("stop", { offset: p[0], "stop-opacity": p[1] });
+      st.style.stopColor = kind === "line" ? "var(--paper)" : KIND[kind][2];
+      g.appendChild(st);
+    });
+    $("defs").appendChild(g);
+  }
+  return "url(#" + id + ")";
+}
+function fadeAt(fx, x, y) {               // strength of a fade at a point in map units
+  var v = GEO.fx[fx]; if (!v) return fx === "h" ? 0 : 1;
+  var dx = v[2] - v[0], dy = v[3] - v[1], t = ((x - v[0]) * dx + (y - v[1]) * dy) / (dx * dx + dy * dy);
+  return v[4] + (v[5] - v[4]) * Math.max(0, Math.min(1, t));
+}
 
 function shortLabel(label, kind) {
   if (kind === "none" && /^Native/.test(label)) return "";
@@ -286,24 +314,54 @@ function drawLabel(shape, text, dark) {
   lines.forEach(function (l, i) { var ts = svg("tspan", { x: cx, dy: i ? fs * 1.08 : 0 }); ts.textContent = l; t.appendChild(ts); });
   gLab.appendChild(t);
 }
+function paint(el, f, layer) {
+  var pol = GEO.polities[f[1]], fx = f[2] || "";
+  el.setAttribute("class", "poly k-" + pol[1] + (fx ? " fx-" + fx : ""));
+  el.dataset.pol = f[1]; el.dataset.fx = fx; el.dataset.layer = layer;
+  el.style.fill = GEO.fx[fx] ? grad(pol[1], fx) : "";
+  el.style.stroke = GEO.fx[fx] ? grad("line", fx) : "";
+}
 function renderMap(si) {
   if (si === shownSnap) return;
   shownSnap = si;
-  var feats = GEO.snaps[si][1], used = {}, kindsHere = {};
-  gLab.textContent = "";
+  var feats = GEO.snaps[si][1], used = {}, usedOver = {};
+  gLab.textContent = ""; gUnd.textContent = "";
   feats.forEach(function (f) {
-    var sh = GEO.shapes[f[0]], pol = GEO.polities[f[1]], el = polyEls[f[0]];
-    if (!el) { el = polyEls[f[0]] = svg("path", { d: sh[0] }); gPoly.appendChild(el); }
-    el.setAttribute("class", "poly k-" + pol[1]);
-    el.dataset.pol = f[1];
-    used[f[0]] = 1; kindsHere[pol[1]] = 1;
-    drawLabel(sh, shortLabel(pol[0], pol[1]), !!KIND[pol[1]][3]);
+    var sh = GEO.shapes[f[0]], pol = GEO.polities[f[1]], fx = f[2] || "", home = f[3] || "", over = fx && !home;
+    var els = over ? overEls : polyEls, el = els[f[0]];
+    if (!el) { el = els[f[0]] = svg("path", { d: sh[0] }); (over ? gOver : gPoly).appendChild(el); }
+    paint(el, f, over ? "over" : "base");
+    (over ? usedOver : used)[f[0]] = 1;
+    if (fx && !over) gUnd.appendChild(svg("path", { d: sh[0], class: "und" }));
+    if (home === "-" || (over && fx !== "e")) return;
+    drawLabel(home && GEO.modern[home] != null ? GEO.shapes[GEO.modern[home]] : sh, shortLabel(pol[0], pol[1]), !over && !!KIND[pol[1]][3]);
   });
   Object.keys(polyEls).forEach(function (k) { if (!used[k]) { gPoly.removeChild(polyEls[k]); delete polyEls[k]; } });
-  var seen = {};
-  $("legend").innerHTML = KINDS.filter(function (k) { return kindsHere[k[0]] && !seen[k[1]] && (seen[k[1]] = 1); }).map(function (k) {
+  Object.keys(overEls).forEach(function (k) { if (!usedOver[k]) { gOver.removeChild(overEls[k]); delete overEls[k]; } });
+  $("legend").innerHTML = legendHTML(si);
+}
+var legendCache = {};
+function legendHTML(si) {
+  if (legendCache[si]) return legendCache[si];
+  var here = {}, fade = false, rival = false, seen = {};
+  GEO.snaps[si][1].forEach(function (f) { here[GEO.polities[f[1]][1]] = 1; if (GEO.fx[f[2]]) fade = true; if (f[2] === "h") rival = true; });
+  return (legendCache[si] = KINDS.filter(function (k) { return here[k[0]] && !seen[k[1]] && (seen[k[1]] = 1); }).map(function (k) {
     return "<span>" + swatch(k[0]) + esc(k[1]) + "</span>";
-  }).join("");
+  }).join("") + (fade ? '<span><span class="sw fade"></span>Claimed, not held</span>' : "") +
+    (rival ? '<span><svg class="sw" viewBox="0 0 11 11"><rect width="11" height="11" class="k-colony"/><rect width="11" height="11" fill="url(#p-claim)"/></svg>Rival claim</span>' : ""));
+}
+/* The key and the row of places off the map keep the height of their fullest state, so the map never moves. */
+function fixHeights() {
+  var lg = $("legend"), ov = $("over"), keepL = lg.innerHTML, keepO = ov.innerHTML, hL = 0, hO = 0, seen = {};
+  lg.style.minHeight = ov.style.minHeight = "";
+  SECS.forEach(function (s) {
+    var a = legendHTML(s.snap), b = overseasHTML(s);
+    if (!seen["L" + a]) { seen["L" + a] = 1; lg.innerHTML = a; hL = Math.max(hL, lg.offsetHeight); }
+    if (!seen["O" + b]) { seen["O" + b] = 1; ov.innerHTML = b; hO = Math.max(hO, ov.offsetHeight); }
+  });
+  lg.innerHTML = keepL; ov.innerHTML = keepO;
+  if (hL) lg.style.minHeight = hL + "px";
+  if (hO) ov.style.minHeight = hO + "px";
 }
 function swatch(kind) {
   var f = KIND[kind][2];
@@ -316,9 +374,10 @@ function overseasAt(ym) {
     return null;
   }).filter(Boolean);
 }
-function renderOverseas(s) {
+function renderOverseas(s) { $("over").innerHTML = overseasHTML(s); }
+function overseasHTML(s) {
   var list = overseasAt(s.ym);
-  $("over").innerHTML = (list.length ? '<span class="lbl">Off the map</span>' : "") + list.map(function (o) {
+  return (list.length ? '<span class="lbl">Off the map</span>' : "") + list.map(function (o) {
     return '<button class="chip' + (s.places.indexOf(o.tag) >= 0 ? " hot" : "") + '" data-tag="' + o.tag + '" title="' + esc(o.status) + '">' +
       swatch(o.kind).replace('class="sw"', 'class="sw"') + esc(o.name) + "</button>";
   }).join("");
@@ -338,7 +397,7 @@ function setActive(i, opt) {
     renderMap(s.snap); renderOverseas(s);
     Object.keys(hlEls).forEach(function (st) { hlEls[st].classList.toggle("on", s.places.indexOf(st) >= 0); });
     closePop();
-    if (history.replaceState) history.replaceState(null, "", "#" + s.id);
+    try { history.replaceState(null, "", "#" + s.id); } catch (e) {}
   }
   if (opt.open) setShut(s, false);
   if (opt.scroll) scrollToSec(s);
@@ -370,22 +429,31 @@ function setFold(on) {
   SECS.forEach(function (s) { setShut(s, on); });
   $("fold").textContent = on ? "Full text" : "Headings only";
 }
+/* Run fn (which opens or shuts sections) without moving the current heading on the screen;
+   a heading that had scrolled off the top is brought back to the reading line. */
+function keepPlace(fn) {
+  var box = scrollBox(), el = SECS[cur].el;
+  var line = box ? box.getBoundingClientRect().top + 70 : $("side").getBoundingClientRect().bottom + 8;
+  var want = Math.max(el.getBoundingClientRect().top, line);
+  fn();
+  var d = el.getBoundingClientRect().top - want;
+  suppressSpy = Date.now() + 500;
+  if (box) box.scrollTop += d; else window.scrollBy(0, d);
+}
 var foldBeforePlay = false;
 function stop() {
   if (!playing) return;
   playing = false; clearInterval(playTimer);
   $("play").textContent = "Play"; $("play").setAttribute("aria-pressed", "false");
-  setFold(foldBeforePlay);
-  setShut(SECS[cur], false);
-  scrollToSec(SECS[cur]);
+  keepPlace(function () { setFold(foldBeforePlay); setShut(SECS[cur], false); });
 }
-function play() {
+function play() {                         // from the current section, headings only
   if (playing) { stop(); return; }
-  playing = true; foldBeforePlay = foldAll;
+  foldBeforePlay = foldAll;
+  if (cur >= SECS.length - 1) setActive(0, { scroll: true });
+  playing = true;
   $("play").textContent = "Stop"; $("play").setAttribute("aria-pressed", "true");
-  setFold(true);
-  if (cur >= SECS.length - 1) setActive(0);
-  scrollToSec(SECS[cur]);
+  keepPlace(function () { setFold(true); });
   playTimer = setInterval(function () {
     if (cur >= SECS.length - 1) { stop(); return; }
     setActive(cur + 1, { scroll: true });
@@ -393,15 +461,26 @@ function play() {
 }
 
 /* ---------- pointing at the map ---------- */
-function under(evt) {                     // -> {st, pol} for a pointer position
-  var els = document.elementsFromPoint(evt.clientX, evt.clientY), r = {};
+function under(evt) {                     // -> {st, pol, also: [pol...], held} for a pointer position
+  var els = document.elementsFromPoint(evt.clientX, evt.clientY), r = { also: [], held: true };
+  var m = map.getScreenCTM(), pt = null;
+  if (m) { pt = map.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; pt = pt.matrixTransform(m.inverse()); }
   for (var i = 0; i < els.length; i++) {
-    var c = els[i].classList;
+    var c = els[i].classList, d = els[i].dataset;
     if (!c) continue;
-    if (c.contains("hit") && !r.st) r.st = els[i].dataset.st;
-    if (c.contains("poly") && r.pol == null) r.pol = +els[i].dataset.pol;
+    if (c.contains("hit") && !r.st) r.st = d.st;
+    if (!c.contains("poly")) continue;
+    if (d.layer === "over") { if (!pt || d.fx === "h" || fadeAt(d.fx, pt.x, pt.y) > 0.12) r.also.push(+d.pol); }
+    else if (r.pol == null) { r.pol = +d.pol; r.held = !pt || !d.fx || fadeAt(d.fx, pt.x, pt.y) > 0.55; }
   }
   return r;
+}
+function what(u) {                        // the small print under a polity's name
+  var pol = GEO.polities[u.pol];
+  return esc(KIND[pol[1]][1]) + (u.held ? "" : " · claimed, not held") + (u.st && NAMES[u.st] !== pol[0] ? " · now " + esc(NAMES[u.st]) : "");
+}
+function alsoHTML(u) {
+  return u.also.map(function (p) { return "<i>Also claimed: " + esc(GEO.polities[p][0]) + "</i>"; }).join("");
 }
 function place(el, evt, w) {
   var box = $("mapcard").getBoundingClientRect(), x = evt.clientX - box.left, y = evt.clientY - box.top;
@@ -411,8 +490,7 @@ function place(el, evt, w) {
 map.addEventListener("mousemove", function (e) {
   var u = under(e), tip = $("tip");
   if (u.pol == null) { tip.classList.remove("on"); return; }
-  var pol = GEO.polities[u.pol];
-  tip.innerHTML = esc(pol[0]) + "<i>" + esc(KIND[pol[1]][1]) + (u.st && NAMES[u.st] !== pol[0] ? " · now " + NAMES[u.st] : "") + "</i>";
+  tip.innerHTML = esc(GEO.polities[u.pol][0]) + "<i>" + what(u) + "</i>" + alsoHTML(u);
   place(tip, e, 250); tip.classList.add("on");
 });
 map.addEventListener("mouseleave", function () { $("tip").classList.remove("on"); });
@@ -436,8 +514,8 @@ map.addEventListener("click", function (e) {
   if (u.pol == null) { closePop(); return; }
   stop(); $("tip").classList.remove("on");
   var pol = GEO.polities[u.pol], s = SECS[cur];
-  openPop("<h4>" + esc(pol[0]) + '</h4><div class="what">' + swatch(pol[1]) + esc(KIND[pol[1]][1]) + ", " + esc(s.shown === "—" ? "1565" : s.shown) +
-    (u.st && NAMES[u.st] !== pol[0] ? " · now " + esc(NAMES[u.st]) : "") + "</div>" + (u.st ? linksFor(u.st) : ""), e);
+  openPop("<h4>" + esc(pol[0]) + '</h4><div class="what">' + swatch(pol[1]) + what(u) + " · " + esc(s.shown === "—" ? "1565" : s.shown) +
+    alsoHTML(u) + "</div>" + (u.st ? linksFor(u.st) : ""), e);
 });
 $("over").addEventListener("click", function (e) {
   var b = e.target.closest(".chip"); if (!b) return;
@@ -467,7 +545,7 @@ $("slider").addEventListener("input", function (e) { stop(); setActive(+e.target
 $("prev").addEventListener("click", function () { stop(); setActive(cur - 1, { scroll: true }); });
 $("next").addEventListener("click", function () { stop(); setActive(cur + 1, { scroll: true }); });
 $("play").addEventListener("click", play);
-$("fold").addEventListener("click", function () { stop(); setFold(!foldAll); scrollToSec(SECS[cur]); });
+$("fold").addEventListener("click", function () { stop(); keepPlace(function () { setFold(!foldAll); }); });
 window.addEventListener("keydown", function (e) {
   if (e.key === "Escape") { closePop(); stop(); }
   if (e.target.tagName === "INPUT") return;
@@ -482,6 +560,9 @@ window.addEventListener("scroll", onScroll, { passive: true });
 
 fetch("poem.txt").then(function (r) { return r.text(); }).then(function (src) {
   parse(src);
+  fixHeights();
+  var resizeT = 0;
+  window.addEventListener("resize", function () { clearTimeout(resizeT); resizeT = setTimeout(fixHeights, 150); });
   var want = location.hash.slice(1), start = 0;
   SECS.forEach(function (s, i) { if (s.id === want) start = i; });
   setActive(start, { scroll: start > 0 });

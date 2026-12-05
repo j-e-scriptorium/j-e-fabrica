@@ -48,16 +48,29 @@ derive("1890071", "1893010", (p) => /Hawaii/.test(p.LABEL) ?
    Overlay the 1789 map on the modern one; each piece ("atom") is then keyed by the modern
    state it lies in, or — west of the Mississippi and in the Floridas — by the 1789 polity.
    A colonial map is just an assignment of atoms to polities, dissolved. Colonies are thus
-   drawn to their modern outlines, not their charter limits or their actual settled extent. */
+   drawn to their modern outlines; a colony whose charter ran "from sea to sea" also takes the
+   atoms west of it as far as the Mississippi, drawn fading out westward (FX below).
+   Two extra layers cut the charter strips of Connecticut (41°–42°) and Massachusetts
+   (42°–43°43′) out of the lands beyond Pennsylvania and New York. */
 const PLYMOUTH = { type: "FeatureCollection", features: [{ type: "Feature", properties: { PLY: 1 },
   geometry: { type: "Polygon", coordinates: [[[-71.39, 42.01], [-70.80, 42.27], [-69.70, 42.30], [-69.70, 41.45],
     [-70.40, 41.48], [-71.05, 41.40], [-71.39, 41.40], [-71.39, 42.01]]] } }] };
 fs.writeFileSync(path.join(TMP, "ply.geojson"), JSON.stringify(PLYMOUTH));
-ms(["-i", path.join(SRC, "1789030.geojson"), path.join(SRC, "1959080.geojson"), path.join(TMP, "ply.geojson"), "combine-files",
-  "-rename-layers", "a,m,p",
+function band(prop, latS, latN, lonE, lonW) {      // a strip between two parallels, densified so it projects as a curve
+  const ring = [];
+  for (let x = lonW; x <= lonE + 1e-9; x += 0.25) ring.push([x, latS]);
+  for (let x = lonE; x >= lonW - 1e-9; x -= 0.25) ring.push([x, latN]);
+  ring.push(ring[0]);
+  return { type: "FeatureCollection", features: [{ type: "Feature", properties: { [prop]: 1 }, geometry: { type: "Polygon", coordinates: [ring] } }] };
+}
+fs.writeFileSync(path.join(TMP, "ctb.geojson"), JSON.stringify(band("CTB", 41.0, 42.0, -74.6, -92.0)));
+fs.writeFileSync(path.join(TMP, "mab.geojson"), JSON.stringify(band("MAB", 42.0, 43.72, -82.5, -92.0)));
+ms(["-i", path.join(SRC, "1789030.geojson"), path.join(SRC, "1959080.geojson"), path.join(TMP, "ply.geojson"),
+  path.join(TMP, "ctb.geojson"), path.join(TMP, "mab.geojson"), "combine-files",
+  "-rename-layers", "a,m,p,c,b",
   "-each", "A=LABEL, delete LABEL, delete CATEGORY, delete COUNTRY, delete STATE, delete ID", "target=a",
   "-each", "M=STATE, delete LABEL, delete CATEGORY, delete COUNTRY, delete STATE, delete ID", "target=m",
-  "-union", "target=a,m,p", "name=atoms", "-o", path.join(TMP, "atoms.geojson")]);
+  "-union", "target=a,m,p,c,b", "name=atoms", "-o", path.join(TMP, "atoms.geojson")]);
 const atoms = readJ(path.join(TMP, "atoms.geojson"));
 
 const A_KEYS = {
@@ -71,18 +84,42 @@ function atomKey(p) {
   if (A_KEYS[p.A]) return A_KEYS[p.A];
   if (p.M === "MA" && p.PLY) return "PLY";
   if (p.M === "DC") return "MD";
+  if (p.M === "OH" && p.A === "Connecticut") return "WR";      // the Western Reserve
   if (!p.M) return p.A && /New Brunswick/.test(p.A) ? "ME" : "VOID";
   return p.M;
 }
-atoms.features.forEach((f) => { f.properties.K = atomKey(f.properties); });
+atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = p.CTB ? "c" : p.MAB ? "m" : ""; });
 
-/* polity id -> [label, CATEGORY, COUNTRY]. CATEGORY "colony" is new here (the source has none). */
+/* polity id -> [label, CATEGORY, COUNTRY, {fx, home}]. CATEGORY "colony" is new here (the source has none).
+   fx is how a claim that outran any authority is drawn: "w" fades out westward, from the Appalachians
+   to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
+   eastward from the Mississippi; "lw" westward from the Mississippi to the Rockies; "n" northward
+   from the Rio Grande; "h" is hatching, for a claim laid over another colony's settled ground.
+   home is the modern state whose centre carries the label, where the fill is solid; "-" is no label. */
+const SEA = " (charter: from sea to sea)";
 const POL = {
   none:   ["Native country (no colonial government)", "none", null],
   fla:    ["La Florida", "colony", "Spain"],
-  ns:     ["Viceroyalty of New Spain", "colony", "Spain"],
+  ns:     ["Viceroyalty of New Spain (the northern frontier: claimed, thinly held)", "colony", "Spain", { fx: "n", home: "NM" }],
   hi:     ["Hawaiian chiefdoms", "other_country", "Hawaiian Island"],
   va:     ["Virginia", "colony", "England"],
+  vaW:    ["Virginia (charter of 1609: from sea to sea, west and northwest)", "colony", "England", { fx: "w", home: "VA" }],
+  vaNW:   ["Virginia's charter claim northwest of the Ohio", "colony", "England", { fx: "wn", home: "-" }],
+  nwMA:   ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
+  nwCT:   ["Connecticut's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
+  carW:   ["Carolina" + SEA, "colony", "England", { fx: "w", home: "NC" }],
+  ncW:    ["North Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "w", home: "NC" }],
+  scW:    ["South Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "w", home: "SC" }],
+  gaW:    ["Georgia" + SEA, "colony", "England", { fx: "w", home: "GA" }],
+  louE:   ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi)", "colony", "France", { fx: "e" }],
+  ctPA:   ["Connecticut's charter strip across Pennsylvania (settled from 1769; claimed by both)", "colony", "England", { fx: "h" }],
+  stctPA: ["Westmoreland County, Connecticut (also claimed by Pennsylvania)", "state", "US", { fx: "h" }],
+  stVAW:  ["Virginia (with Kentucky County, and its claim to the West)", "state", "US", { fx: "w", home: "VA" }],
+  stGAW:  ["Georgia (claiming west to the Mississippi)", "state", "US", { fx: "w", home: "GA" }],
+  stNCW:  ["North Carolina (with its western counties, to the Mississippi)", "state", "US", { fx: "w", home: "NC" }],
+  claimVA: ["Virginia's claim northwest of the Ohio (ceded to Congress, 1784)", "state", "US", { fx: "wn" }],
+  claimCT: ["Connecticut's claim (ceded 1786, the Western Reserve kept back)", "state", "US", { fx: "wn" }],
+  claimMA: ["Massachusetts's claim (ceded 1785)", "state", "US", { fx: "wn" }],
   ply:    ["Plymouth Colony", "colony", "England"],
   nnl:    ["New Netherland", "colony", "Netherlands"],
   mass:   ["Massachusetts Bay", "colony", "England"],
@@ -99,14 +136,13 @@ const POL = {
   rl:     ["Rupert's Land (Hudson's Bay Company)", "other_country", "UK"],
   pa:     ["Pennsylvania", "colony", "England"],
   lower:  ["The Lower Counties on Delaware (under Pennsylvania)", "colony", "England"],
-  lou:    ["Louisiana (New France)", "colony", "France"],
-  ill:    ["New France: the Illinois country and the upper lakes", "colony", "France"],
+  lou:    ["Louisiana (New France: claimed to the sources of the Mississippi's western waters)", "colony", "France", { fx: "lw", home: "LA" }],
   dom:    ["Dominion of New England", "colony", "England"],
   de:     ["Delaware (the Lower Counties)", "colony", "England"],
   nc:     ["North Carolina", "colony", "England"],
   sc:     ["South Carolina", "colony", "England"],
   ga:     ["Georgia", "colony", "England"],
-  louS:   ["Louisiana (Spain)", "colony", "Spain"],
+  louS:   ["Louisiana (Spain)", "colony", "Spain", { fx: "lw", home: "LA" }],
   ef:     ["East Florida (Britain)", "other_country", "UK"],
   wf:     ["West Florida (Britain)", "other_country", "UK"],
   res:    ["Indian Reserve (British Crown; closed to settlement)", "other_country", "UK"],
@@ -122,58 +158,99 @@ const POL = {
   POL["st" + s] = [names[s], "state", "US"];
 });
 
-const LAKES = ["OH", "IN", "IL", "MI", "WI", "MN"], BACK = ["KY", "TN", "AL", "MS"];
+const LAKES = ["OH", "WR", "IN", "IL", "MI", "WI", "MN"], BACK = ["KY", "TN", "AL", "MS"];
 const all = (keys, pol) => { const o = {}; keys.forEach((k) => { o[k] = pol; }); return o; };
-/* Cumulative patches: each snapshot is the previous one with these atoms reassigned. */
+const atomKeys = {};                   // every K, and every K~band, that exists
+atoms.features.forEach((f) => { const p = f.properties; atomKeys[p.K] = 1; if (p.B) atomKeys[p.K + "~" + p.B] = 1; });
+const strip = (b, pol) => { const o = {}; LAKES.forEach((k) => { if (atomKeys[k + "~" + b]) o[k + "~" + b] = pol; }); return o; };
+/* Cumulative patches: each snapshot is the previous one with these atoms reassigned. A plain key
+   takes the whole of that atom group; "OH~c" is the part of it in Connecticut's strip, "OH~m" in
+   Massachusetts's. The optional third element changes the overlays: claims drawn on top of the
+   base map, {polity: [atom selectors] | null}; a selector "K~" means K outside both strips. */
 const COLONIAL = [
   ["1565090", { "EF*": "fla", "WF:FL": "fla", "WF:W": "fla", "NS*": "ns", "HI*": "hi" }],
-  ["1607050", { VA: "va", WV: "va" }],
+  ["1607050", Object.assign({ VA: "vaW", WV: "vaW", KY: "vaW" }, all(LAKES, "vaNW"))],
   ["1620110", { PLY: "ply" }],
   ["1624050", { NY: "nnl", NJ: "nnl", DE: "nnl" }],
-  ["1630060", { MA: "mass", NH: "nh", ME: "maine" }],
+  ["1630060", Object.assign({ MA: "mass", NH: "nh", ME: "maine" }, strip("m", "nwMA"))],
   ["1634030", { MD: "md" }],
-  ["1636060", { RI: "ri", CT: "ct" }],
+  ["1636060", Object.assign({ RI: "ri", CT: "ct" }, strip("c", "nwCT"))],
   ["1638030", { DE: "nsw" }],
   ["1655090", { DE: "nnl" }],
-  ["1663030", { NC: "car", SC: "car", GA: "cardis" }],
+  ["1663030", { NC: "carW", SC: "carW", TN: "carW", AL: "carW", MS: "carW", GA: "cardis" }],
   ["1664090", { NY: "ny", VT: "ny", DE: "ny", NJ: "nj", ME: "mass" }],
   ["1670050", { "RL*": "rl", "RD*": "rl" }],
   ["1681030", { PA: "pa" }],
-  ["1682040", Object.assign({ "LA*": "lou" }, all(LAKES, "ill"))],
+  ["1682040", { "LA*": "lou" }, { louE: LAKES.concat(["KY", "TN"]) }],
   ["1682080", { DE: "lower" }],
   ["1688040", all(["ME", "NH", "MA", "PLY", "RI", "CT", "NY", "VT", "NJ"], "dom")],
   ["1689040", { ME: "mass", NH: "nh", MA: "mass", PLY: "ply", RI: "ri", CT: "ct", NY: "ny", VT: "ny", NJ: "nj" }],
   ["1691100", { PLY: "mass" }],
-  ["1699040", { "WF:W": "lou", "YZ*": "lou", AL: "lou", MS: "lou" }],
+  ["1699040", { "WF:W": "lou", "YZ*": "lou" }, { louE: LAKES.concat(BACK) }],
   ["1704110", { DE: "de" }],
-  ["1712050", { NC: "nc", SC: "sc" }],
-  ["1732060", { GA: "ga" }],
-  ["1763020", Object.assign({ "LA*": "louS", "EF*": "ef", "WF:FL": "wf", "WF:W": "wf", "YZ*": "wf", VT: "grants" },
-    all(LAKES.concat(BACK), "res"))],
-  ["1774060", all(LAKES, "que")],
+  ["1712050", { NC: "ncW", TN: "ncW", SC: "scW", AL: "scW", MS: "scW" }],
+  ["1732060", { GA: "gaW", AL: "gaW", MS: "gaW", SC: "sc" }],
+  ["1763020", Object.assign({ "LA*": "louS", "EF*": "ef", "WF:FL": "wf", "WF:W": "wf", "YZ*": "wf", VT: "grants",
+    VA: "va", WV: "va", NC: "nc", GA: "ga" }, all(LAKES.concat(BACK), "res")), { louE: null }],
+  ["1774060", all(LAKES, "que"), { ctPA: ["PA~c"] }],
   ["1776070", { NH: "stNH", MA: "stMA", PLY: "stMA", ME: "stMA", RI: "stRI", CT: "stCT", NY: "stNY", NJ: "stNJ", PA: "stPA",
-    DE: "stDE", MD: "stMD", VA: "stVA", WV: "stVA", KY: "stVA", NC: "stNC", TN: "stNC", SC: "stSC", GA: "stGA" }],
+    DE: "stDE", MD: "stMD", VA: "stVAW", WV: "stVAW", KY: "stVAW", NC: "stNCW", TN: "stNCW", SC: "stSC", GA: "stGAW", AL: "stGAW", MS: "stGAW" },
+    { ctPA: null, stctPA: ["PA~c"] }],
   ["1777010", { VT: "vt" }],
 ];
-const assign = {};
+const polProps = (id) => { const pol = POL[id], o = pol[3] || {};
+  return { PID: id, LABEL: pol[0], CATEGORY: pol[1], COUNTRY: pol[2], FX: o.fx || "", HOME: o.home || "" }; };
+const picks = (sel) => (f) => { const p = f.properties, i = sel.indexOf("~");
+  return i < 0 ? p.K === sel : p.K === sel.slice(0, i) && p.B === sel.slice(i + 1); };
+let tmpN = 0;
+function dissolved(feats) {            // -> features, one per PID
+  const raw = path.join(TMP, "raw" + (tmpN++) + ".geojson"), out = raw.replace("raw", "dis");
+  fs.writeFileSync(raw, JSON.stringify({ type: "FeatureCollection", features: feats }));
+  ms(["-i", raw, "-dissolve", "PID", "copy-fields=LABEL,CATEGORY,COUNTRY,FX,HOME", "-o", out]);
+  return readJ(out).features;
+}
+function overlays(spec) {              // {polity: [selectors]} -> features, in the order given
+  let res = [];
+  Object.keys(spec).forEach((id) => {
+    const want = spec[id].map(picks);
+    const fs_ = atoms.features.filter((f) => want.some((w) => w(f)));
+    if (!fs_.length) throw new Error("overlay " + id + " is empty");
+    res = res.concat(dissolved(fs_.map((f) => ({ type: "Feature", geometry: f.geometry, properties: polProps(id) }))));
+  });
+  return res;
+}
+const assign = {}, over = {};
 atoms.features.forEach((f) => { assign[f.properties.K] = "none"; });
-COLONIAL.forEach(([key, patch]) => {
-  Object.keys(patch).forEach((k) => { if (!(k in assign)) throw new Error("no atom " + k); assign[k] = patch[k]; });
-  const fc = { type: "FeatureCollection", features: atoms.features.filter((f) => f.properties.K !== "VOID").map((f) => {
-    const id = assign[f.properties.K], pol = POL[id];
-    return { type: "Feature", geometry: f.geometry, properties: { PID: id, LABEL: pol[0], CATEGORY: pol[1], COUNTRY: pol[2] } };
-  }) };
-  const raw = path.join(TMP, "raw" + key + ".geojson");
-  fs.writeFileSync(raw, JSON.stringify(fc));
-  ms(["-i", raw, "-dissolve", "PID", "copy-fields=LABEL,CATEGORY,COUNTRY", "-o", snapFile(key)]);
-  snaps[key] = readJ(snapFile(key));
+const polOf = (f) => { const p = f.properties; return (p.B && assign[p.K + "~" + p.B]) || assign[p.K]; };
+COLONIAL.forEach(([key, patch, ov]) => {
+  const ks = Object.keys(patch);
+  ks.filter((k) => k.indexOf("~") < 0).forEach((k) => {
+    if (!atomKeys[k]) throw new Error("no atom " + k);
+    assign[k] = patch[k]; delete assign[k + "~c"]; delete assign[k + "~m"];
+  });
+  ks.filter((k) => k.indexOf("~") >= 0).forEach((k) => { if (!atomKeys[k]) throw new Error("no atom " + k); assign[k] = patch[k]; });
+  Object.keys(ov || {}).forEach((id) => { if (ov[id]) over[id] = ov[id]; else delete over[id]; });
+  const base = dissolved(atoms.features.filter((f) => f.properties.K !== "VOID").map((f) =>
+    ({ type: "Feature", geometry: f.geometry, properties: polProps(polOf(f)) })));
+  snaps[key] = { type: "FeatureCollection", features: base.concat(overlays(over)) };
 });
+/* The states' claims northwest of the Ohio, over the "western lands" of the peace of 1783. */
+const NW_PLAIN = LAKES.filter((k) => k !== "WR").map((k) => k + "~");
+const NW_CT = Object.keys(strip("c", 1)).filter((k) => k !== "WR~c"), NW_MA = Object.keys(strip("m", 1));
+snaps["1783090"].features = snaps["1783090"].features.concat(overlays({ claimVA: NW_PLAIN, claimCT: NW_CT, claimMA: NW_MA }));
+snaps["1784030"].features = snaps["1784030"].features.concat(overlays({ claimCT: NW_CT, claimMA: NW_MA }));
+
+/* Reference points for the fades, projected with everything else. */
+const REF = { wA: [-83.6, 36.5], wB: [-90.4, 36.3], qA: [-80.6, 40.6], qB: [-91.0, 41.6], eA: [-90.4, 37.6], eB: [-80.8, 38.6],
+  lA: [-91.0, 37.0], lB: [-106.5, 39.0], nA: [-110, 30.8], nB: [-110, 42.0] };
+fs.writeFileSync(path.join(TMP, "ref.geojson"), JSON.stringify({ type: "FeatureCollection", features: Object.keys(REF).map((n) =>
+  ({ type: "Feature", properties: { N: n }, geometry: { type: "Point", coordinates: REF[n] } })) }));
 
 /* ---------- 3. one shared topology for everything, projected ---------- */
 const keys = Object.keys(snaps).sort();
 keys.forEach((k) => fs.writeFileSync(snapFile(k), JSON.stringify(snaps[k])));
 const topoFile = path.join(TMP, "all.topojson");
-ms(["-i"].concat(keys.map(snapFile), ["combine-files", "-proj", "albersusa", "-o", topoFile, "format=topojson", "quantization=100000"]));
+ms(["-i"].concat(keys.map(snapFile), [path.join(TMP, "ref.geojson"), "combine-files", "-proj", "albersusa", "-o", topoFile, "format=topojson", "quantization=100000"]));
 const topo = readJ(topoFile);
 
 /* ---------- 4. classify, label, dedupe, emit ---------- */
@@ -183,7 +260,22 @@ const FOREIGN = { Spain: "es", France: "fr", UK: "uk", Mexico: "mx", Russia: "ru
   "Kingdom of Hawaii": "hi", "Hawaiian Island": "hi", "Republic of Hawaii": "hi", "Vermont Republic": "vt",
   Netherlands: "nl", Sweden: "se" };
 /* -> [label, kind]. Kinds: state terr unorg disp joint sec csa recon border colony none + FOREIGN values. */
+const STATE_FADE = { Virginia: [1792060, "VA", " (with the district of Kentucky)"],
+  "North Carolina": [1790050, "NC", " (with its western counties, the later Tennessee)"],
+  Georgia: [1802040, "GA", " (claiming west to the Mississippi)"] };
+const PURCHASE = /^(Louisiana Purchase|District of Louisiana|Louisiana Territory|Missouri Territory)$/;
+/* -> [label, kind, fx, home] */
 function classify(p, key) {
+  const r = classify0(p, key), L = p.LABEL, K = +key;
+  if (p.FX || p.HOME) return r.concat([p.FX || "", p.HOME || ""]);
+  if (p.CATEGORY === "state" && STATE_FADE[L] && K < STATE_FADE[L][0]) return [L + STATE_FADE[L][2], r[1], "w", STATE_FADE[L][1]];
+  if (L === "Viceroyalty of New Spain") return [POL.ns[0], r[1], "n", "NM"];
+  if (L === "Mexico" && K < 1848020) return ["Mexico (the northern frontier: claimed, thinly held)", r[1], "n", "AZ"];
+  if (L === "Colony of Louisiana") return [p.COUNTRY === "France" ? "Louisiana (France, by retrocession; Spain still governing)" : POL.louS[0], r[1], "lw", "LA"];
+  if (PURCHASE.test(L) && K < 1819030) return [r[0] + (/\(/.test(r[0]) ? "" : " (western limits undefined)"), r[1], "lw", L === "Louisiana Purchase" ? "LA" : "MO"];
+  return r;
+}
+function classify0(p, key) {
   const L = p.LABEL, C = p.CATEGORY, K = +key;
   if (C === "colony") return [L, p.COUNTRY === "England" ? "colony" : FOREIGN[p.COUNTRY]];
   if (C === "none") return [L === "Unclaimed Territory" ?
@@ -243,19 +335,27 @@ function shapeOf(geom) {
 keys.forEach((k) => {
   const feats = topojson.feature(topo, topo.objects["s" + k]).features.filter((f) => f.geometry);
   out.push([+k, feats.map((f) => {
-    const [label, kind] = classify(f.properties, k);
+    const [label, kind, fx, home] = classify(f.properties, k);
     const pk = label + "|" + kind;
     if (!(pk in polIx)) { polIx[pk] = polities.length; polities.push([label, kind]); }
-    return [shapeOf(f.geometry), polIx[pk]];
+    const o = [shapeOf(f.geometry), polIx[pk]];
+    if (fx || home) o.push(fx || "", home || "");
+    return o;
   })]);
 });
 const modern = {};
 topojson.feature(topo, topo.objects.s1959080).features.forEach((f) => { modern[f.properties.STATE] = shapeOf(f.geometry); });
 
+const ref = {};
+topojson.feature(topo, topo.objects.ref).features.forEach((f) => { ref[f.properties.N] = px(f.geometry.coordinates); });
+/* fades: [x1, y1, x2, y2, opacity at 1, opacity at 2] in map units */
+const fx = { w: ref.wA.concat(ref.wB, [1, 0.03]), wn: ref.qA.concat(ref.qB, [0.62, 0.02]), e: ref.eA.concat(ref.eB, [0.85, 0]),
+  lw: ref.lA.concat(ref.lB, [1, 0.05]), n: ref.nA.concat(ref.nB, [1, 0.07]) };
+
 fs.writeFileSync(OUT,
   "/* Generated by build/build-geo.js — do not edit by hand. Boundaries after Michael Porath's\n" +
   "   us-history-maps (github.com/poezn/us-history-maps); colonial-era maps assembled from the same shapes. */\n" +
-  "var GEO = " + JSON.stringify({ w: W, h: H, shapes: shapes, polities: polities, snaps: out, modern: modern }) + ";\n");
+  "var GEO = " + JSON.stringify({ w: W, h: H, shapes: shapes, polities: polities, snaps: out, modern: modern, fx: fx }) + ";\n");
 console.log("snapshots", out.length, "shapes", shapes.length, "polities", polities.length, "viewBox", W, H,
   "bytes", fs.statSync(OUT).size);
 fs.rmSync(TMP, { recursive: true, force: true });
