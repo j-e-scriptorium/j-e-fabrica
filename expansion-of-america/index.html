@@ -85,8 +85,9 @@ h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:
 svg.map{display:block;width:100%;height:100%}
 .poly{stroke:var(--paper);stroke-width:.9;stroke-linejoin:round;transition:fill .45s ease}
 .und{fill:var(--blank);stroke:none}
-.poly.fx-h{fill:url(#p-claim);stroke-dasharray:3 2}
+.poly.fx-h{stroke-dasharray:3 2}
 .k-prop{fill:url(#p-prop)}
+.poly.fx-s{fill-opacity:.9}
 .poly.fx-v{stroke:var(--rep);stroke-width:1.5;stroke-dasharray:6 3;filter:url(#wob)}
 .k-state{fill:var(--state)} .k-terr{fill:var(--terr)} .k-unorg{fill:var(--unorg)}
 .k-colony{fill:var(--colony)} .k-uk{fill:var(--uk)} .k-es{fill:var(--es)} .k-fr{fill:var(--fr)} .k-mx{fill:var(--mx)}
@@ -168,6 +169,7 @@ svg.map{display:block;width:100%;height:100%}
   <div class="mapcard" id="mapcard">
     <svg class="map" id="map" role="img" aria-label="Political map of the territory of the present United States at the date of the current section">
       <defs id="defs">
+        <pattern id="p-rival" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.8" height="5" fill="#6b5f47"/></pattern>
         <pattern id="p-prop" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d6559e" fill-opacity=".16"/><rect width="1.6" height="6" fill="#d6559e" fill-opacity=".7"/></pattern>
         <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
         <pattern id="p-claim" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.7" height="5" fill="#fbf7ec" fill-opacity=".8"/></pattern>
@@ -279,7 +281,9 @@ function parse(src) {
   html.push('<p class="fin">' + n + ' lines. Boundaries after Michael Porath’s <a href="https://github.com/poezn/us-history-maps">us-history-maps</a> ' +
     "(1789–1959), themselves drawn from Wikipedia’s maps of the territorial evolution of the United States; the maps before 1783 are assembled " +
     "from the same shapes, so colonies appear in their modern outlines. A claim that outran any government (a charter running west “from sea to sea,” " +
-    "Louisiana beyond the river, the north of New Spain and of Mexico) is drawn fading out. Indian nations’ own boundaries are not drawn.</p>");
+    "Louisiana beyond the river, the north of New Spain and of Mexico, a colony’s back country before it was bought or settled) is drawn fading out; " +
+    "a rival claim is hatched over the holder’s ground; a state that declared itself and was never recognized has a wavering edge. " +
+    "Indian nations’ own boundaries are not drawn.</p>");
   text.innerHTML = html.join("");
   SECS.forEach(function (s, i) { s.el = text.querySelector('[data-i="' + i + '"]'); });
   $("slider").max = SECS.length - 1;
@@ -307,6 +311,16 @@ function grad(kind, fx) {
       st.style.stopColor = kind === "line" ? "var(--paper)" : kind === "hl" ? "var(--accent)" : KIND[kind][2];
       g.appendChild(st);
     });
+    $("defs").appendChild(g);
+  }
+  return "url(#" + id + ")";
+}
+function hatch(kind) {                    // a rival claim: stripes in the claimant's colour, edged so they show on any ground
+  var id = "h-" + kind;
+  if (!$(id)) {
+    var g = svg("pattern", { id: id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    var a = svg("rect", { width: 2.1, height: 6 }); a.style.fill = KIND[kind][2];
+    g.appendChild(a); g.appendChild(svg("rect", { x: 2.1, width: 0.9, height: 6, fill: "#fbf7ec", "fill-opacity": 0.85 }));
     $("defs").appendChild(g);
   }
   return "url(#" + id + ")";
@@ -368,13 +382,13 @@ function paint(el, f, layer) {
   var pol = GEO.polities[f[1]], fx = f[2] || "";
   el.setAttribute("class", "poly k-" + pol[1] + (fx ? " fx-" + fx : ""));
   el.dataset.pol = f[1]; el.dataset.fx = fx; el.dataset.layer = layer; el.feat = f;
-  el.style.fill = GEO.fx[fx] ? grad(pol[1], fx) : "";
+  el.style.fill = GEO.fx[fx] ? grad(pol[1], fx) : fx === "h" ? hatch(pol[1]) : "";
   el.style.stroke = GEO.fx[fx] ? grad("line", fx) : "";
 }
 function renderMap(si) {
   if (si === shownSnap) return;
   shownSnap = si;
-  var feats = GEO.snaps[si][1], used = {}, usedOver = {};
+  var feats = GEO.snaps[si][1], used = {}, usedOver = {}, labels = [];
   gLab.textContent = ""; gUnd.textContent = "";
   feats.forEach(function (f) {
     var sh = GEO.shapes[f[0]], pol = GEO.polities[f[1]], fx = f[2] || "", home = f[3] || "", over = fx && !home;
@@ -384,10 +398,17 @@ function renderMap(si) {
     (over ? usedOver : used)[f[0]] = 1;
     if (fx && !over) gUnd.appendChild(svg("path", { d: sh[0], class: "und" }));
     if (home === "-" || (over && fx !== "e" && fx !== "v")) return;
-    drawLabel(home && GEO.modern[home] != null ? GEO.shapes[GEO.modern[home]] : sh, shortLabel(pol[0], pol[1]), !over && !!KIND[pol[1]][3]);
+    var at = home && GEO.modern[home] != null ? GEO.shapes[GEO.modern[home]] : sh;
+    labels.push([at, shortLabel(pol[0], pol[1]), !over && !!KIND[pol[1]][3] && fadeAt(fx, at[1], at[2]) > 0.5, over]);
   });
   Object.keys(polyEls).forEach(function (k) { if (!used[k]) { gPoly.removeChild(polyEls[k]); delete polyEls[k]; } });
   Object.keys(overEls).forEach(function (k) { if (!usedOver[k]) { gOver.removeChild(overEls[k]); delete overEls[k]; } });
+  var pt = map.createSVGPoint(), decl = Object.keys(overEls).map(function (k) { return overEls[k]; }).filter(function (e) { return e.dataset.fx === "v"; });
+  labels.forEach(function (l) {             // a self-declared polity's name displaces the name of whatever it sits on
+    pt.x = l[0][1]; pt.y = l[0][2];
+    if (!l[3] && decl.some(function (e) { return e.isPointInFill(pt); })) return;
+    drawLabel(l[0], l[1], l[2]);
+  });
   $("legend").innerHTML = legendHTML(si);
 }
 var legendCache = {};
@@ -398,7 +419,7 @@ function legendHTML(si) {
   return (legendCache[si] = KINDS.filter(function (k) { return here[k[0]] && !seen[k[1]] && (seen[k[1]] = 1); }).map(function (k) {
     return "<span>" + swatch(k[0]) + esc(k[1]) + "</span>";
   }).join("") + (fade ? '<span><span class="sw fade"></span>Claimed, not held</span>' : "") +
-    (rival ? '<span><svg class="sw" viewBox="0 0 11 11"><rect width="11" height="11" class="k-colony"/><rect width="11" height="11" fill="url(#p-claim)"/></svg>Rival claim</span>' : ""));
+    (rival ? '<span><svg class="sw" viewBox="0 0 11 11"><rect width="11" height="11" fill="url(#p-claim)"/><rect width="11" height="11" fill="url(#p-rival)"/></svg>Rival claim</span>' : ""));
 }
 /* The key and the row of places off the map keep the height of their fullest state, so the map never moves. */
 function fixHeights() {
@@ -530,7 +551,7 @@ function what(u) {                        // the small print under a polity's na
   return esc(KIND[pol[1]][1]) + (u.held ? "" : " · claimed, not held") + (u.st && NAMES[u.st] !== pol[0] ? " · now " + esc(NAMES[u.st]) : "");
 }
 function alsoHTML(u) {
-  return u.also.map(function (p) { return "<i>Also claimed: " + esc(GEO.polities[p][0]) + "</i>"; }).join("");
+  return u.also.map(function (p) { return "<i>Also here: " + esc(GEO.polities[p][0]) + "</i>"; }).join("");
 }
 function place(el, evt, w) {
   var box = $("mapcard").getBoundingClientRect(), x = evt.clientX - box.left, y = evt.clientY - box.top;

@@ -35,9 +35,13 @@ function derive(base, key, fn) {
   fc.features.forEach((f) => { const p = fn(f.properties); if (p) Object.assign(f.properties, p); });
   snaps[key] = fc;
 }
+const ensure = (key) => { if (!snaps[key]) derive(Object.keys(snaps).sort().filter((k) => k < key).pop(), key, () => null); };
+ensure("1810120");                     // the United States occupies Baton Rouge
+ensure("1813040");                     // and Mobile
+ensure("1862080");                     // the Confederates leave Mesilla
 const WEST = "Unorganized territory";
 derive("1789030", "1783090", (p) => p.LABEL === WEST ?
-  { LABEL: "Western lands (claimed by Virginia, New York, Connecticut and Massachusetts)" } : null);
+  { LABEL: "Western lands (claimed by Virginia, Connecticut and Massachusetts; New York's claim ceded 1782)" } : null);
 derive("1789030", "1784030", (p) => p.LABEL === WEST ?
   { LABEL: "Territory northwest of the Ohio (ceded to Congress, not yet organized)" } : null);
 derive("1789030", "1787070", (p) => p.LABEL === WEST ? { LABEL: "Northwest Territory" } : null);
@@ -67,9 +71,17 @@ const fc = (feats) => ({ type: "FeatureCollection", features: feats });
 const poly = (ring, props) => ({ type: "Feature", properties: props, geometry: { type: "Polygon", coordinates: [ring] } });
 /* Extra cuts: lon/lat rings laid over the atoms, so that a patch can speak of the part of an atom
    inside one ("OH~c" is Ohio within cut c). Where cuts overlap, the earlier in this list wins. */
+const box = (w, s_, e, n) => [[w, s_], [e, s_], [e, n], [w, n], [w, s_]];
 const CUTS = {
+  dv: [[-75.79, 39.72], [-75.42, 39.80], [-75.13, 39.92], [-74.98, 40.07], [-74.75, 40.20], [-74.85, 40.33], [-75.25, 40.26],
+    [-75.65, 40.10], [-75.79, 39.88], [-75.79, 39.72]],   // the west bank of the Delaware: Swedish, Dutch, then the Duke's, before Penn
+  ke: box(-69.8, 43.0, -66.5, 47.6),               // Maine east of the Kennebec
+  wj: [[-74.33, 39.53], [-74.95, 41.10], [-75.6, 41.1], [-75.7, 38.8], [-74.6, 38.8], [-74.33, 39.53]],   // West Jersey, by the deed of 1676
+  wy: band(41.0, 42.0, -74.6, -76.6),              // the Wyoming Valley end of Connecticut's strip, where it organized Westmoreland
   c: band(41.0, 42.0, -74.6, -92.0),               // Connecticut's charter strip
   m: band(42.0, 43.72, -82.5, -92.0),              // Massachusetts's
+  alt: [[-80.5, 31.30], [-81.43, 31.37], [-81.9, 31.6], [-82.35, 31.78], [-82.6, 31.93], [-85.3, 31.93], [-85.3, 30.3],
+    [-80.5, 30.3], [-80.5, 31.30]],                // Georgia south of the Altamaha, outside the charter of 1732
 };
 const cutNames = Object.keys(CUTS), cutFile = (n) => path.join(TMP, "cut-" + n + ".geojson");
 cutNames.forEach((n) => fs.writeFileSync(cutFile(n), JSON.stringify(fc([poly(CUTS[n], { ["X_" + n]: 1 })]))));
@@ -101,63 +113,113 @@ atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = 
 /* polity id -> [label, CATEGORY, COUNTRY, {fx, home}]. CATEGORY "colony" is new here (the source has none).
    fx is how a claim that outran any authority is drawn: "w" fades out westward, from the Appalachians
    to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
-   eastward from the Mississippi; "lw" westward from the Mississippi to the Rockies; "n" northward
-   from the Rio Grande; "h" is hatching, for a claim laid over another colony's settled ground.
+   eastward from the Mississippi; "lw" westward from the Mississippi to the Rockies; "n0"–"n2" north-eastward
+   from Sonora; and so on (see FADES); "h" is hatching, for a claim laid over another colony's settled ground.
    home is the modern state whose centre carries the label, where the fill is solid; "-" is no label.
    CATEGORY "proposed" is a polity that declared itself and was never recognized; fx "v" draws it with
-   a wavering edge, its limits being its own say-so. */
+   a wavering edge, its limits being its own say-so. fx "s" is a plain overlay: a pocket of real
+   government inside a faded claim, or a zone laid over two polities. */
 const SEA = " (charter: from sea to sea)";
 const POL = {
   none:   ["Native country (no colonial government)", "none", null],
-  fla:    ["La Florida", "colony", "Spain"],
-  ns:     ["Viceroyalty of New Spain (the northern frontier: claimed, thinly held)", "colony", "Spain", { fx: "n", home: "NM" }],
+  fla:    ["La Florida (Spain: claimed up the whole coast; held from St. Augustine to Guale and Apalachee)", "colony", "Spain", { fx: "fl", home: "FL" }],
+  fla2:   ["La Florida (Spain: St. Augustine and Pensacola; the missions destroyed 1702–04)", "colony", "Spain", { fx: "fl", home: "FL" }],
+  vaS:    ["Virginia's charter (to 34°N; settlers on Albemarle Sound from the 1650s)", "colony", "England", { fx: "vs", home: "-" }],
+  ns0:    ["Viceroyalty of New Spain (claimed; no settlement yet north of the Nueva Vizcaya mines)", "colony", "Spain", { fx: "n0", home: "NM" }],
+  ns1:    ["Viceroyalty of New Spain (the northern frontier: claimed, thinly held)", "colony", "Spain", { fx: "n1", home: "NM" }],
+  ns:     ["Viceroyalty of New Spain (the northern frontier: claimed, thinly held)", "colony", "Spain", { fx: "n2", home: "NM" }],
+  nmS:    ["Santa Fe de Nuevo México: the Rio Grande settlements (Spanish government)", "colony", "Spain", { fx: "s" }],
+  nmM:    ["New Mexico: the Rio Grande settlements (Mexican government)", "other_country", "Mexico", { fx: "s" }],
+  ak0:    ["Russian America (fur hunters in the Aleutians; no settlement until 1784)", "other_country", "Russia", { fx: "ak0", home: "AK" }],
+  txClaimM: ["Claimed by Texas, held by Mexico (the Nueces strip; New Mexico east of the Rio Grande)", "other_country", "Mexico", { fx: "h" }],
+  txClaimU: ["Claimed by Texas; governed from Santa Fe by the U.S. Army (surrendered 1850)", "territory", "US", { fx: "h" }],
+  neutral: ["Neutral Ground (1806: between the Sabine and the Arroyo Hondo, policed by neither)", "disputed", null, { fx: "s" }],
+  orProv: ["Provisional Government of Oregon (settlers at Oregon City, 1843–49)", "territory", "US", { fx: "s" }],
+  deseret: ["State of Deseret (Mormon provisional government, 1849–51; never recognized)", "proposed", null],
+  rioGrande: ["Republic of the Rio Grande (1840; capital Laredo; claimed also by Texas and Mexico)", "proposed", null],
+  fredonia: ["Republic of Fredonia (Edwards's colony at Nacogdoches, 1826–27)", "proposed", null],
+  gutMagee: ["Republic of Texas (Gutiérrez–Magee, April–August 1813)", "proposed", null],
+  bearFlag: ["California Republic (Bear Flag; Sonoma, 14 June–9 July 1846)", "proposed", null],
+  pico:   ["Territory of Colorado (Pico Act, 1859: southern California votes to separate; Congress never acts)", "proposed", null],
+  jeffTerr: ["Jefferson Territory (miners' provisional government at Denver, 1859–61; never recognized)", "proposed", null],
+  sequoyah: ["Proposed State of Sequoyah (Indian Territory's constitution, 1905; refused by Congress)", "proposed", null],
+  absaroka: ["Absaroka (proposed state, Sheridan, 1939; never petitioned Congress)", "proposed", null],
+  jefferson: ["State of Jefferson (proclaimed at Yreka, 27 Nov. 1941; abandoned after Pearl Harbor)", "proposed", null],
   hi:     ["Hawaiian chiefdoms", "other_country", "Hawaiian Island"],
   va:     ["Virginia", "colony", "England"],
   vaW:    ["Virginia (charter of 1609: from sea to sea, west and northwest)", "colony", "England", { fx: "w", home: "VA" }],
   vaNW:   ["Virginia's charter claim northwest of the Ohio", "colony", "England", { fx: "wn", home: "-" }],
   nwMA:   ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
   nwCT:   ["Connecticut's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
-  carW:   ["Carolina" + SEA, "colony", "England", { fx: "w", home: "NC" }],
-  ncW:    ["North Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "w", home: "NC" }],
-  scW:    ["South Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "w", home: "SC" }],
-  gaW:    ["Georgia" + SEA, "colony", "England", { fx: "w", home: "GA" }],
+  carW:   ["Carolina" + SEA, "colony", "England", { fx: "c", home: "NC" }],
+  ncW:    ["North Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "NC" }],
+  scW:    ["South Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "SC" }],
+  scC:    ["South Carolina", "colony", "England", { fx: "c", home: "SC" }],
+  gaW:    ["Georgia (charter of 1732: Savannah to Altamaha, and west from their heads to the South Seas)", "colony", "England", { fx: "c", home: "GA" }],
+  debat:  ["The debatable land, south of the Altamaha (claimed by Spain and Britain; Georgia's forts from 1736)", "disputed", null],
+  wfS:    ["West Florida (taken by Spain from Britain, 1779–81)", "other_country", "Spain"],
+  spN:    ["Claimed by Spain to the Tennessee River (conquest of 1779–81; Creek, Choctaw and Chickasaw treaties)", "other_country", "Spain", { fx: "h" }],
+  natchez: ["Natchez district (ceded to the U.S. 1795; Spanish garrisons stay until March 1798)", "other_country", "Spain", { fx: "h" }],
+  efRep:  ["Republic of East Florida (“Patriots”, with U.S. troops, 1812–13; Spain holds St. Augustine)", "proposed", null],
   louE:   ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi)", "colony", "France", { fx: "e" }],
   ctPA:   ["Connecticut's charter strip across Pennsylvania (settled from 1769; claimed by both)", "colony", "England", { fx: "h" }],
   stctPA: ["Westmoreland County, Connecticut (also claimed by Pennsylvania)", "state", "US", { fx: "h" }],
   stVAW:  ["Virginia (with Kentucky County, and its claim to the West)", "state", "US", { fx: "w", home: "VA" }],
   stGAW:  ["Georgia (claiming west to the Mississippi)", "state", "US", { fx: "w", home: "GA" }],
   stNCW:  ["North Carolina (with its western counties, to the Mississippi)", "state", "US", { fx: "w", home: "NC" }],
-  claimVA: ["Virginia's claim northwest of the Ohio (ceded to Congress, 1784)", "state", "US", { fx: "wn" }],
+  claimVA: ["Virginia's claim northwest of the Ohio (Illinois County, 1778; ceded to Congress, 1784)", "state", "US", { fx: "wn" }],
+  britPosts: ["Detroit and Michilimackinac, still garrisoned by Britain (until 1796)", "other_country", "UK", { fx: "h" }],
+  nyVT:   ["Claimed by New York (royal order of 1764; renounced 1790)", "state", "US", { fx: "h" }],
+  transylvania: ["Transylvania (Henderson's purchase from the Cherokee; unrecognized, 1775–76)", "proposed", null],
+  westsylvania: ["Westsylvania (proposed fourteenth state, petitioned 1776; claimed by Pennsylvania and Virginia)", "proposed", null],
+  franklin: ["State of Franklin (seceded from North Carolina, unrecognized; 1784–88)", "proposed", null],
+  indianStream: ["Republic of Indian Stream (claimed by New Hampshire and Lower Canada; 1832–35)", "proposed", null],
   claimCT: ["Connecticut's claim (ceded 1786, the Western Reserve kept back)", "state", "US", { fx: "wn" }],
   claimMA: ["Massachusetts's claim (ceded 1785)", "state", "US", { fx: "wn" }],
   ply:    ["Plymouth Colony", "colony", "England"],
-  nnl:    ["New Netherland", "colony", "Netherlands"],
-  mass:   ["Massachusetts Bay", "colony", "England"],
+  nnl:    ["New Netherland (a claim from the Delaware to the Connecticut; held on the Hudson)", "colony", "Netherlands", { fx: "nyn", home: "NY" }],
+  mass:   ["Massachusetts Bay", "colony", "England", { fx: "ne", home: "MA" }],
+  nhN:    ["New Hampshire", "colony", "England", { fx: "ne", home: "NH" }],
   nh:     ["New Hampshire", "colony", "England"],
-  maine:  ["Province of Maine", "colony", "England"],
+  maine:  ["Province of Maine (Gorges's grant, Piscataqua to Kennebec)", "colony", "England", { fx: "ne", home: "ME" }],
+  cornwall: ["New York (Cornwall County: the Duke's Sagadahoc, east of the Kennebec)", "colony", "England", { fx: "ne", home: "-" }],
+  acadia: ["Acadia (New France), claimed west to the Kennebec", "colony", "France", { fx: "h" }],
+  nyDel:  ["The Delaware settlements (ruled from New York by conquest; outside the Duke's patent)", "colony", "England"],
+  nyB:    ["New York (west of the 1768 line: Iroquois country, claimed)", "colony", "England", { fx: "nyw", home: "NY" }],
+  ej:     ["East Jersey (proprietors)", "colony", "England"],
+  wj:     ["West Jersey (Quaker proprietors)", "colony", "England"],
+  paA:    ["Pennsylvania (settled on the Delaware; the rest unpurchased)", "colony", "England", { fx: "pa", home: "PA" }],
+  paB:    ["Pennsylvania (settled to the Susquehanna and beyond; the west unpurchased)", "colony", "England", { fx: "pb", home: "PA" }],
+  paC:    ["Pennsylvania (the northwest unpurchased until 1784)", "colony", "England", { fx: "pc", home: "PA" }],
+  vaForksC: ["Claimed also by Virginia (the Forks of the Ohio)", "colony", "England", { fx: "h" }],
+  vaForksS: ["Claimed also by Virginia (the Forks of the Ohio; Yohogania County, 1776–80)", "state", "US", { fx: "h" }],
+  mdClaim: ["Claimed also by Maryland (its charter ran to the 40th parallel)", "colony", "England", { fx: "h" }],
+  maNYc:  ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "h" }],
+  maNYs:  ["Claimed also by Massachusetts (settled at Hartford, 1786)", "state", "US", { fx: "h" }],
+  nlCT:   ["Claimed by New Netherland (Fort Huys de Hoop, at Hartford, 1633)", "colony", "Netherlands", { fx: "h" }],
   md:     ["Maryland", "colony", "England"],
   ri:     ["Rhode Island and Providence Plantations", "colony", "England"],
   ct:     ["Connecticut", "colony", "England"],
   nsw:    ["New Sweden", "colony", "Sweden"],
   car:    ["Carolina", "colony", "England"],
-  cardis: ["Carolina grant, disputed with Spanish Florida", "disputed", null],
-  ny:     ["New York", "colony", "England"],
+  cardis: ["Debatable land (granted to Carolina; Spanish missions on the coast until c. 1684)", "disputed", null],
+  ny:     ["New York (the Duke's patent: held on the Hudson and the Mohawk)", "colony", "England", { fx: "nyn", home: "NY" }],
   nj:     ["New Jersey", "colony", "England"],
   rl:     ["Rupert's Land (Hudson's Bay Company)", "other_country", "UK"],
   pa:     ["Pennsylvania", "colony", "England"],
   lower:  ["The Lower Counties on Delaware (under Pennsylvania)", "colony", "England"],
   lou:    ["Louisiana (New France: claimed to the sources of the Mississippi's western waters)", "colony", "France", { fx: "lw", home: "LA" }],
-  dom:    ["Dominion of New England", "colony", "England"],
+  dom:    ["Dominion of New England", "colony", "England", { fx: "ne", home: "NY" }],
   de:     ["Delaware (the Lower Counties)", "colony", "England"],
   nc:     ["North Carolina", "colony", "England"],
   sc:     ["South Carolina", "colony", "England"],
-  ga:     ["Georgia", "colony", "England"],
+  ga:     ["Georgia", "colony", "England", { fx: "w", home: "GA" }],
   louS:   ["Louisiana (Spain)", "colony", "Spain", { fx: "lw", home: "LA" }],
-  ef:     ["East Florida (Britain)", "other_country", "UK"],
+  ef:     ["East Florida (Britain: settled on the St. Johns and the coast)", "other_country", "UK", { fx: "fs", home: "FL" }],
   wf:     ["West Florida (Britain)", "other_country", "UK"],
   res:    ["Indian Reserve (British Crown; closed to settlement)", "other_country", "UK"],
-  grants: ["New Hampshire Grants (disputed between New York and New Hampshire)", "disputed", null],
-  que:    ["Province of Quebec", "other_country", "UK"],
+  grants: ["New Hampshire Grants (New York's by royal order, 1764; resisted by the settlers)", "disputed", null],
+  que:    ["Province of Quebec (by the act of 1774: held at Detroit and Michilimackinac, nominal on the Wabash and Illinois)", "other_country", "UK", { fx: "qs", home: "MI" }],
   ak:     ["Russian America", "other_country", "Russia"],
   vt:     ["Vermont Republic", "other_country", "Vermont Republic"],
 };
@@ -166,6 +228,9 @@ const POL = {
     NJ: "New Jersey", PA: "Pennsylvania", DE: "Delaware", MD: "Maryland", VA: "Virginia", NC: "North Carolina",
     SC: "South Carolina", GA: "Georgia" };
   POL["st" + s] = [names[s], "state", "US"];
+  if (s === "NY") POL.stNY = ["New York (west of the 1768 line: Iroquois country, claimed)", "state", "US", { fx: "nyw", home: "NY" }];
+  if (s === "PA") POL.stPA = ["Pennsylvania (the northwest unpurchased until 1784)", "state", "US", { fx: "pc", home: "PA" }];
+  if (s === "MA") POL.stMA = ["Massachusetts (with the District of Maine)", "state", "US", { fx: "ne", home: "MA" }];
 });
 
 const LAKES = ["OH", "WR", "IN", "IL", "MI", "WI", "MN"], BACK = ["KY", "TN", "AL", "MS"];
@@ -178,35 +243,47 @@ const strip = (b, pol) => { const o = {}; LAKES.forEach((k) => { if (atomKeys[k 
    Massachusetts's. The optional third element changes the overlays: claims drawn on top of the
    base map, {polity: [atom selectors] | null}; a selector "K~" means K outside both strips. */
 const COLONIAL = [
-  ["1565090", { "EF*": "fla", "WF:FL": "fla", "WF:W": "fla", "NS*": "ns", "HI*": "hi" }],
-  ["1607050", Object.assign({ VA: "vaW", WV: "vaW", KY: "vaW" }, all(LAKES, "vaNW"))],
+  ["1565090", { "EF*": "fla", "WF:FL": "fla", "WF:W": "fla", "YZ*": "fla", GA: "fla", SC: "fla", AL: "fla", MS: "fla", "NS*": "ns0", "HI*": "hi" }],
+  ["1598070", { "NS*": "ns1" }],                     // Oñate on the Rio Grande
+  ["1607050", Object.assign({ VA: "vaW", WV: "vaW", KY: "vaW", NC: "vaS" }, all(LAKES, "vaNW"))],
   ["1620110", { PLY: "ply" }],
-  ["1624050", { NY: "nnl", NJ: "nnl", DE: "nnl" }],
-  ["1630060", Object.assign({ MA: "mass", NH: "nh", ME: "maine" }, strip("m", "nwMA"))],
+  ["1624050", { NY: "nnl", NJ: "nnl", DE: "nnl", "PA~dv": "nnl" }],
+  ["1630060", Object.assign({ MA: "mass", NH: "nhN", ME: "maine", "ME~ke": "none" }, strip("m", "nwMA"))],
   ["1634030", { MD: "md" }],
-  ["1636060", Object.assign({ RI: "ri", CT: "ct" }, strip("c", "nwCT"))],
-  ["1638030", { DE: "nsw" }],
-  ["1655090", { DE: "nnl" }],
-  ["1663030", { NC: "carW", SC: "carW", TN: "carW", AL: "carW", MS: "carW", GA: "cardis" }],
-  ["1664090", { NY: "ny", VT: "ny", DE: "ny", NJ: "nj", ME: "mass" }],
+  ["1636060", { RI: "ri", CT: "ct" }],
+  ["1638030", { DE: "nsw", "PA~dv": "nsw" }],
+  ["1641100", { NH: "mass" }],                       // the Piscataqua towns submit to the Bay
+  ["1655090", { DE: "nnl", "PA~dv": "nnl" }],
+  ["1662040", Object.assign({ "PA~c": "nwCT", "PA~wy": "nwCT" }, strip("c", "nwCT"))],   // Connecticut's charter
+  ["1663030", { NC: "carW", SC: "carW", TN: "carW", AL: "carW", MS: "carW", GA: "cardis", "YZ*": "cardis" }],
+  ["1664090", { NY: "ny", VT: "ny", DE: "nyDel", "PA~dv": "nyDel", NJ: "nj", ME: "mass", "ME~ke": "cornwall" }],
   ["1670050", { "RL*": "rl", "RD*": "rl" }],
-  ["1681030", { PA: "pa" }],
+  ["1676070", { NJ: "ej", "NJ~wj": "wj" }],
+  ["1680010", { NH: "nhN" }],                        // a royal province
+  ["1681030", { PA: "paA" }],
   ["1682040", { "LA*": "lou" }, { louE: LAKES.concat(["KY", "TN"]) }],
   ["1682080", { DE: "lower" }],
   ["1688040", all(["ME", "NH", "MA", "PLY", "RI", "CT", "NY", "VT", "NJ"], "dom")],
-  ["1689040", { ME: "mass", NH: "nh", MA: "mass", PLY: "ply", RI: "ri", CT: "ct", NY: "ny", VT: "ny", NJ: "nj" }],
-  ["1691100", { PLY: "mass" }],
+  ["1689040", { ME: "mass", "ME~ke": "none", NH: "nhN", MA: "mass", PLY: "ply", RI: "ri", CT: "ct", NY: "ny", VT: "ny", NJ: "ej", "NJ~wj": "wj" }],
+  ["1691100", { PLY: "mass", ME: "mass" }],
   ["1699040", { "WF:W": "lou", "YZ*": "lou" }, { louE: LAKES.concat(BACK) }],
-  ["1704110", { DE: "de" }],
+  ["1702030", { NJ: "nj" }],
+  ["1704110", { DE: "de", "EF*": "fla2", "WF:FL": "fla2" }],
   ["1712050", { NC: "ncW", TN: "ncW", SC: "scW", AL: "scW", MS: "scW" }],
-  ["1732060", { GA: "gaW", AL: "gaW", MS: "gaW", SC: "sc" }],
+  ["1718050", { "NS*": "ns" }],                      // San Antonio
+  ["1732060", { GA: "gaW", "GA~alt": "debat", AL: "gaW", MS: "gaW", SC: "scC", PA: "paB" }],
+  ["1745010", { "AK*": "ak0" }],
+  ["1754070", {}, { ctPA: ["PA~wy"] }],              // the Susquehannah Company buys the Wyoming lands
   ["1763020", Object.assign({ "LA*": "louS", "EF*": "ef", "WF:FL": "wf", "WF:W": "wf", "YZ*": "wf", VT: "grants",
-    VA: "va", WV: "va", NC: "nc", GA: "ga" }, all(LAKES.concat(BACK), "res")), { louE: null }],
-  ["1774060", all(LAKES, "que"), { ctPA: ["PA~c"] }],
+    VA: "va", WV: "va", NC: "nc", SC: "sc", GA: "ga", NY: "nyB", NH: "nh" }, all(LAKES.concat(BACK), "res")), { louE: null }],
+  ["1768110", { PA: "paC" }],                        // the Fort Stanwix purchase line
+  ["1774060", all(LAKES, "que")],
   ["1776070", { NH: "stNH", MA: "stMA", PLY: "stMA", ME: "stMA", RI: "stRI", CT: "stCT", NY: "stNY", NJ: "stNJ", PA: "stPA",
     DE: "stDE", MD: "stMD", VA: "stVAW", WV: "stVAW", KY: "stVAW", NC: "stNCW", TN: "stNCW", SC: "stSC", GA: "stGAW", AL: "stGAW", MS: "stGAW" },
-    { ctPA: null, stctPA: ["PA~c"] }],
+    { ctPA: null, stctPA: ["PA~wy"] }],
   ["1777010", { VT: "vt" }],
+  ["1780030", { "WF:W": "wfS", "YZ*": "wfS" }],      // Gálvez takes Baton Rouge, Natchez and Mobile
+  ["1781050", { "WF:FL": "wfS" }],                   // and Pensacola
 ];
 const polProps = (id, tags) => { const pol = POL[id], o = pol[3] || {};
   if (!pol) throw new Error("no polity " + id);
@@ -230,6 +307,7 @@ function overlays(spec) {              // {polity: [selectors]} -> features, in 
   });
   return res;
 }
+COLONIAL.forEach((c, i) => { if (i && c[0] <= COLONIAL[i - 1][0]) throw new Error("COLONIAL out of order at " + c[0]); });
 const assign = {}, over = {};
 atoms.features.forEach((f) => { assign[f.properties.K] = "none"; });
 const polOf = (f) => { const p = f.properties; return (p.B && assign[p.K + "~" + p.B]) || assign[p.K]; };
@@ -248,24 +326,87 @@ COLONIAL.forEach(([key, patch, ov]) => {
 /* The states' claims northwest of the Ohio, over the "western lands" of the peace of 1783. */
 const NW_PLAIN = LAKES.filter((k) => k !== "WR").map((k) => k + "~");
 const NW_CT = Object.keys(strip("c", 1)).filter((k) => k !== "WR~c"), NW_MA = Object.keys(strip("m", 1));
-snaps["1783090"].features = snaps["1783090"].features.concat(overlays({ claimVA: NW_PLAIN, claimCT: NW_CT, claimMA: NW_MA }));
-snaps["1784030"].features = snaps["1784030"].features.concat(overlays({ claimCT: NW_CT, claimMA: NW_MA }));
 
 /* ---------- 2b. dated overlays ----------
    Polities laid over the base map between two dates (from inclusive, to exclusive), whatever the
    source of the snapshots in between: rival claims, and states that declared themselves. Geometry is
    a lon/lat ring (clipped to the land) or a list of atom selectors. tags are the modern states whose
    highlight, when a section names them, goes round this polity instead of the one beneath. */
+const RIO_GRANDE = [[-105.55, 36.55], [-105.35, 36.3], [-105.6, 35.95], [-105.6, 35.45], [-106.05, 35.05], [-106.5, 34.55], [-106.75, 34.0], [-106.95, 33.95], [-106.95, 34.5], [-106.85, 35.0], [-106.9, 35.6], [-106.6, 36.1], [-106.45, 36.35], [-106.05, 36.45], [-105.75, 36.6]];
+const TX_DISPUTED = ["1836030", "Disputed between Mexico and Texas"];
 const OVERLAYS = [
+  { pol: "nmS", from: "1598070", to: "1680080", tags: ["NM"], ring: RIO_GRANDE },
+  { pol: "nmS", from: "1692090", to: "1821091", tags: ["NM"], ring: RIO_GRANDE },    // absent while the Pueblos held it
+  { pol: "nmM", from: "1821091", to: "1846090", tags: ["NM"], ring: RIO_GRANDE },
+  { pol: "neutral", from: "1806110", to: "1821030", ring: [[-93.84, 29.68], [-93.75, 30.02], [-93.72, 30.3], [-93.58, 30.62], [-93.6, 31.18], [-93.73, 31.49],
+    [-93.84, 31.8], [-94.04, 32.0], [-93.7, 31.9], [-93.4, 31.68], [-93.15, 31.55], [-93.1, 31.3], [-92.95, 31.05], [-93.1, 30.6], [-93.2, 30.25], [-93.34, 29.77], [-93.6, 29.7]] },
+  { pol: "gutMagee", from: "1813040", to: "1813090", tags: ["TX"], ring: [[-98.9, 29.2], [-98.7, 29.8], [-97.9, 30.3], [-97.0, 30.8], [-96.0, 31.3], [-95.0, 31.9], [-94.0, 32.1],
+    [-93.84, 31.8], [-93.73, 31.49], [-94.3, 31.2], [-95.3, 30.7], [-96.3, 30.1], [-97.0, 29.3], [-97.0, 28.5], [-97.6, 28.4], [-98.2, 28.9]] },
+  { pol: "fredonia", from: "1826120", to: "1827020", tags: ["TX"], ring: [[-96.85, 31.75], [-96.45, 31.35], [-96.25, 30.85], [-96.08, 30.37], [-94.45, 30.37], [-94.45, 32.2], [-95.5, 32.2]] },
+  { pol: "rioGrande", from: "1840010", to: "1840120", tags: ["TX"], ring: [[-97.15, 25.96], [-97.5, 25.88], [-98.25, 26.07], [-98.8, 26.37], [-99.17, 26.57], [-99.45, 27.0],
+    [-99.51, 27.5], [-99.85, 27.8], [-100.3, 28.27], [-100.5, 28.7], [-100.65, 29.1], [-101.0, 29.4], [-101.4, 29.77], [-100.4, 29.85], [-99.4, 29.85], [-99.05, 29.45],
+    [-98.6, 29.3], [-98.38, 29.25], [-98.2, 28.75], [-98.18, 28.47], [-97.85, 28.1], [-97.5, 27.85], [-97.4, 27.6], [-97.35, 27.0], [-97.2, 26.4]] },
+  { pol: "orProv", from: "1843070", to: "1848080", ring: [[-122.75, 45.65], [-122.3, 45.55], [-122.4, 45.2], [-122.6, 44.7], [-122.8, 44.2], [-122.9, 43.9], [-123.25, 44.0],
+    [-123.35, 44.5], [-123.3, 45.0], [-123.15, 45.5], [-122.95, 45.75]] },
+  { pol: "txClaimM", from: "1845120", to: "1848020", src: TX_DISPUTED },
+  { pol: "txClaimU", from: "1848020", to: "1850090", src: TX_DISPUTED, clip: [[-108, 32], [-103, 32], [-103, 36.5], [-99, 36.5], [-99, 43], [-108, 43]] },
+  { pol: "bearFlag", from: "1846061", to: "1846080", tags: ["CA"], ring: [[-123.05, 38.3], [-122.5, 38.1], [-121.9, 38.05], [-121.4, 38.3], [-121.2, 38.7], [-121.5, 39.3],
+    [-121.8, 39.9], [-122.2, 40.4], [-122.5, 40.0], [-122.4, 39.4], [-122.6, 38.9], [-122.95, 38.65]] },
+  /* Deseret: the limits its constitution of 1849 recited, which follow divides then barely mapped */
+  { pol: "deseret", from: "1849030", to: "1850090", tags: ["UT", "NV", "AZ", "CA", "CO", "NM", "WY", "ID"], ring: [[-108.0, 33.0], [-108.6, 32.75], [-109.7, 32.85],
+    [-110.45, 33.15], [-111.4, 33.05], [-112.3, 33.38], [-112.7, 33.0], [-114.6, 32.73], [-117.12, 32.53], [-117.38, 33.2], [-118.0, 33.65], [-118.42, 33.77],
+    [-118.5, 34.03], [-118.5, 35.0], [-118.03, 35.66], [-118.29, 36.58], [-119.3, 37.9], [-120.0, 38.7], [-120.3, 39.3], [-121.5, 40.5], [-122.2, 41.9], [-121.85, 43.4],
+    [-120.2, 43.75], [-119.0, 44.2], [-118.0, 43.0], [-117.5, 42.1], [-115.5, 41.6], [-113.0, 42.2], [-111.6, 42.9], [-110.6, 42.7], [-109.85, 43.5], [-109.65, 43.18],
+    [-108.9, 42.35], [-107.0, 41.0], [-105.8, 39.8], [-106.3, 38.5], [-106.8, 37.48], [-107.05, 36.0], [-108.4, 35.4], [-108.1, 34.3]] },
+  { pol: "pico", from: "1859090", to: "1859100", tags: ["CA"], ring: [[-121.35, 35.8], [-120.2, 35.79], [-119.55, 35.2], [-118.9, 34.82], [-118.0, 34.82], [-117.65, 35.8],
+    [-115.65, 35.8], [-114.63, 35.0], [-114.72, 32.72], [-117.12, 32.53], [-117.25, 32.75], [-117.38, 33.2], [-117.93, 33.6], [-118.42, 33.77], [-118.5, 34.03],
+    [-119.2, 34.15], [-119.7, 34.4], [-120.47, 34.45], [-120.64, 34.9], [-120.65, 35.3], [-121.0, 35.45]] },
+  { pol: "jeffTerr", from: "1859100", to: "1861022", tags: ["CO"], ring: band(37, 43, -102, -110) },
+  { pol: "sequoyah", from: "1907110", to: "1912010", tags: ["OK"], ring: [[-94.62, 37.0], [-94.62, 36.5], [-94.55, 36.1], [-94.43, 35.38], [-94.45, 34.93], [-94.48, 33.71],
+    [-94.5, 33.6], [-94.87, 33.75], [-95.28, 33.87], [-95.95, 33.86], [-96.38, 33.73], [-96.76, 33.82], [-97.11, 33.72], [-97.48, 33.92], [-97.88, 33.85], [-98.04, 34.0],
+    [-98.02, 34.48], [-98.03, 35.25], [-97.84, 35.37], [-97.45, 35.15], [-97.01, 34.94], [-96.86, 34.93], [-96.81, 35.19], [-96.68, 35.38], [-96.66, 36.09], [-96.06, 36.09], [-96.06, 37.0]] },
+  { pol: "absaroka", from: "1941110", to: "1942010", tags: ["WY", "SD", "MT"], ring: [[-111.05, 43.2], [-111.05, 45.0], [-108.1, 45.0], [-108.1, 45.6], [-107.45, 46.15],
+    [-106.7, 46.3], [-105.85, 46.4], [-104.05, 46.3], [-104.05, 45.94], [-101.5, 45.94], [-101.5, 43.0], [-104.05, 43.0], [-104.05, 43.5], [-109.3, 43.5], [-110.0, 43.3]] },
+  { pol: "jefferson", from: "1941110", to: "1942010", tags: ["CA", "OR"], ring: [[-124.5, 42.95], [-124.05, 42.9], [-123.75, 42.78], [-123.2, 42.85], [-122.6, 42.95],
+    [-122.1, 42.95], [-121.95, 43.4], [-121.85, 43.62], [-121.33, 43.62], [-121.33, 42.0], [-120.0, 42.0], [-120.0, 41.18], [-122.5, 41.18], [-123.05, 41.25],
+    [-123.65, 41.38], [-124.1, 41.46], [-124.21, 41.75], [-124.21, 42.0], [-124.42, 42.3], [-124.5, 42.75]] },
+  { pol: "nlCT", from: "1624050", to: "1650100", atoms: ["CT"] },
+  { pol: "acadia", from: "1630060", to: "1763020", atoms: ["ME~ke"] },
+  { pol: "mdClaim", from: "1634030", to: "1685110", atoms: ["DE"] },
+  { pol: "mdClaim", from: "1681030", to: "1760070", ring: box(-80.52, 39.70, -74.9, 40.0) },
+  { pol: "maNYc", from: "1630060", to: "1776070", ring: box(-79.76, 42.0, -75.5, 43.72) },
+  { pol: "maNYs", from: "1776070", to: "1786120", ring: box(-79.76, 42.0, -75.5, 43.72) },
+  { pol: "vaForksC", from: "1754010", to: "1776070", ring: [[-80.52, 39.72], [-79.40, 39.72], [-79.30, 40.30], [-79.45, 40.65], [-79.90, 40.80], [-80.52, 40.80]] },
+  { pol: "vaForksS", from: "1776070", to: "1780090", ring: [[-80.52, 39.72], [-79.40, 39.72], [-79.30, 40.30], [-79.45, 40.65], [-79.90, 40.80], [-80.52, 40.80]] },
+  { pol: "claimVA", from: "1776070", to: "1784030", atoms: NW_PLAIN },
+  { pol: "claimMA", from: "1776070", to: "1785040", atoms: NW_MA },
+  { pol: "claimCT", from: "1776070", to: "1786090", atoms: NW_CT },
+  { pol: "nyVT", from: "1777010", to: "1791030", atoms: ["VT"] },
+  { pol: "britPosts", from: "1783090", to: "1796070", atoms: ["MI"] },
+  { pol: "transylvania", from: "1775030", to: "1777010", tags: ["KY", "TN"], ring: [[-85.18, 38.68], [-84.87, 38.20], [-84.30, 37.85], [-83.70, 37.55],
+    [-83.30, 37.30], [-82.95, 37.05], [-83.10, 36.85], [-83.67, 36.60], [-84.10, 36.30], [-84.70, 35.95], [-85.30, 35.65], [-86.00, 35.55], [-86.60, 35.70],
+    [-87.20, 35.90], [-87.70, 36.30], [-88.05, 36.75], [-88.43, 37.14], [-87.60, 37.90], [-86.75, 37.95], [-85.76, 38.27]] },
+  { pol: "westsylvania", from: "1776080", to: "1777010", tags: ["WV"], ring: [[-83.00, 38.72], [-83.67, 36.60], [-80.50, 37.40], [-80.00, 38.10],
+    [-79.60, 38.70], [-79.30, 39.20], [-78.95, 39.65], [-78.70, 40.00], [-78.45, 40.45], [-78.35, 40.75], [-78.81, 40.73], [-79.52, 40.82], [-80.01, 40.44],
+    [-80.52, 40.64], [-80.72, 40.07], [-81.45, 39.42], [-82.13, 38.84], [-82.60, 38.42]] },
+  { pol: "franklin", from: "1784080", to: "1788030", tags: ["TN"], ring: [[-81.40, 36.62], [-83.68, 36.60], [-84.00, 36.25], [-84.26, 35.80],
+    [-83.95, 35.47], [-83.90, 35.20], [-83.20, 35.30], [-82.40, 35.70], [-81.60, 36.10]] },
+  { pol: "indianStream", from: "1832070", to: "1836010", tags: ["NH"], ring: [[-71.55, 45.03], [-71.02, 45.03], [-71.02, 45.40], [-71.55, 45.40]] },
+  { pol: "spN", from: "1783090", to: "1795100", atoms: ["YZ*", "MS", "AL"] },
+  { pol: "natchez", from: "1795100", to: "1798040", atoms: ["YZ*"] },
+  { pol: "efRep", from: "1812030", to: "1813060", tags: ["FL"], ring: [[-82.05, 30.75], [-81.45, 30.72], [-81.42, 30.40], [-81.39, 30.05],
+    [-81.55, 29.95], [-81.62, 29.75], [-81.85, 29.85], [-82.05, 30.2]] },
 ];
 fs.writeFileSync(path.join(TMP, "land-in.geojson"), JSON.stringify(fc(atoms.features.filter((f) => f.properties.K !== "VOID"))));
 ms(["-i", path.join(TMP, "land-in.geojson"), "-dissolve", "-o", path.join(TMP, "land.geojson")]);
-function clipped(feat) {
-  const a = path.join(TMP, "ov" + (tmpN++) + ".geojson"), b = a.replace("ov", "ovc");
+function clipped(feat, ring) {            // cut a feature to the land, or to a ring
+  const a = path.join(TMP, "ov" + (tmpN++) + ".geojson"), b = a.replace("ov", "ovc"), c = a.replace("ov", "ovr");
   fs.writeFileSync(a, JSON.stringify(fc([feat])));
-  ms(["-i", a, "-clip", path.join(TMP, "land.geojson"), "-o", b]);
+  if (ring) fs.writeFileSync(c, JSON.stringify(fc([poly(ring, {})])));
+  ms(["-i", a, "-clip", ring ? c : path.join(TMP, "land.geojson"), "-o", b]);
   return readJ(b).features.filter((f) => f.geometry);
 }
+const closed = (ring) => { const r = ring.slice(), a = r[0], z = r[r.length - 1]; if (a[0] !== z[0] || a[1] !== z[1]) r.push(a); return r; };
 const before = (key) => Object.keys(snaps).sort().filter((k) => k < key).pop();
 OVERLAYS.forEach((o) => [o.from, o.to].forEach((key) => {       // make sure each range begins and ends on a snapshot
   if (snaps[key]) return;
@@ -274,7 +415,13 @@ OVERLAYS.forEach((o) => [o.from, o.to].forEach((key) => {       // make sure eac
 }));
 OVERLAYS.forEach((o) => {
   let feats;
-  if (o.ring) { const r = o.ring.slice(); r.push(r[0]); feats = clipped(poly(r, polProps(o.pol, o.tags))); }
+  if (o.ring) feats = clipped(poly(closed(o.ring), polProps(o.pol, o.tags)));
+  else if (o.src) {                                  // a polygon the source maps drew at some date
+    const f = readJ(path.join(SRC, o.src[0] + ".geojson")).features.filter((g) => g.properties.LABEL === o.src[1])[0];
+    if (!f) throw new Error("no source feature " + o.src);
+    feats = [{ type: "Feature", geometry: f.geometry, properties: polProps(o.pol, o.tags) }];
+    if (o.clip) feats = clipped(feats[0], closed(o.clip));
+  }
   else {
     const want = o.atoms.map(picks), got = atoms.features.filter((f) => want.some((w) => w(f)));
     feats = dissolved(got.map((f) => ({ type: "Feature", geometry: f.geometry, properties: polProps(o.pol, o.tags) })));
@@ -290,10 +437,28 @@ OVERLAYS.forEach((o) => {
 const FADES = {
   w:  { a: [-83.6, 36.5], b: [-90.4, 36.3], stops: [[0, 1], [0.55, 0.4], [1, 0.03]] },     // charter claims, mountains to the Mississippi
   wn: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.62], [0.55, 0.25], [1, 0.02]] }, // claims northwest of the Ohio
-  e:  { a: [-90.4, 37.6], b: [-80.8, 38.6], stops: [[0, 0.85], [0.55, 0.32], [1, 0]] },    // the French claim east of the river
+  e:  { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.85], [0.55, 0.32], [1, 0]] },    // the French claim east of the river: strong on the Illinois and the lakes
+  nyn: { a: [-73.9, 41.7], b: [-76.0, 44.0], stops: [[0, 1], [1, 0.05]] },                 // New Netherland and New York, away from the Hudson
+  nyw: { a: [-75.4, 42.8], b: [-78.6, 42.8], stops: [[0, 1], [1, 0.1]] },                  // New York west of the Fort Stanwix line, 1763–88
+  ne: { a: [-70.5, 42.9], b: [-70.5, 45.5], stops: [[0, 1], [0.42, 0.7], [1, 0.08]] },     // New England toward Canada
+  pa: { a: [-75.3, 40.0], b: [-79.0, 41.0], stops: [[0, 1], [1, 0.08]] },                  // Pennsylvania by its Indian purchases: to 1732,
+  pb: { a: [-77.2, 40.0], b: [-80.3, 41.0], stops: [[0, 1], [1, 0.12]] },                  // to 1768,
+  pc: { a: [-78.5, 41.0], b: [-78.9, 42.0], stops: [[0, 1], [1, 0.15]] },                  // and to 1784
+  qs: { a: [-84.5, 44.5], b: [-86.5, 38.3], stops: [[0, 0.85], [1, 0.1]] },                // Quebec south of the lakes after 1774
+  ohn: { a: [-85.5, 38.4], b: [-85.5, 45.0], stops: [[0, 0.9], [1, 0.1]] },                // the territories northwest of the Ohio, governed from the river
+  mw: { a: [-86.0, 44.0], b: [-95.0, 46.5], stops: [[0, 1], [1, 0.15]] },                  // Michigan Territory west of the lake
   lw: { a: [-91.0, 37.0], b: [-106.5, 39.0], stops: [[0, 1], [0.55, 0.41], [1, 0.05]] },   // Louisiana, river to Rockies
   /* New Spain and Mexico: San Antonio and Los Angeles equally, and weakly, held; nothing much beyond */
-  n:  { through: [[-98.5, 29.42], [-118.24, 34.05]], back: 95, fwd: 130, stops: [[0, 1], [95 / 225, 0.38], [1, 0]] },
+  c:  { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 1], [0.5, 0.45], [1, 0.03]] },      // the Carolinas and Georgia before 1763: the coast held, the interior claimed
+  fl: { a: [-82.5, 30.0], b: [-84.5, 34.5], stops: [[0, 0.95], [1, 0.05]] },               // La Florida, northward
+  fs: { a: [-82.0, 29.6], b: [-81.2, 26.0], stops: [[0, 1], [1, 0.15]] },                  // East Florida, down the peninsula
+  vs: { a: [-76.5, 36.6], b: [-78.5, 34.0], stops: [[0, 0.45], [1, 0.03]] },               // Virginia's charter south of the settled James
+  n0: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.30], [1, 0.02]] },             // before Oñate
+  n1: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.55], [1, 0.03]] },             // before San Antonio
+  n2: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.75], [1, 0.04]] },             // after: about 0.45 at both
+  tx: { a: [-96.0, 30.0], b: [-100.2, 33.6], stops: [[0, 1], [1, 0.12]] },                 // the Republic of Texas, from the Brazos and Colorado settlements
+  ak0: { a: [-150, 58.5], b: [-152, 68.5], stops: [[0, 0.5], [1, 0.02]] },                 // Russian America, from the coast
+  ak: { a: [-150, 58.5], b: [-152, 68.5], stops: [[0, 0.9], [1, 0.05]] },
 };
 const refPts = [];
 Object.keys(FADES).forEach((n) => (FADES[n].through || [FADES[n].a, FADES[n].b]).forEach((pt, i) => refPts.push([n + i, pt])));
@@ -324,8 +489,24 @@ function classify(p, key) {
   if (p.FX || p.HOME) return r.concat([p.FX || "", p.HOME || ""]);
   if (p.CATEGORY === "proposed") return r.concat(["v", ""]);
   if (p.CATEGORY === "state" && STATE_FADE[L] && K < STATE_FADE[L][0]) return [L + STATE_FADE[L][2], r[1], "w", STATE_FADE[L][1]];
-  if (L === "Viceroyalty of New Spain") return [POL.ns[0], r[1], "n", "NM"];
-  if (L === "Mexico" && K < 1848020) return ["Mexico (the northern frontier: claimed, thinly held)", r[1], "n", "AZ"];
+  if (L === "Northwest Territory" || (L === "Unorganized territory" && K < 1789080 && K >= 1789030))
+    return ["Northwest Territory (governed from the Ohio; Indian country and British posts to the north)", "terr", "ohn", "OH"];
+  if (L === "Southwest Territory") return ["Southwest Territory (settled on the Holston and the Cumberland)", r[1], "w", "TN"];
+  if (L === "Indiana Territory") return [r[0], r[1], "ohn", "IN"];
+  if (L === "Illinois Territory") return [r[0], r[1], "ohn", "IL"];
+  if (L === "Michigan Territory" && K >= 1818100) return ["Michigan Territory (governed at Detroit, Green Bay and Prairie du Chien)", r[1], "mw", "MI"];
+  if (p.CATEGORY === "state" && K < 1789030) {
+    if (L === "New York") return [POL.stNY[0], r[1], "nyw", "NY"];
+    if (L === "Massachusetts") return [POL.stMA[0], r[1], "ne", "MA"];
+    if (L === "Pennsylvania" && K < 1784100) return [POL.stPA[0], r[1], "pc", "PA"];
+  }
+  if (L === "Connecticut" && K < 1800070) return ["Connecticut (with its Western Reserve: land kept back in 1786, jurisdiction yielded 1800)", r[1], "", ""];
+  if (/^East Florida/.test(L)) return [r[0] + (/\(/.test(r[0]) ? "" : " (settled on the St. Johns and the coast; the interior Seminole country)"), r[1], "fs", "FL"];
+  if (L === "Viceroyalty of New Spain") return [POL.ns[0], r[1], "n2", "NM"];
+  if (L === "Mexico" && K < 1848020) return [K < 1846080 ? "Mexico (the northern frontier: claimed, thinly held)" :
+    "Mexico (California and New Mexico under U.S. military occupation from 1846)", r[1], "n2", "AZ"];
+  if (L === "Republic of Texas") return ["Republic of Texas (settled on the Brazos and Colorado; the west Comanche country)", r[1], "tx", "TX"];
+  if (L === "Russian America") return [K < 1825020 ? "Russian America (coastal posts; limits undefined until 1824–25)" : "Russian America (coastal posts; the interior unvisited)", r[1], "ak", "AK"];
   if (L === "Colony of Louisiana") return [p.COUNTRY === "France" ? "Louisiana (France, by retrocession; Spain still governing)" : POL.louS[0], r[1], "lw", "LA"];
   if (PURCHASE.test(L) && K < 1819030) return [r[0] + (/\(/.test(r[0]) ? "" : " (western limits undefined)"), r[1], "lw", L === "Louisiana Purchase" ? "LA" : "MO"];
   return r;
@@ -334,8 +515,8 @@ function classify0(p, key) {
   const L = p.LABEL, C = p.CATEGORY, K = +key;
   if (C === "colony") return [L, p.COUNTRY === "England" ? "colony" : FOREIGN[p.COUNTRY]];
   if (C === "proposed") return [L, "prop"];
-  if (C === "none") return [L === "Unclaimed Territory" ?
-    "Oregon Country (claimed by Spain, Britain, Russia and the United States)" : L, "none"];
+  if (C === "none") return [L !== "Unclaimed Territory" ? L : K < 1803120 ? "Oregon Country (claimed by Spain; British traders under the Nootka Conventions)" :
+    "Oregon Country (claimed by Spain, Britain and the United States; no government)", "none"];
   if (C === "other_country") return [L === "Hawaiian Island" ? "Hawaiian chiefdoms" : L, FOREIGN[p.COUNTRY] || "uk"];
   if (C === "seceded_state") {
     if (L === "Missouri" || L === "Kentucky") return [L + " (Union state; a rump convention votes secession)", "border"];
@@ -344,8 +525,25 @@ function classify0(p, key) {
     if (K < 1867030 || L === "Tennessee") return [L + " (out of the Union; provisional government)", "recon"];
     return [L + " (" + DISTRICT[L] + " Military District)", "recon"];
   }
+  if (L === "Disputed between United States and West Florida") {
+    if (K < 1795100) return ["Natchez district, 31° to 32°28′ (held by Spain; claimed by the U.S. and Georgia)", "disp"];
+    if (K < 1810100) return ["West Florida: the Baton Rouge district (Spain governing; claimed by the U.S. under the Purchase)", "es"];
+    if (K < 1810120) return ["Republic of West Florida (independent 26 Sept.–10 Dec. 1810; capital St. Francisville)", "tx"];
+    if (K < 1812040) return ["Orleans Territory (West Florida to the Pearl: annexed by proclamation, occupied Dec. 1810)", "terr"];
+    return ["Louisiana (the Florida Parishes, added April 1812; Spain's claim renounced 1819)", "state"];
+  }
+  if (/^Disputed between West Florida and/.test(L)) {
+    if (K < 1813040) return ["West Florida: the Mobile district (Spain governing; claimed by the U.S.)", "es"];
+    if (/United States$|Mississippi Territory$/.test(L)) return ["Mississippi Territory (the Mobile district, taken from Spain in April 1813)", "terr"];
+    if (/Mississippi$/.test(L)) return ["Mississippi (the Gulf coast, taken from Spain in 1813)", "state"];
+    return K < 1819120 ? ["Alabama Territory (Mobile, taken from Spain in 1813)", "terr"] : ["Alabama (Mobile, taken from Spain in 1813)", "state"];
+  }
+  if (L === "Disputed between United States and Georgia") return ["Georgia's western claim: the Yazoo lands (sold 1795, sale rescinded 1796; ceded 1802)", "disp"];
+  if (/^Disputed between .* and Rupert's Land$/.test(L)) return ["Arrowhead country (boundary with British North America unsettled until 1842)", "disp"];
   if (C === "disputed") {
     if (/claimed by CSA/.test(L)) return [L.replace(/ \(.*/, "") + " (Union state; a rival government sits in the Confederate Congress)", "border"];
+    if (L === "Disputed between Mexico and Texas") return ["Claimed by Texas to the Rio Grande (1836); held by Mexico at Santa Fe and Laredo, elsewhere by no one", "disp"];
+    if (L === "Arizona Territory (CSA)" && K >= 1862080) return ["Arizona and New Mexico: south of the 34th parallel (U.S. territory; the Confederate Arizona government in exile from July 1862)", "terr"];
     if (L === "Arizona Territory (CSA)") return ["Confederate Arizona (New Mexico Territory south of the 34th parallel)", "disp"];
     if (L === "Neutral Strip") return ["Public Land Strip (No Man's Land)", "unorg"];
     return [L.replace(/^Disputed/, "Disputed"), "disp"];
