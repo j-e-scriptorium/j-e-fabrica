@@ -54,19 +54,39 @@ h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:
 
 /* ---------- the map ---------- */
 #side{display:flex;flex-direction:column;min-width:0;padding:16px 22px 12px;overflow:hidden}
-.now{display:flex;align-items:baseline;gap:16px;height:60px;overflow:hidden}
+/* The caption is one row exactly as tall as the date. The date's column is as wide as the widest date in
+   the poem (set by fitCaption), so the title never moves sideways; a title too long for one line takes two,
+   shrunk if need be to fit the same height. */
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;height:42px;overflow:hidden}
 .nowyr{font-size:42px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nowtt{font-variant:small-caps;letter-spacing:.04em;font-size:19px;color:var(--ink);line-height:1.2;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.nowpart{font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:block}
+.nowtt{font-variant:small-caps;letter-spacing:.04em;font-size:19px;color:var(--ink);line-height:1.1;white-space:nowrap;overflow:hidden;min-width:0}
+.nowtt.two{white-space:normal}
 .scrub{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
 #play{min-width:5.2em} #fold{min-width:10.4em}
-.scrub input{flex:1;accent-color:var(--accent);min-width:0}
+/* the slider, drawn plainly so the thumb's width (--thumb) is known, and the seven parts beneath it */
+.track{flex:1;min-width:0}
+#slider{--thumb:7px;-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;margin:0;padding:0;
+  background:none;cursor:pointer}
+#slider::-webkit-slider-runnable-track{height:14px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+#slider::-moz-range-track{height:14px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:14px;background:var(--accent);border:0;border-radius:0}
+#slider::-moz-range-thumb{width:var(--thumb);height:14px;background:var(--accent);border:0;border-radius:0}
+#slider:focus{outline:none}
+#slider:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.parts{position:relative;height:13px}
+.pt{position:absolute;top:0;height:13px;margin:0;padding:0 0 0 4px;border:0;border-left:1px solid var(--rule);background:none;
+  font-family:var(--sans);font-size:9.5px;line-height:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.pt:hover,.pt:focus-visible{color:var(--accent)}
+.pt:focus-visible{outline:1px solid var(--accent);outline-offset:0}
+.pt[aria-current=true]{color:var(--accent);border-left-color:var(--accent);box-shadow:inset 0 1px 0 var(--accent)}
 .mapcard{position:relative;flex:1;min-height:0;border:1px solid var(--rule);background:var(--paper-2);display:flex}
 svg.map{display:block;width:100%;height:100%}
 .poly{stroke:var(--paper);stroke-width:.9;stroke-linejoin:round;transition:fill .45s ease}
 .und{fill:var(--blank);stroke:none}
 .poly.fx-h{fill:url(#p-claim);stroke-dasharray:3 2}
+.k-prop{fill:url(#p-prop)}
+.poly.fx-v{stroke:var(--rep);stroke-width:1.5;stroke-dasharray:6 3;filter:url(#wob)}
 .k-state{fill:var(--state)} .k-terr{fill:var(--terr)} .k-unorg{fill:var(--unorg)}
 .k-colony{fill:var(--colony)} .k-uk{fill:var(--uk)} .k-es{fill:var(--es)} .k-fr{fill:var(--fr)} .k-mx{fill:var(--mx)}
 .k-nl,.k-se,.k-ru{fill:var(--other)} .k-tx,.k-hi,.k-vt,.k-sec{fill:var(--rep)} .k-csa{fill:var(--csa)}
@@ -75,8 +95,8 @@ svg.map{display:block;width:100%;height:100%}
 .lab{font-family:var(--sans);font-weight:600;text-anchor:middle;pointer-events:none;fill:var(--ink);
   paint-order:stroke;stroke:rgba(251,247,236,.75);stroke-width:2.2px;stroke-linejoin:round}
 .lab.onDark{fill:#fff;stroke:rgba(20,16,8,.35)}
-.hl{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .3s}
-.hl.on{opacity:1}
+.hl{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;pointer-events:none}
+.hl.place{stroke-width:1.2;stroke-dasharray:4 3}
 .hit{fill:transparent;stroke:none;cursor:pointer}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:12px;
   line-height:1.4;padding:6px 10px;max-width:250px;border-radius:2px;opacity:0;transition:opacity .12s;z-index:5}
@@ -112,7 +132,8 @@ svg.map{display:block;width:100%;height:100%}
   .split{display:flex;flex-direction:column;height:auto}
   #side{order:-1;position:sticky;top:0;z-index:6;background:var(--paper);height:52vh;padding:8px 10px 6px;border-bottom:1px solid var(--rule)}
   #poem{overflow:visible;border-right:0;padding:16px 16px 60vh 22px}
-  .nowyr{font-size:26px}.nowtt{font-size:15px;-webkit-line-clamp:1}.now{height:44px;gap:10px}
+  .nowyr{font-size:28px}.nowtt{font-size:15px}.now{height:28px;column-gap:10px}
+  .pt{padding-left:2px;letter-spacing:.04em}
   .scrub{gap:5px;margin:5px 0 6px}.ctl{padding:5px 8px;font-size:10px}#play{min-width:4.6em}#fold{min-width:9.6em}
   .legend{display:none}.over .lbl{display:none}
   .body{margin-left:0}.stanza{white-space:normal;font-size:15.5px}.stanza .n{display:none}
@@ -132,17 +153,22 @@ svg.map{display:block;width:100%;height:100%}
 </main>
 
 <aside id="side">
-  <div class="now"><div class="nowyr" id="nowyr">&nbsp;</div><div><span class="nowpart" id="nowpart"></span><span class="nowtt" id="nowtt"></span></div></div>
+  <div class="now" id="now"><div class="nowyr" id="nowyr">&nbsp;</div><div class="nowtt" id="nowtt"></div></div>
   <div class="scrub">
     <button class="ctl" id="play" aria-pressed="false">Play</button>
     <button class="ctl" id="prev" aria-label="Previous event">&larr;</button>
-    <input type="range" id="slider" min="0" max="0" step="1" value="0" aria-label="Event">
+    <div class="track">
+      <input type="range" id="slider" min="0" max="0" step="1" value="0" aria-label="Event">
+      <div class="parts" id="parts" role="group" aria-label="Parts of the poem"></div>
+    </div>
     <button class="ctl" id="next" aria-label="Next event">&rarr;</button>
     <button class="ctl" id="fold">Headings only</button>
   </div>
   <div class="mapcard" id="mapcard">
     <svg class="map" id="map" role="img" aria-label="Political map of the territory of the present United States at the date of the current section">
       <defs id="defs">
+        <pattern id="p-prop" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d6559e" fill-opacity=".16"/><rect width="1.6" height="6" fill="#d6559e" fill-opacity=".7"/></pattern>
+        <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
         <pattern id="p-claim" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.7" height="5" fill="#fbf7ec" fill-opacity=".8"/></pattern>
         <pattern id="p-recon" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#b4b4b4"/><rect width="3" height="6" fill="#2b5c9e"/></pattern>
         <pattern id="p-border" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#2b5c9e"/><rect width="2" height="7" fill="#9a9a9a"/></pattern>
@@ -187,7 +213,7 @@ var KINDS = [
   ["vt", "Independent", "var(--rep)"], ["hi", "Independent", "var(--rep)"], ["sec", "Independent", "var(--rep)"],
   ["csa", "Confederate", "var(--csa)", 1], ["recon", "Reconstruction", "url(#p-recon)"],
   ["border", "Border state", "url(#p-border)", 1], ["joint", "Joint occupation", "url(#p-joint)"],
-  ["disp", "Disputed", "url(#p-disp)"], ["none", "No colonial rule", "var(--blank)"]
+  ["disp", "Disputed", "url(#p-disp)"], ["prop", "Self-declared", "url(#p-prop)"], ["none", "No colonial rule", "var(--blank)"]
 ];
 var KIND = {}; KINDS.forEach(function (k) { KIND[k[0]] = k; });
 
@@ -261,23 +287,23 @@ function parse(src) {
 /* ---------- the map ---------- */
 var map = $("map"), gUnd = $("gUnd"), gPoly = $("gPoly"), gOver = $("gOver"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
 map.setAttribute("viewBox", "0 0 " + GEO.w + " " + GEO.h);
-var polyEls = {}, overEls = {}, hlEls = {}, shownSnap = -1;
-Object.keys(GEO.modern).forEach(function (st) {
-  var d = GEO.shapes[GEO.modern[st]][0];
-  gHl.appendChild(hlEls[st] = svg("path", { d: d, class: "hl" }));
-  var h = svg("path", { d: d, class: "hit" }); h.dataset.st = st; gHit.appendChild(h);
+var polyEls = {}, overEls = {}, shownSnap = -1;
+Object.keys(GEO.modern).forEach(function (st) {            // invisible modern outlines: what a click on the map is "in"
+  var h = svg("path", { d: GEO.shapes[GEO.modern[st]][0], class: "hit" }); h.dataset.st = st; gHit.appendChild(h);
 });
-/* A feature is [shape, polity, fx, home]. fx names a fade in GEO.fx: the fill (and the outline) runs
+/* A feature is [shape, polity, fx, home, tags]. fx names a fade in GEO.fx: the fill (and the outline) runs
    from full strength where the claim was a government to nothing where it was only a claim. A fade
    with a home is part of the base map and gets a blank underlay; one without is a rival claim laid
-   over the base map. home is the modern state whose centre carries the label ("-": no label). */
+   over the base map (fx "h", hatched, or "v", a self-declared polity with a wavering edge). home is
+   the modern state whose centre carries the label ("-": no label). tags are the places whose
+   highlight goes round this feature. */
 function grad(kind, fx) {
   var id = "g-" + kind + "-" + fx;
   if (!$(id)) {
     var v = GEO.fx[fx], g = svg("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: v[0], y1: v[1], x2: v[2], y2: v[3] });
-    [[0, v[4]], [0.55, v[4] + (v[5] - v[4]) * 0.62], [1, v[5]]].forEach(function (p) {
+    v[4].forEach(function (p) {
       var st = svg("stop", { offset: p[0], "stop-opacity": p[1] });
-      st.style.stopColor = kind === "line" ? "var(--paper)" : KIND[kind][2];
+      st.style.stopColor = kind === "line" ? "var(--paper)" : kind === "hl" ? "var(--accent)" : KIND[kind][2];
       g.appendChild(st);
     });
     $("defs").appendChild(g);
@@ -286,8 +312,31 @@ function grad(kind, fx) {
 }
 function fadeAt(fx, x, y) {               // strength of a fade at a point in map units
   var v = GEO.fx[fx]; if (!v) return fx === "h" ? 0 : 1;
-  var dx = v[2] - v[0], dy = v[3] - v[1], t = ((x - v[0]) * dx + (y - v[1]) * dy) / (dx * dx + dy * dy);
-  return v[4] + (v[5] - v[4]) * Math.max(0, Math.min(1, t));
+  var dx = v[2] - v[0], dy = v[3] - v[1], t = ((x - v[0]) * dx + (y - v[1]) * dy) / (dx * dx + dy * dy), st = v[4];
+  if (t <= st[0][0]) return st[0][1];
+  for (var i = 1; i < st.length; i++) if (t <= st[i][0]) return st[i - 1][1] + (st[i][1] - st[i - 1][1]) * (t - st[i - 1][0]) / (st[i][0] - st[i - 1][0]);
+  return st[st.length - 1][1];
+}
+/* Outline what a section is about, along the borders of its own date: for each place the section
+   names, the polity that answers to it or, failing that, the one its centre then lay in. A place
+   under no government yet gets its modern outline, dashed. */
+function highlight(s) {
+  gHl.textContent = "";
+  var feats = GEO.snaps[s.snap][1], done = {}, pt = map.createSVGPoint();
+  s.places.forEach(function (st) {
+    if (GEO.modern[st] == null) return;
+    var here = GEO.shapes[GEO.modern[st]], f = null;
+    feats.forEach(function (g) { if (g[4] && g[4].indexOf(st) >= 0) f = g; });
+    if (!f) {
+      pt.x = here[1]; pt.y = here[2];
+      for (var k in polyEls) if (polyEls[k].isPointInFill(pt)) { f = polyEls[k].feat; break; }
+    }
+    var place = !f || GEO.polities[f[1]][1] === "none", key = place ? "m" + st : f[0];
+    if (done[key]) return; done[key] = 1;
+    var el = svg("path", { d: place ? here[0] : GEO.shapes[f[0]][0], class: "hl" + (place ? " place" : "") });
+    if (!place && GEO.fx[f[2]]) el.style.stroke = grad("hl", f[2]);
+    gHl.appendChild(el);
+  });
 }
 
 function shortLabel(label, kind) {
@@ -317,7 +366,7 @@ function drawLabel(shape, text, dark) {
 function paint(el, f, layer) {
   var pol = GEO.polities[f[1]], fx = f[2] || "";
   el.setAttribute("class", "poly k-" + pol[1] + (fx ? " fx-" + fx : ""));
-  el.dataset.pol = f[1]; el.dataset.fx = fx; el.dataset.layer = layer;
+  el.dataset.pol = f[1]; el.dataset.fx = fx; el.dataset.layer = layer; el.feat = f;
   el.style.fill = GEO.fx[fx] ? grad(pol[1], fx) : "";
   el.style.stroke = GEO.fx[fx] ? grad("line", fx) : "";
 }
@@ -333,7 +382,7 @@ function renderMap(si) {
     paint(el, f, over ? "over" : "base");
     (over ? usedOver : used)[f[0]] = 1;
     if (fx && !over) gUnd.appendChild(svg("path", { d: sh[0], class: "und" }));
-    if (home === "-" || (over && fx !== "e")) return;
+    if (home === "-" || (over && fx !== "e" && fx !== "v")) return;
     drawLabel(home && GEO.modern[home] != null ? GEO.shapes[GEO.modern[home]] : sh, shortLabel(pol[0], pol[1]), !over && !!KIND[pol[1]][3]);
   });
   Object.keys(polyEls).forEach(function (k) { if (!used[k]) { gPoly.removeChild(polyEls[k]); delete polyEls[k]; } });
@@ -392,10 +441,10 @@ function setActive(i, opt) {
     if (cur >= 0) SECS[cur].el.classList.remove("cur");
     cur = i; s.el.classList.add("cur");
     $("nowyr").textContent = s.shown === "—" ? String(s.ym / 100 | 0) : s.shown;
-    $("nowtt").textContent = s.title; $("nowpart").textContent = s.part;
+    setTitle(s.title); markPart(i);
     $("slider").value = i;
     renderMap(s.snap); renderOverseas(s);
-    Object.keys(hlEls).forEach(function (st) { hlEls[st].classList.toggle("on", s.places.indexOf(st) >= 0); });
+    highlight(s);
     closePop();
     try { history.replaceState(null, "", "#" + s.id); } catch (e) {}
   }
@@ -532,6 +581,74 @@ $("pop").addEventListener("click", function (e) {
   if (b) setActive(+b.dataset.go, { scroll: true, open: true });
 });
 
+/* ---------- the caption ---------- */
+function shownYr(s) { return s.shown === "—" ? String(s.ym / 100 | 0) : s.shown; }
+/* Give the date the width of the widest date in the poem, measured in the date's own font. */
+function fitCaption() {
+  var yr = $("nowyr"), m = document.createElement("span"), w = 0;
+  m.className = "nowyr"; m.style.cssText = "position:absolute;visibility:hidden;left:0;top:0";
+  $("side").appendChild(m);
+  SECS.forEach(function (s) { m.textContent = shownYr(s); w = Math.max(w, m.getBoundingClientRect().width); });
+  $("side").removeChild(m);
+  if (w) $("now").style.gridTemplateColumns = Math.ceil(w) + "px minmax(0,1fr)";
+  if (cur >= 0) setTitle(SECS[cur].title);
+}
+/* One line if it fits; else two lines, at a size that keeps both within the date's height. */
+function setTitle(t) {
+  var tt = $("nowtt"), h = $("nowyr").offsetHeight;
+  tt.textContent = t; tt.classList.remove("two"); tt.style.fontSize = "";
+  if (tt.scrollWidth <= tt.clientWidth + 0.5) return;
+  tt.classList.add("two");
+  var cs = getComputedStyle(tt), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) / fs;
+  fs = Math.min(fs, Math.floor(h / (2 * lh) * 2) / 2);
+  tt.style.fontSize = fs + "px";
+  while (fs > 9 && (tt.scrollHeight > h + 0.5 || tt.scrollWidth > tt.clientWidth + 0.5)) { fs -= 0.5; tt.style.fontSize = fs + "px"; }
+}
+
+/* ---------- the parts along the slider ---------- */
+var PARTS = [];
+function buildParts() {
+  var box = $("parts");
+  SECS.forEach(function (s, i) { if (!PARTS.length || PARTS[PARTS.length - 1].name !== s.part) PARTS.push({ name: s.part, first: i }); });
+  PARTS.forEach(function (p, k) {
+    var m = p.name.match(/^([IVXLC]+)\.\s*(.*)$/), b = p.el = document.createElement("button");
+    p.num = m ? m[1] : String(k + 1); p.label = m ? m[2] : p.name;
+    p.last = k + 1 < PARTS.length ? PARTS[k + 1].first - 1 : SECS.length - 1;
+    b.type = "button"; b.className = "pt"; b.dataset.first = p.first; b.title = p.name;
+    b.setAttribute("aria-label", "Part " + p.num + ", " + p.label + ": go to " + shownYr(SECS[p.first]));
+    box.appendChild(b);
+  });
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest(".pt"); if (!b) return;
+    stop(); setActive(+b.dataset.first, { scroll: true });
+  });
+  if (window.ResizeObserver) new ResizeObserver(layoutParts).observe($("slider"));
+  layoutParts();
+}
+/* Where the thumb's centre sits for section i: it travels from half a thumb inside each end. */
+function thumbX(i) {
+  var sl = $("slider"), w = sl.getBoundingClientRect().width, t = parseFloat(getComputedStyle(sl).getPropertyValue("--thumb")) || 0;
+  return t / 2 + (w - t) * i / Math.max(1, +sl.max);
+}
+function layoutParts() {
+  var w = $("slider").getBoundingClientRect().width;
+  PARTS.forEach(function (p, k) {
+    var x = thumbX(p.first), x2 = k + 1 < PARTS.length ? thumbX(PARTS[k + 1].first) : w, b = p.el;
+    b.style.left = (x - 0.5) + "px"; b.style.width = (x2 - x) + "px";
+    b.textContent = p.num + ". " + p.label;
+    if (b.scrollWidth > b.clientWidth) b.textContent = p.num;
+    if (b.scrollWidth > b.clientWidth) b.textContent = "";
+  });
+}
+function markPart(i) {
+  PARTS.forEach(function (p) { p.el.setAttribute("aria-current", String(i >= p.first && i <= p.last)); });
+}
+(function () {
+  var t = 0;
+  window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { if (SECS.length) fitCaption(); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (SECS.length) { fitCaption(); layoutParts(); } });
+})();
+
 /* ---------- controls ---------- */
 $("text").addEventListener("click", function (e) {
   var hd = e.target.closest(".hd"); if (!hd) return;
@@ -560,6 +677,7 @@ window.addEventListener("scroll", onScroll, { passive: true });
 
 fetch("poem.txt").then(function (r) { return r.text(); }).then(function (src) {
   parse(src);
+  buildParts(); fitCaption();
   fixHeights();
   var resizeT = 0;
   window.addEventListener("resize", function () { clearTimeout(resizeT); resizeT = setTimeout(fixHeights, 150); });

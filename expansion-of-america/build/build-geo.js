@@ -7,7 +7,7 @@
    earlier is assembled here from the same shapes — see COLONIAL below.
 
    Usage:   npm install mapshaper topojson-client polylabel
-            node build-geo.js /path/to/us-history-maps/GeoJSON
+            node build-geo.js /path/to/us-history-maps/GeoJSON [output file]
 */
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -17,7 +17,7 @@ const polylabel = require("polylabel").default || require("polylabel");
 
 const SRC = process.argv[2];
 if (!SRC) { console.error("usage: node build-geo.js <GeoJSON dir>"); process.exit(1); }
-const OUT = path.join(__dirname, "..", "geo.js");
+const OUT = process.argv[3] || path.join(__dirname, "..", "geo.js");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "eoa-"));
 const MAPSHAPER = require.resolve("mapshaper/bin/mapshaper");
 const ms = (args) => execFileSync(process.execPath, [MAPSHAPER].concat(args), { stdio: ["ignore", "pipe", "pipe"] });
@@ -56,21 +56,29 @@ const PLYMOUTH = { type: "FeatureCollection", features: [{ type: "Feature", prop
   geometry: { type: "Polygon", coordinates: [[[-71.39, 42.01], [-70.80, 42.27], [-69.70, 42.30], [-69.70, 41.45],
     [-70.40, 41.48], [-71.05, 41.40], [-71.39, 41.40], [-71.39, 42.01]]] } }] };
 fs.writeFileSync(path.join(TMP, "ply.geojson"), JSON.stringify(PLYMOUTH));
-function band(prop, latS, latN, lonE, lonW) {      // a strip between two parallels, densified so it projects as a curve
+function band(latS, latN, lonE, lonW) {            // a strip between two parallels, densified so it projects as a curve
   const ring = [];
   for (let x = lonW; x <= lonE + 1e-9; x += 0.25) ring.push([x, latS]);
   for (let x = lonE; x >= lonW - 1e-9; x -= 0.25) ring.push([x, latN]);
   ring.push(ring[0]);
-  return { type: "FeatureCollection", features: [{ type: "Feature", properties: { [prop]: 1 }, geometry: { type: "Polygon", coordinates: [ring] } }] };
+  return ring;
 }
-fs.writeFileSync(path.join(TMP, "ctb.geojson"), JSON.stringify(band("CTB", 41.0, 42.0, -74.6, -92.0)));
-fs.writeFileSync(path.join(TMP, "mab.geojson"), JSON.stringify(band("MAB", 42.0, 43.72, -82.5, -92.0)));
-ms(["-i", path.join(SRC, "1789030.geojson"), path.join(SRC, "1959080.geojson"), path.join(TMP, "ply.geojson"),
-  path.join(TMP, "ctb.geojson"), path.join(TMP, "mab.geojson"), "combine-files",
-  "-rename-layers", "a,m,p,c,b",
+const fc = (feats) => ({ type: "FeatureCollection", features: feats });
+const poly = (ring, props) => ({ type: "Feature", properties: props, geometry: { type: "Polygon", coordinates: [ring] } });
+/* Extra cuts: lon/lat rings laid over the atoms, so that a patch can speak of the part of an atom
+   inside one ("OH~c" is Ohio within cut c). Where cuts overlap, the earlier in this list wins. */
+const CUTS = {
+  c: band(41.0, 42.0, -74.6, -92.0),               // Connecticut's charter strip
+  m: band(42.0, 43.72, -82.5, -92.0),              // Massachusetts's
+};
+const cutNames = Object.keys(CUTS), cutFile = (n) => path.join(TMP, "cut-" + n + ".geojson");
+cutNames.forEach((n) => fs.writeFileSync(cutFile(n), JSON.stringify(fc([poly(CUTS[n], { ["X_" + n]: 1 })]))));
+const cutLayers = cutNames.map((n, i) => "x" + i);
+ms(["-i", path.join(SRC, "1789030.geojson"), path.join(SRC, "1959080.geojson"), path.join(TMP, "ply.geojson")].concat(cutNames.map(cutFile), [
+  "combine-files", "-rename-layers", ["a", "m", "p"].concat(cutLayers).join(","),
   "-each", "A=LABEL, delete LABEL, delete CATEGORY, delete COUNTRY, delete STATE, delete ID", "target=a",
   "-each", "M=STATE, delete LABEL, delete CATEGORY, delete COUNTRY, delete STATE, delete ID", "target=m",
-  "-union", "target=a,m,p,c,b", "name=atoms", "-o", path.join(TMP, "atoms.geojson")]);
+  "-union", "target=" + ["a", "m", "p"].concat(cutLayers).join(","), "name=atoms", "-o", path.join(TMP, "atoms.geojson")]));
 const atoms = readJ(path.join(TMP, "atoms.geojson"));
 
 const A_KEYS = {
@@ -88,14 +96,16 @@ function atomKey(p) {
   if (!p.M) return p.A && /New Brunswick/.test(p.A) ? "ME" : "VOID";
   return p.M;
 }
-atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = p.CTB ? "c" : p.MAB ? "m" : ""; });
+atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = cutNames.filter((n) => p["X_" + n])[0] || ""; });
 
 /* polity id -> [label, CATEGORY, COUNTRY, {fx, home}]. CATEGORY "colony" is new here (the source has none).
    fx is how a claim that outran any authority is drawn: "w" fades out westward, from the Appalachians
    to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
    eastward from the Mississippi; "lw" westward from the Mississippi to the Rockies; "n" northward
    from the Rio Grande; "h" is hatching, for a claim laid over another colony's settled ground.
-   home is the modern state whose centre carries the label, where the fill is solid; "-" is no label. */
+   home is the modern state whose centre carries the label, where the fill is solid; "-" is no label.
+   CATEGORY "proposed" is a polity that declared itself and was never recognized; fx "v" draws it with
+   a wavering edge, its limits being its own say-so. */
 const SEA = " (charter: from sea to sea)";
 const POL = {
   none:   ["Native country (no colonial government)", "none", null],
@@ -198,15 +208,16 @@ const COLONIAL = [
     { ctPA: null, stctPA: ["PA~c"] }],
   ["1777010", { VT: "vt" }],
 ];
-const polProps = (id) => { const pol = POL[id], o = pol[3] || {};
-  return { PID: id, LABEL: pol[0], CATEGORY: pol[1], COUNTRY: pol[2], FX: o.fx || "", HOME: o.home || "" }; };
+const polProps = (id, tags) => { const pol = POL[id], o = pol[3] || {};
+  if (!pol) throw new Error("no polity " + id);
+  return { PID: id, LABEL: pol[0], CATEGORY: pol[1], COUNTRY: pol[2], FX: o.fx || "", HOME: o.home || "", TAGS: (tags || []).join(",") }; };
 const picks = (sel) => (f) => { const p = f.properties, i = sel.indexOf("~");
   return i < 0 ? p.K === sel : p.K === sel.slice(0, i) && p.B === sel.slice(i + 1); };
 let tmpN = 0;
 function dissolved(feats) {            // -> features, one per PID
   const raw = path.join(TMP, "raw" + (tmpN++) + ".geojson"), out = raw.replace("raw", "dis");
   fs.writeFileSync(raw, JSON.stringify({ type: "FeatureCollection", features: feats }));
-  ms(["-i", raw, "-dissolve", "PID", "copy-fields=LABEL,CATEGORY,COUNTRY,FX,HOME", "-o", out]);
+  ms(["-i", raw, "-dissolve", "PID", "copy-fields=LABEL,CATEGORY,COUNTRY,FX,HOME,TAGS", "-o", out]);
   return readJ(out).features;
 }
 function overlays(spec) {              // {polity: [selectors]} -> features, in the order given
@@ -226,7 +237,7 @@ COLONIAL.forEach(([key, patch, ov]) => {
   const ks = Object.keys(patch);
   ks.filter((k) => k.indexOf("~") < 0).forEach((k) => {
     if (!atomKeys[k]) throw new Error("no atom " + k);
-    assign[k] = patch[k]; delete assign[k + "~c"]; delete assign[k + "~m"];
+    assign[k] = patch[k]; cutNames.forEach((n) => { delete assign[k + "~" + n]; });
   });
   ks.filter((k) => k.indexOf("~") >= 0).forEach((k) => { if (!atomKeys[k]) throw new Error("no atom " + k); assign[k] = patch[k]; });
   Object.keys(ov || {}).forEach((id) => { if (ov[id]) over[id] = ov[id]; else delete over[id]; });
@@ -240,11 +251,54 @@ const NW_CT = Object.keys(strip("c", 1)).filter((k) => k !== "WR~c"), NW_MA = Ob
 snaps["1783090"].features = snaps["1783090"].features.concat(overlays({ claimVA: NW_PLAIN, claimCT: NW_CT, claimMA: NW_MA }));
 snaps["1784030"].features = snaps["1784030"].features.concat(overlays({ claimCT: NW_CT, claimMA: NW_MA }));
 
-/* Reference points for the fades, projected with everything else. */
-const REF = { wA: [-83.6, 36.5], wB: [-90.4, 36.3], qA: [-80.6, 40.6], qB: [-91.0, 41.6], eA: [-90.4, 37.6], eB: [-80.8, 38.6],
-  lA: [-91.0, 37.0], lB: [-106.5, 39.0], nA: [-110, 30.8], nB: [-110, 42.0] };
-fs.writeFileSync(path.join(TMP, "ref.geojson"), JSON.stringify({ type: "FeatureCollection", features: Object.keys(REF).map((n) =>
-  ({ type: "Feature", properties: { N: n }, geometry: { type: "Point", coordinates: REF[n] } })) }));
+/* ---------- 2b. dated overlays ----------
+   Polities laid over the base map between two dates (from inclusive, to exclusive), whatever the
+   source of the snapshots in between: rival claims, and states that declared themselves. Geometry is
+   a lon/lat ring (clipped to the land) or a list of atom selectors. tags are the modern states whose
+   highlight, when a section names them, goes round this polity instead of the one beneath. */
+const OVERLAYS = [
+];
+fs.writeFileSync(path.join(TMP, "land-in.geojson"), JSON.stringify(fc(atoms.features.filter((f) => f.properties.K !== "VOID"))));
+ms(["-i", path.join(TMP, "land-in.geojson"), "-dissolve", "-o", path.join(TMP, "land.geojson")]);
+function clipped(feat) {
+  const a = path.join(TMP, "ov" + (tmpN++) + ".geojson"), b = a.replace("ov", "ovc");
+  fs.writeFileSync(a, JSON.stringify(fc([feat])));
+  ms(["-i", a, "-clip", path.join(TMP, "land.geojson"), "-o", b]);
+  return readJ(b).features.filter((f) => f.geometry);
+}
+const before = (key) => Object.keys(snaps).sort().filter((k) => k < key).pop();
+OVERLAYS.forEach((o) => [o.from, o.to].forEach((key) => {       // make sure each range begins and ends on a snapshot
+  if (snaps[key]) return;
+  const prev = before(key); if (!prev) throw new Error("nothing before " + key);
+  snaps[key] = fc(snaps[prev].features.slice());
+}));
+OVERLAYS.forEach((o) => {
+  let feats;
+  if (o.ring) { const r = o.ring.slice(); r.push(r[0]); feats = clipped(poly(r, polProps(o.pol, o.tags))); }
+  else {
+    const want = o.atoms.map(picks), got = atoms.features.filter((f) => want.some((w) => w(f)));
+    feats = dissolved(got.map((f) => ({ type: "Feature", geometry: f.geometry, properties: polProps(o.pol, o.tags) })));
+  }
+  if (!feats.length) throw new Error("overlay " + o.pol + " is empty");
+  Object.keys(snaps).forEach((k) => { if (k >= o.from && k < o.to) snaps[k] = fc(snaps[k].features.concat(feats)); });
+});
+
+/* ---------- 2c. fades ----------
+   A fade is a straight line across the map with an opacity at each of several stops along it:
+   either from a to b, or perpendicular to the line through two places ("through"), starting
+   "back" map units on the near (southern) side of it and running "fwd" units beyond. */
+const FADES = {
+  w:  { a: [-83.6, 36.5], b: [-90.4, 36.3], stops: [[0, 1], [0.55, 0.4], [1, 0.03]] },     // charter claims, mountains to the Mississippi
+  wn: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.62], [0.55, 0.25], [1, 0.02]] }, // claims northwest of the Ohio
+  e:  { a: [-90.4, 37.6], b: [-80.8, 38.6], stops: [[0, 0.85], [0.55, 0.32], [1, 0]] },    // the French claim east of the river
+  lw: { a: [-91.0, 37.0], b: [-106.5, 39.0], stops: [[0, 1], [0.55, 0.41], [1, 0.05]] },   // Louisiana, river to Rockies
+  /* New Spain and Mexico: San Antonio and Los Angeles equally, and weakly, held; nothing much beyond */
+  n:  { through: [[-98.5, 29.42], [-118.24, 34.05]], back: 95, fwd: 130, stops: [[0, 1], [95 / 225, 0.38], [1, 0]] },
+};
+const refPts = [];
+Object.keys(FADES).forEach((n) => (FADES[n].through || [FADES[n].a, FADES[n].b]).forEach((pt, i) => refPts.push([n + i, pt])));
+fs.writeFileSync(path.join(TMP, "ref.geojson"), JSON.stringify(fc(refPts.map((r) =>
+  ({ type: "Feature", properties: { N: r[0] }, geometry: { type: "Point", coordinates: r[1] } })))));
 
 /* ---------- 3. one shared topology for everything, projected ---------- */
 const keys = Object.keys(snaps).sort();
@@ -268,6 +322,7 @@ const PURCHASE = /^(Louisiana Purchase|District of Louisiana|Louisiana Territory
 function classify(p, key) {
   const r = classify0(p, key), L = p.LABEL, K = +key;
   if (p.FX || p.HOME) return r.concat([p.FX || "", p.HOME || ""]);
+  if (p.CATEGORY === "proposed") return r.concat(["v", ""]);
   if (p.CATEGORY === "state" && STATE_FADE[L] && K < STATE_FADE[L][0]) return [L + STATE_FADE[L][2], r[1], "w", STATE_FADE[L][1]];
   if (L === "Viceroyalty of New Spain") return [POL.ns[0], r[1], "n", "NM"];
   if (L === "Mexico" && K < 1848020) return ["Mexico (the northern frontier: claimed, thinly held)", r[1], "n", "AZ"];
@@ -278,6 +333,7 @@ function classify(p, key) {
 function classify0(p, key) {
   const L = p.LABEL, C = p.CATEGORY, K = +key;
   if (C === "colony") return [L, p.COUNTRY === "England" ? "colony" : FOREIGN[p.COUNTRY]];
+  if (C === "proposed") return [L, "prop"];
   if (C === "none") return [L === "Unclaimed Territory" ?
     "Oregon Country (claimed by Spain, Britain, Russia and the United States)" : L, "none"];
   if (C === "other_country") return [L === "Hawaiian Island" ? "Hawaiian chiefdoms" : L, FOREIGN[p.COUNTRY] || "uk"];
@@ -338,8 +394,9 @@ keys.forEach((k) => {
     const [label, kind, fx, home] = classify(f.properties, k);
     const pk = label + "|" + kind;
     if (!(pk in polIx)) { polIx[pk] = polities.length; polities.push([label, kind]); }
-    const o = [shapeOf(f.geometry), polIx[pk]];
-    if (fx || home) o.push(fx || "", home || "");
+    const o = [shapeOf(f.geometry), polIx[pk]], tags = f.properties.TAGS;
+    if (fx || home || tags) o.push(fx || "", home || "");
+    if (tags) o.push(tags.split(","));
     return o;
   })]);
 });
@@ -348,9 +405,17 @@ topojson.feature(topo, topo.objects.s1959080).features.forEach((f) => { modern[f
 
 const ref = {};
 topojson.feature(topo, topo.objects.ref).features.forEach((f) => { ref[f.properties.N] = px(f.geometry.coordinates); });
-/* fades: [x1, y1, x2, y2, opacity at 1, opacity at 2] in map units */
-const fx = { w: ref.wA.concat(ref.wB, [1, 0.03]), wn: ref.qA.concat(ref.qB, [0.62, 0.02]), e: ref.eA.concat(ref.eB, [0.85, 0]),
-  lw: ref.lA.concat(ref.lB, [1, 0.05]), n: ref.nA.concat(ref.nB, [1, 0.07]) };
+/* fades: [x1, y1, x2, y2, [[offset, opacity]...]] in map units */
+const fx = {};
+Object.keys(FADES).forEach((n) => {
+  const F = FADES[n], p = ref[n + 0], q = ref[n + 1];
+  if (!F.through) { fx[n] = p.concat(q, [F.stops]); return; }
+  const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  let nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len;
+  if (ny > 0) { nx = -nx; ny = -ny; }                           // the normal that points up the map
+  const r1 = (v) => Math.round(v * 10) / 10;
+  fx[n] = [r1(mx - nx * F.back), r1(my - ny * F.back), r1(mx + nx * F.fwd), r1(my + ny * F.fwd), F.stops];
+});
 
 fs.writeFileSync(OUT,
   "/* Generated by build/build-geo.js — do not edit by hand. Boundaries after Michael Porath's\n" +
