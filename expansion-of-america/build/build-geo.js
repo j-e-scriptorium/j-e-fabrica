@@ -113,7 +113,7 @@ atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = 
 /* polity id -> [label, CATEGORY, COUNTRY, {fx, home}]. CATEGORY "colony" is new here (the source has none).
    fx is how a claim that outran any authority is drawn: "w" fades out westward, from the Appalachians
    to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
-   eastward from the Mississippi; "lw" westward from the Mississippi to the Rockies; "n0"–"n2" north-eastward
+   eastward from the Mississippi; "l0"–"l4" Louisiana, away from New Orleans and later St. Louis; "n0"–"n2" north-eastward
    from Sonora; and so on (see FADES); "h" is hatching, for a claim laid over another colony's settled ground.
    home is the modern state whose centre carries the label, where the fill is solid; "-" is no label.
    CATEGORY "proposed" is a polity that declared itself and was never recognized; fx "v" draws it with
@@ -161,7 +161,7 @@ const POL = {
   spN:    ["Claimed by Spain to the Tennessee River (conquest of 1779–81; Creek, Choctaw and Chickasaw treaties)", "other_country", "Spain", { fx: "h" }],
   natchez: ["Natchez district (ceded to the U.S. 1795; Spanish garrisons stay until March 1798)", "other_country", "Spain", { fx: "h" }],
   efRep:  ["Republic of East Florida (“Patriots”, with U.S. troops, 1812–13; Spain holds St. Augustine)", "proposed", null],
-  louE:   ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi)", "colony", "France", { fx: "e" }],
+  louE:   ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi; held at Detroit, Vincennes and a few posts on the lakes)", "colony", "France", { fx: "e" }],
   ctPA:   ["Connecticut's charter strip across Pennsylvania (settled from 1769; claimed by both)", "colony", "England", { fx: "h" }],
   stctPA: ["Westmoreland County, Connecticut (also claimed by Pennsylvania)", "state", "US", { fx: "h" }],
   stVAW:  ["Virginia (with Kentucky County, and its claim to the West)", "state", "US", { fx: "w", home: "VA" }],
@@ -208,13 +208,18 @@ const POL = {
   rl:     ["Rupert's Land (Hudson's Bay Company)", "other_country", "UK"],
   pa:     ["Pennsylvania", "colony", "England"],
   lower:  ["The Lower Counties on Delaware (under Pennsylvania)", "colony", "England"],
-  lou:    ["Louisiana (New France: claimed to the sources of the Mississippi's western waters)", "colony", "France", { fx: "lw", home: "LA" }],
+  lou0:   ["Louisiana (New France: claimed by La Salle, 1682, to the sources of the Mississippi's western waters; no colony yet)", "colony", "France", { fx: "l0", home: "LA" }],
+  lou1:   ["Louisiana (New France: claimed to the sources of the Mississippi's western waters; held on the Gulf at Biloxi and Mobile)", "colony", "France", { fx: "l1", home: "LA" }],
+  lou:    ["Louisiana (New France: claimed to the sources of the Mississippi's western waters; held on the lower river and at a few posts)", "colony", "France", { fx: "l2", home: "LA" }],
+  louIl:  ["The Illinois country: Kaskaskia, Cahokia, Fort de Chartres, Ste. Genevieve (French government)", "colony", "France", { fx: "s" }],
+  louUp:  ["Upper Louisiana: St. Louis, Ste. Genevieve, St. Charles (Spanish government, from 1770)", "colony", "Spain", { fx: "s" }],
+  louE0:  ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi; a few missions and posts)", "colony", "France", { fx: "e0" }],
   dom:    ["Dominion of New England", "colony", "England", { fx: "ne", home: "NY" }],
   de:     ["Delaware (the Lower Counties)", "colony", "England"],
   nc:     ["North Carolina", "colony", "England"],
   sc:     ["South Carolina", "colony", "England"],
   ga:     ["Georgia", "colony", "England", { fx: "w", home: "GA" }],
-  louS:   ["Louisiana (Spain)", "colony", "Spain", { fx: "lw", home: "LA" }],
+  louS:   ["Louisiana (Spain: claimed to the Rockies; held on the lower river, at a few posts, and at St. Louis)", "colony", "Spain", { fx: "l3", home: "LA" }],
   ef:     ["East Florida (Britain: settled on the St. Johns and the coast)", "other_country", "UK", { fx: "fs", home: "FL" }],
   wf:     ["West Florida (Britain)", "other_country", "UK"],
   res:    ["Indian Reserve (British Crown; closed to settlement)", "other_country", "UK"],
@@ -261,16 +266,17 @@ const COLONIAL = [
   ["1676070", { NJ: "ej", "NJ~wj": "wj" }],
   ["1680010", { NH: "nhN" }],                        // a royal province
   ["1681030", { PA: "paA" }],
-  ["1682040", { "LA*": "lou" }, { louE: LAKES.concat(["KY", "TN"]) }],
+  ["1682040", { "LA*": "lou0" }, { louE0: LAKES.concat(["KY", "TN"]) }],
   ["1682080", { DE: "lower" }],
   ["1688040", all(["ME", "NH", "MA", "PLY", "RI", "CT", "NY", "VT", "NJ"], "dom")],
   ["1689040", { ME: "mass", "ME~ke": "none", NH: "nhN", MA: "mass", PLY: "ply", RI: "ri", CT: "ct", NY: "ny", VT: "ny", NJ: "ej", "NJ~wj": "wj" }],
   ["1691100", { PLY: "mass", ME: "mass" }],
-  ["1699040", { "WF:W": "lou", "YZ*": "lou" }, { louE: LAKES.concat(BACK) }],
+  ["1699040", { "LA*": "lou1", "WF:W": "lou1", "YZ*": "lou1" }, { louE0: LAKES.concat(BACK) }],
   ["1702030", { NJ: "nj" }],
   ["1704110", { DE: "de", "EF*": "fla2", "WF:FL": "fla2" }],
   ["1712050", { NC: "ncW", TN: "ncW", SC: "scW", AL: "scW", MS: "scW" }],
-  ["1718050", { "NS*": "ns" }],                      // San Antonio
+  ["1718050", { "NS*": "ns", "LA*": "lou", "WF:W": "lou", "YZ*": "lou" },          // San Antonio; New Orleans
+    { louE0: null, louE: LAKES.concat(BACK) }],
   ["1732060", { GA: "gaW", "GA~alt": "debat", AL: "gaW", MS: "gaW", SC: "scC", PA: "paB" }],
   ["1745010", { "AK*": "ak0" }],
   ["1754070", {}, { ctPA: ["PA~wy"] }],              // the Susquehannah Company buys the Wyoming lands
@@ -338,6 +344,13 @@ const OVERLAYS = [
   { pol: "nmS", from: "1598070", to: "1680080", tags: ["NM"], ring: RIO_GRANDE },
   { pol: "nmS", from: "1692090", to: "1821091", tags: ["NM"], ring: RIO_GRANDE },    // absent while the Pueblos held it
   { pol: "nmM", from: "1821091", to: "1846090", tags: ["NM"], ring: RIO_GRANDE },
+  /* the Illinois country: the American Bottom, Cahokia to Kaskaskia, under a commandant from 1719 until the British came in
+     October 1765; Ste. Genevieve across the river from about 1750; then St. Louis (1764) and St. Charles (1769) under Spain */
+  { pol: "louIl", from: "1719010", to: "1765100", ring: [[-90.20, 38.72], [-90.20, 38.55], [-90.30, 38.40], [-90.37, 38.25], [-90.25, 38.10],
+    [-90.08, 37.97], [-89.95, 37.87], [-89.80, 37.86], [-89.78, 38.00], [-89.93, 38.15], [-90.02, 38.35], [-89.95, 38.55], [-89.97, 38.72]] },
+  { pol: "louIl", from: "1750010", to: "1764020", ring: [[-90.30, 38.20], [-90.22, 38.08], [-90.06, 37.98], [-89.97, 37.90], [-90.15, 37.82], [-90.40, 37.98]] },
+  { pol: "louUp", from: "1764020", to: "1804030", ring: [[-90.30, 38.88], [-90.21, 38.75], [-90.20, 38.60], [-90.26, 38.45], [-90.36, 38.28], [-90.28, 38.13],
+    [-90.10, 38.00], [-89.97, 37.90], [-90.15, 37.82], [-90.45, 38.05], [-90.50, 38.35], [-90.55, 38.60], [-90.68, 38.80], [-90.40, 38.93]] },
   { pol: "neutral", from: "1806110", to: "1821030", ring: [[-93.84, 29.68], [-93.75, 30.02], [-93.72, 30.3], [-93.58, 30.62], [-93.6, 31.18], [-93.73, 31.49],
     [-93.84, 31.8], [-94.04, 32.0], [-93.7, 31.9], [-93.4, 31.68], [-93.15, 31.55], [-93.1, 31.3], [-92.95, 31.05], [-93.1, 30.6], [-93.2, 30.25], [-93.34, 29.77], [-93.6, 29.7]] },
   { pol: "gutMagee", from: "1813040", to: "1813090", tags: ["TX"], ring: [[-98.9, 29.2], [-98.7, 29.8], [-97.9, 30.3], [-97.0, 30.8], [-96.0, 31.3], [-95.0, 31.9], [-94.0, 32.1],
@@ -437,7 +450,7 @@ OVERLAYS.forEach((o) => {
 const FADES = {
   w:  { a: [-83.6, 36.5], b: [-90.4, 36.3], stops: [[0, 1], [0.55, 0.4], [1, 0.03]] },     // charter claims, mountains to the Mississippi
   wn: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.62], [0.55, 0.25], [1, 0.02]] }, // claims northwest of the Ohio
-  e:  { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.85], [0.55, 0.32], [1, 0]] },    // the French claim east of the river: strong on the Illinois and the lakes
+  e:  { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.45], [0.55, 0.15], [1, 0.02]] }, // the French claim east of the river, 1718–63: posts on the Illinois and the lakes
   nyn: { a: [-73.9, 41.7], b: [-76.0, 44.0], stops: [[0, 1], [1, 0.05]] },                 // New Netherland and New York, away from the Hudson
   nyw: { a: [-75.4, 42.8], b: [-78.6, 42.8], stops: [[0, 1], [1, 0.1]] },                  // New York west of the Fort Stanwix line, 1763–88
   ne: { a: [-70.5, 42.9], b: [-70.5, 45.5], stops: [[0, 1], [0.42, 0.7], [1, 0.08]] },     // New England toward Canada
@@ -447,7 +460,14 @@ const FADES = {
   qs: { a: [-84.5, 44.5], b: [-86.5, 38.3], stops: [[0, 0.85], [1, 0.1]] },                // Quebec south of the lakes after 1774
   ohn: { a: [-85.5, 38.4], b: [-85.5, 45.0], stops: [[0, 0.9], [1, 0.1]] },                // the territories northwest of the Ohio, governed from the river
   mw: { a: [-86.0, 44.0], b: [-95.0, 46.5], stops: [[0, 1], [1, 0.15]] },                  // Michigan Territory west of the lake
-  lw: { a: [-91.0, 37.0], b: [-106.5, 39.0], stops: [[0, 1], [0.55, 0.41], [1, 0.05]] },   // Louisiana, river to Rockies
+  /* Louisiana, by how much of it anyone governed: up the river and away from the Gulf, nearly nothing
+     beyond Natchitoches and Arkansas Post; the Illinois country and St. Louis are pockets (OVERLAYS) */
+  l0: { a: [-89.4, 29.3], b: [-93.5, 36.0], stops: [[0, 0.22], [0.5, 0.08], [1, 0.04]] },               // La Salle's claim, 1682–99: no colony
+  l1: { a: [-88.9, 30.4], b: [-93.0, 35.0], stops: [[0, 0.55], [0.3, 0.32], [0.65, 0.1], [1, 0.04]] },   // Biloxi and Mobile, 1699–1718
+  l2: { a: [-90.1, 29.9], b: [-94.2, 37.0], stops: [[0, 0.75], [0.25, 0.5], [0.5, 0.25], [0.75, 0.08], [1, 0.04]] },  // from New Orleans, 1718–63
+  l3: { a: [-90.1, 29.9], b: [-94.0, 37.5], stops: [[0, 0.8], [0.25, 0.58], [0.5, 0.3], [0.75, 0.1], [1, 0.04]] },    // Spain, 1763–1803
+  l4: { a: [-90.0, 38.0], b: [-96.5, 40.8], stops: [[0, 0.8], [0.2, 0.5], [0.45, 0.2], [0.75, 0.07], [1, 0.04]] },   // governed from St. Louis, 1804–19
+  e0: { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.2], [1, 0.02]] },                 // the French claim east of the river, 1682–1718
   /* New Spain and Mexico: San Antonio and Los Angeles equally, and weakly, held; nothing much beyond */
   c:  { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 1], [0.5, 0.45], [1, 0.03]] },      // the Carolinas and Georgia before 1763: the coast held, the interior claimed
   fl: { a: [-82.5, 30.0], b: [-84.5, 34.5], stops: [[0, 0.95], [1, 0.05]] },               // La Florida, northward
@@ -507,8 +527,10 @@ function classify(p, key) {
     "Mexico (California and New Mexico under U.S. military occupation from 1846)", r[1], "n2", "AZ"];
   if (L === "Republic of Texas") return ["Republic of Texas (settled on the Brazos and Colorado; the west Comanche country)", r[1], "tx", "TX"];
   if (L === "Russian America") return [K < 1825020 ? "Russian America (coastal posts; limits undefined until 1824–25)" : "Russian America (coastal posts; the interior unvisited)", r[1], "ak", "AK"];
-  if (L === "Colony of Louisiana") return [p.COUNTRY === "France" ? "Louisiana (France, by retrocession; Spain still governing)" : POL.louS[0], r[1], "lw", "LA"];
-  if (PURCHASE.test(L) && K < 1819030) return [r[0] + (/\(/.test(r[0]) ? "" : " (western limits undefined)"), r[1], "lw", L === "Louisiana Purchase" ? "LA" : "MO"];
+  if (L === "Colony of Louisiana") return [p.COUNTRY === "France" ? "Louisiana (France, by retrocession; Spain still governing)" : POL.louS[0], r[1], "l3", "LA"];
+  if (L === "Louisiana Purchase") return [r[0], r[1], "l3", "LA"];         // Spain's posts, handed over Dec. 1803 and March 1804
+  if (PURCHASE.test(L) && K < 1819030) return [r[0] + (/\(/.test(r[0]) ? "" :
+    " (settled on the Mississippi and the lower Missouri; western limits undefined)"), r[1], "l4", "MO"];
   return r;
 }
 function classify0(p, key) {
