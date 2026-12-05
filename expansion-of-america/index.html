@@ -81,7 +81,10 @@ h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:
 .pt:hover,.pt:focus-visible{color:var(--accent)}
 .pt:focus-visible{outline:1px solid var(--accent);outline-offset:0}
 .pt[aria-current=true]{color:var(--accent);border-left-color:var(--accent);box-shadow:inset 0 1px 0 var(--accent)}
-.mapcard{position:relative;flex:1;min-height:0;border:1px solid var(--rule);background:var(--paper-2);display:flex}
+/* The card is as tall as the drawing at the panel's width (its aspect-ratio is the viewBox's, set from GEO), or
+   shorter where the window is too short for that, and the map then narrows inside it. */
+.mapcard{position:relative;flex:0 1 auto;min-height:0;box-sizing:content-box;aspect-ratio:1000/702;
+  border:1px solid var(--rule);background:var(--paper-2);display:flex}
 svg.map{display:block;width:100%;height:100%}
 .poly{stroke:var(--paper);stroke-width:.9;stroke-linejoin:round;transition:fill .45s ease}
 .und{fill:var(--blank);stroke:none}
@@ -132,14 +135,14 @@ svg.map{display:block;width:100%;height:100%}
 
 @media (max-width:860px){
   .split{display:flex;flex-direction:column;height:auto}
-  #side{order:-1;position:sticky;top:0;z-index:6;background:var(--paper);height:52vh;padding:8px 10px 6px;border-bottom:1px solid var(--rule)}
+  #side{order:-1;position:sticky;top:0;z-index:6;background:var(--paper);max-height:52vh;padding:8px 10px 6px;border-bottom:1px solid var(--rule)}
   #poem{overflow:visible;border-right:0;padding:16px 16px 60vh 22px}
   .nowyr{font-size:28px}.nowtt{font-size:15px}.now{height:28px;column-gap:10px}
   .pt,.pt.num{padding-left:2px;letter-spacing:0}
   .scrub{gap:5px;margin:5px 0 6px}.ctl{padding:5px 8px;font-size:10px}#play{min-width:4.6em}#fold{min-width:9.6em}
   .legend{display:none}
   .body{margin-left:0}.stanza{white-space:normal;font-size:15.5px}.stanza .n{display:none}
-  .sec{scroll-margin-top:53vh}
+  .sec{scroll-margin-top:calc(var(--side-h, 52vh) + 8px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -294,6 +297,7 @@ function parse(src) {
 /* ---------- the map ---------- */
 var map = $("map"), gUnd = $("gUnd"), gPoly = $("gPoly"), gOver = $("gOver"), gIns = $("gIns"), gLab = $("gLab"), gHl = $("gHl"), gHit = $("gHit");
 map.setAttribute("viewBox", "0 0 " + GEO.w + " " + GEO.h);
+$("mapcard").style.aspectRatio = GEO.w + " / " + GEO.h;
 var polyEls = {}, overEls = {}, shownSnap = -1;
 Object.keys(GEO.modern).forEach(function (st) {            // invisible modern outlines: what a click on the map is "in"
   var h = svg("path", { d: GEO.shapes[GEO.modern[st]][0], class: "hit" }); h.dataset.st = st; gHit.appendChild(h);
@@ -478,6 +482,8 @@ function fixHeights() {
   lg.innerHTML = keep;
   if (h) lg.style.minHeight = h + "px";
 }
+/* On a narrow screen the panel above the poem is only as tall as the map needs; a section brought into view stops below it. */
+function sideHeight() { document.documentElement.style.setProperty("--side-h", $("side").offsetHeight + "px"); }
 function swatch(kind) {
   var f = KIND[kind][2];
   if (/^url/.test(f)) return '<svg class="sw" viewBox="0 0 11 11"><rect width="11" height="11" class="k-' + kind + '"/></svg>';
@@ -748,9 +754,9 @@ window.addEventListener("scroll", onScroll, { passive: true });
 fetch("poem.txt").then(function (r) { return r.text(); }).then(function (src) {
   parse(src);
   buildParts(); fitCaption();
-  fixHeights();
+  fixHeights(); sideHeight();
   var resizeT = 0;
-  window.addEventListener("resize", function () { clearTimeout(resizeT); resizeT = setTimeout(fixHeights, 150); });
+  window.addEventListener("resize", function () { clearTimeout(resizeT); resizeT = setTimeout(function () { fixHeights(); sideHeight(); }, 150); });
   var want = location.hash.slice(1), start = 0;
   SECS.forEach(function (s, i) { if (s.id === want) start = i; });
   setActive(start, { scroll: start > 0 });

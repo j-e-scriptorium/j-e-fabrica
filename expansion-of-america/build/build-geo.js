@@ -644,12 +644,12 @@ Object.keys(FADES).forEach((n) => {
    outline is the source maps' own, the ten-mile square until the retrocession of Alexandria and the
    present District after. The Canal Zone is drawn as what the treaty of 1903 granted, five miles
    either side of the canal's line, clipped to the land, with the coast of the isthmus around it.
-   Small islands ("dot") are drawn no smaller than a dot that can be seen. Philippines and Trust
-   Territory share one projection, so the western Pacific is in one piece; they never show together.
+   Small islands ("dot") are drawn no smaller than a dot that can be seen. The Philippines and the
+   Trust Territory share the water west of Mexico, each at its own scale; they never show together.
    Which inset shows at a date, and in what colour, is the page's business (OVERSEAS in index.html):
    here there is only geometry. The viewBox grows at the bottom to INSET_H to make water for Cuba
    below Florida and for Guam and Samoa below Alaska and Hawaii. */
-const INSET_H = 715;
+const INSET_H = 702;
 const WORLD = require("world-atlas/countries-10m.json");
 const WORLD_FC = topojson.feature(WORLD, WORLD.objects.countries);
 const country = (name) => { const f = WORLD_FC.features.filter((g) => g.properties.name === name)[0];
@@ -658,7 +658,6 @@ const dcAt = (key) => { const f = readJ(path.join(SRC, key + ".geojson")).featur
   if (!f) throw new Error("no District in " + key); return { type: "Feature", properties: {}, geometry: f.geometry }; };
 const CANAL = [[-79.918, 9.40], [-79.918, 9.345], [-79.92, 9.272], [-79.885, 9.225], [-79.835, 9.19], [-79.775, 9.16], [-79.725, 9.135],
   [-79.685, 9.115], [-79.66, 9.08], [-79.645, 9.05], [-79.615, 9.018], [-79.592, 8.998], [-79.572, 8.96], [-79.545, 8.92], [-79.52, 8.875]];
-const WPAC = { c: [144.5, 11.0], at: [224, 541], mag: 0.104 };          // the western Pacific: Philippines, Trust Territory
 const INSETS = [
   { tag: "DC", c: [-77.04, 38.89], at: [958, 331], mag: 10, lead: true,
     d: [[0, 184609, [dcAt("1791090")]], [184609, 999999, [dcAt("1959080")]]], lab: [[958, 367, 8.6, "District of|Columbia"]] },
@@ -666,20 +665,22 @@ const INSETS = [
     d: [[0, 999999, [country("Puerto Rico")]]], lab: [[640, 643, 9, "Puerto Rico"]] },
   { tag: "VI", c: [-65.9, 18.15], at: [668, 614], mag: 2.8, win: [-65.15, 17.6, -64.4, 18.7], dot: 2.4,
     d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[757, 657, 9, "Virgin Is."]] },
-  { tag: "CU", c: [-79.5, 21.6], at: [846, 690], mag: 0.55,
-    d: [[0, 999999, [country("Cuba")]]], lab: [[759, 684, 9, "Cuba"]] },
-  { tag: "CZ", c: [-79.72, 9.13], at: [380, 643], mag: 3.6, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
-    d: [[0, 999999, []]], lab: [[368, 706, 9, "Canal Zone"]] },
-  { tag: "GU", c: [144.79, 13.45], at: [138, 687], mag: 3,
-    d: [[0, 999999, [country("Guam")]]], lab: [[162, 693, 9, "Guam"]] },
-  { tag: "AS", c: [-170.1, -14.27], at: [262, 682], mag: 3.4, win: [-171.2, -14.6, -169.2, -14.0], dot: 2.4,
-    d: [[0, 999999, [country("American Samoa")]]], lab: [[262, 704, 9, "American Samoa"]] },
-  Object.assign({ tag: "PH", d: [[0, 999999, [country("Philippines")]]], lab: [[194, 568, 9, "Philippines"]] }, WPAC),
-  Object.assign({ tag: "TT", dot: 3.2, hull: 3.5, d: [[0, 999999, [country("N. Mariana Is."), country("Micronesia"), country("Palau"), country("Marshall Is.")]]],
-    lab: [[276, 576, 9, "Trust Territory"]],
+  { tag: "CU", c: [-79.5, 21.6], at: [846, 680], mag: 0.47,
+    d: [[0, 999999, [country("Cuba")]]], lab: [[783, 684, 9, "Cuba"]] },
+  { tag: "CZ", c: [-79.72, 9.13], at: [380, 640], mag: 3.6, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
+    d: [[0, 999999, []]], lab: [[368, 691, 9, "Canal Zone"]] },
+  { tag: "GU", c: [144.79, 13.45], at: [138, 676], mag: 3,
+    d: [[0, 999999, [country("Guam")]]], lab: [[162, 682, 9, "Guam"]] },
+  { tag: "AS", c: [-170.1, -14.27], at: [262, 673], mag: 3.4, win: [-171.2, -14.6, -169.2, -14.0], dot: 2.4,
+    d: [[0, 999999, [country("American Samoa")]]], lab: [[262, 692, 9, "American Samoa"]] },
+  { tag: "PH", c: [121.75, 11.8], at: [182, 546], mag: 0.25, win: [116, 4.3, 127.5, 19.2],
+    d: [[0, 999999, [country("Philippines")]]], lab: [[244, 530, 9, "Philippines"]] },
+  { tag: "TT", c: [151.5, 10.7], at: [242, 547], mag: 0.13, dot: 3.2, hull: 3.5, win: [125, 3.5, 175, 22],
+    d: [[0, 999999, [country("N. Mariana Is."), country("Micronesia"), country("Palau"), country("Marshall Is.")]]],
+    lab: [[256, 526, 9, "Trust|Territory"]],
     parts: [{ tag: "MP", name: "the Mariana Islands", from: [country("N. Mariana Is.")] },
       { name: "the Caroline Islands, with Palau", from: [country("Micronesia"), country("Palau")] },
-      { name: "the Marshall Islands", from: [country("Marshall Is.")] }] }, WPAC),
+      { name: "the Marshall Islands", from: [country("Marshall Is.")] }] },
 ];
 function insetProject(feats, ins) {     // lon/lat features -> [[ring of map points]] per polygon, in this inset's frame
   const n = tmpN++, a = path.join(TMP, "ins" + n + ".geojson"), b = path.join(TMP, "insp" + n + ".geojson");
