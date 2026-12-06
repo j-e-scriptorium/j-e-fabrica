@@ -115,15 +115,16 @@ atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = 
    to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
    eastward from the Mississippi; "l0"–"l4" Louisiana, away from New Orleans and later St. Louis; "n0"–"n2" north-eastward
    from Sonora; and so on (see FADES); "h" is hatching, for a claim laid over another colony's settled ground.
-   home is the modern state whose centre carries the label, where the fill is solid; "-" is no label.
+   home is the modern state whose centre carries the label, where the fill is solid; "-" is no label; "." labels the shape at its own centre.
    CATEGORY "proposed" is a polity that declared itself and was never recognized; fx "v" draws it with
    a wavering edge, its limits being its own say-so. fx "s" is a plain overlay: a pocket of real
    government inside a faded claim, or a zone laid over two polities. */
 const SEA = " (charter: from sea to sea)";
 const POL = {
   none:   ["Native country (no colonial government)", "none", null],
-  fla:    ["La Florida (Spain: claimed up the whole coast; held from St. Augustine to Guale and Apalachee)", "colony", "Spain", { fx: "fl", home: "FL" }],
-  fla2:   ["La Florida (Spain: St. Augustine and Pensacola; the missions destroyed 1702–04)", "colony", "Spain", { fx: "fl", home: "FL" }],
+  fla:    ["La Florida (Spain: claimed up the whole coast; held at St. Augustine and Santa Elena)", "colony", "Spain", { fx: "f0", home: "FL" }],
+  flaM:   ["La Florida (Spain: claimed up the whole coast; held at St. Augustine and the missions of Guale, Timucua and Apalachee)", "colony", "Spain", { fx: "fM", home: "FL" }],
+  fla2:   ["La Florida (Spain: claimed to the Carolinas; held at St. Augustine, San Marcos and Pensacola, the missions destroyed 1702–06)", "colony", "Spain", { fx: "f2", home: "FL" }],
   vaS:    ["Virginia's charter (to 34°N; settlers on Albemarle Sound from the 1650s)", "colony", "England", { fx: "vs", home: "-" }],
   ns0:    ["Viceroyalty of New Spain (claimed; no settlement yet north of the Nueva Vizcaya mines)", "colony", "Spain", { fx: "n0", home: "NM" }],
   ns1:    ["Viceroyalty of New Spain (the northern frontier: claimed, thinly held)", "colony", "Spain", { fx: "n1", home: "NM" }],
@@ -151,13 +152,14 @@ const POL = {
   vaNW:   ["Virginia's charter claim northwest of the Ohio", "colony", "England", { fx: "wn", home: "-" }],
   nwMA:   ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
   nwCT:   ["Connecticut's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
+  carW0:  ["Carolina (charter: from sea to sea; settled only on Albemarle Sound until Charles Town, 1670)", "colony", "England", { fx: "c0", home: "NC" }],
   carW:   ["Carolina" + SEA, "colony", "England", { fx: "c", home: "NC" }],
   ncW:    ["North Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "NC" }],
   scW:    ["South Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "SC" }],
   scC:    ["South Carolina", "colony", "England", { fx: "c", home: "SC" }],
   gaW:    ["Georgia (charter of 1732: Savannah to Altamaha, and west from their heads to the South Seas)", "colony", "England", { fx: "c", home: "GA" }],
   debat:  ["The debatable land, south of the Altamaha (claimed by Spain and Britain; Georgia's forts from 1736)", "disputed", null],
-  wfS:    ["West Florida (taken by Spain from Britain, 1779–81)", "other_country", "Spain"],
+  wfS:    ["West Florida (taken by Spain from Britain, 1779–81: held at Pensacola, Mobile and Baton Rouge)", "other_country", "Spain", { fx: "fs2", home: "." }],
   spN:    ["Claimed by Spain to the Tennessee River (conquest of 1779–81; Creek, Choctaw and Chickasaw treaties)", "other_country", "Spain", { fx: "h" }],
   natchez: ["Natchez district (ceded to the U.S. 1795; Spanish garrisons stay until March 1798)", "other_country", "Spain", { fx: "h" }],
   efRep:  ["Republic of East Florida (“Patriots”, with U.S. troops, 1812–13; Spain holds St. Augustine)", "proposed", null],
@@ -220,8 +222,8 @@ const POL = {
   sc:     ["South Carolina", "colony", "England"],
   ga:     ["Georgia", "colony", "England", { fx: "w", home: "GA" }],
   louS:   ["Louisiana (Spain: claimed to the Rockies; held on the lower river, at a few posts, and at St. Louis)", "colony", "Spain", { fx: "l3", home: "LA" }],
-  ef:     ["East Florida (Britain: settled on the St. Johns and the coast)", "other_country", "UK", { fx: "fs", home: "FL" }],
-  wf:     ["West Florida (Britain)", "other_country", "UK"],
+  ef:     ["East Florida (Britain: the peninsula; held at St. Augustine, on the St. Johns and at New Smyrna)", "other_country", "UK", { fx: "fb", home: "FL" }],
+  wf:     ["West Florida (Britain: to 32°28′N; held at Pensacola, Mobile and on the Mississippi)", "other_country", "UK", { fx: "fb", home: "." }],
   res:    ["Indian Reserve (British Crown; closed to settlement)", "other_country", "UK"],
   grants: ["New Hampshire Grants (New York's by royal order, 1764; resisted by the settlers)", "disputed", null],
   que:    ["Province of Quebec (by the act of 1774: held at Detroit and Michilimackinac, nominal on the Wabash and Illinois)", "other_country", "UK", { fx: "qs", home: "MI" }],
@@ -249,6 +251,7 @@ const strip = (b, pol) => { const o = {}; LAKES.forEach((k) => { if (atomKeys[k 
    base map, {polity: [atom selectors] | null}; a selector "K~" means K outside both strips. */
 const COLONIAL = [
   ["1565090", { "EF*": "fla", "WF:FL": "fla", "WF:W": "fla", "YZ*": "fla", GA: "fla", SC: "fla", AL: "fla", MS: "fla", "NS*": "ns0", "HI*": "hi" }],
+  ["1587070", all(["EF*", "WF:FL", "WF:W", "YZ*", "GA", "SC", "AL", "MS"], "flaM")],   // Santa Elena given up; the missions begin
   ["1598070", { "NS*": "ns1" }],                     // Oñate on the Rio Grande
   ["1607050", Object.assign({ VA: "vaW", WV: "vaW", KY: "vaW", NC: "vaS" }, all(LAKES, "vaNW"))],
   ["1620110", { PLY: "ply" }],
@@ -260,9 +263,9 @@ const COLONIAL = [
   ["1641100", { NH: "mass" }],                       // the Piscataqua towns submit to the Bay
   ["1655090", { DE: "nnl", "PA~dv": "nnl" }],
   ["1662040", Object.assign({ "PA~c": "nwCT", "PA~wy": "nwCT" }, strip("c", "nwCT"))],   // Connecticut's charter
-  ["1663030", { NC: "carW", SC: "carW", TN: "carW", AL: "carW", MS: "carW", GA: "cardis", "YZ*": "cardis" }],
+  ["1663030", { NC: "carW0", SC: "carW0", TN: "carW0", AL: "carW0", MS: "carW0", GA: "cardis", "YZ*": "cardis" }],
   ["1664090", { NY: "ny", VT: "ny", DE: "nyDel", "PA~dv": "nyDel", NJ: "nj", ME: "mass", "ME~ke": "cornwall" }],
-  ["1670050", { "RL*": "rl", "RD*": "rl" }],
+  ["1670050", { "RL*": "rl", "RD*": "rl", NC: "carW", SC: "carW", TN: "carW", AL: "carW", MS: "carW" }],   // and Charles Town
   ["1676070", { NJ: "ej", "NJ~wj": "wj" }],
   ["1680010", { NH: "nhN" }],                        // a royal province
   ["1681030", { PA: "paA" }],
@@ -470,8 +473,17 @@ const FADES = {
   e0: { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.2], [1, 0.02]] },                 // the French claim east of the river, 1682–1718
   /* New Spain and Mexico: San Antonio and Los Angeles equally, and weakly, held; nothing much beyond */
   c:  { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 1], [0.5, 0.45], [1, 0.03]] },      // the Carolinas and Georgia before 1763: the coast held, the interior claimed
-  fl: { a: [-82.5, 30.0], b: [-84.5, 34.5], stops: [[0, 0.95], [1, 0.05]] },               // La Florida, northward
-  fs: { a: [-82.0, 29.6], b: [-81.2, 26.0], stops: [[0, 1], [1, 0.15]] },                  // East Florida, down the peninsula
+  /* The Floridas, south to north along one meridian: St. Augustine, Apalachee, Pensacola, Mobile and Baton Rouge all lie
+     near 30°N, so each phase peaks in a band there, fading down the peninsula (governed by no one south of Tampa
+     Bay and Cape Canaveral until the 1840s) and north into the claim. Always weaker than Carolina and Georgia beside it. */
+  f0: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.25, 0.05], [0.43, 0.3], [0.55, 0.2], [0.72, 0.1], [1, 0.03]] },  // St. Augustine and Santa Elena, 1565–87
+  fM: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.22, 0.06], [0.4, 0.5], [0.5, 0.52], [0.62, 0.38], [0.76, 0.12], [1, 0.03]] },  // the missions, 1587–1704
+  f2: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.22, 0.05], [0.4, 0.32], [0.5, 0.34], [0.6, 0.2], [0.75, 0.06], [1, 0.03]] },   // three posts, 1704–63
+  fb: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.2, 0.08], [0.36, 0.5], [0.45, 0.6], [0.6, 0.55], [0.75, 0.4], [1, 0.2]] },     // British, 1763–83
+  fs2: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.2, 0.06], [0.38, 0.38], [0.47, 0.42], [0.58, 0.38], [0.72, 0.2], [1, 0.08]] }, // Spain again, 1780–1821
+  fu1: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.18, 0.08], [0.3, 0.3], [0.42, 0.7], [0.5, 0.8], [1, 0.8]] },                  // American, to the end of the Seminole war, 1842
+  fu2: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.04], [0.15, 0.15], [0.25, 0.45], [0.4, 0.8], [1, 0.85]] },                           // the Armed Occupation Act, 1842–45
+  c0: { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 0.65], [0.5, 0.25], [1, 0.03]] },  // Carolina before Charles Town, 1663–70: Albemarle only
   vs: { a: [-76.5, 36.6], b: [-78.5, 34.0], stops: [[0, 0.45], [1, 0.03]] },               // Virginia's charter south of the settled James
   n0: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.30], [1, 0.02]] },             // before Oñate
   n1: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.55], [1, 0.03]] },             // before San Antonio
@@ -521,7 +533,11 @@ function classify(p, key) {
     if (L === "Pennsylvania" && K < 1784100) return [POL.stPA[0], r[1], "pc", "PA"];
   }
   if (L === "Connecticut" && K < 1800070) return ["Connecticut (with its Western Reserve: land kept back in 1786, jurisdiction yielded 1800)", r[1], "", ""];
-  if (/^East Florida/.test(L)) return [r[0] + (/\(/.test(r[0]) ? "" : " (settled on the St. Johns and the coast; the interior Seminole country)"), r[1], "fs", "FL"];
+  if (/^(East|West) Florida \(Florida Purchase/.test(L)) return [r[0], r[1], "fu1", /^East/.test(L) ? "FL" : "."];
+  if (L === "East Florida") return ["East Florida (Spain: the peninsula; held at St. Augustine and on the St. Johns and St. Marys; the interior Seminole country)", r[1], "fs2", "FL"];
+  if (L === "West Florida") return ["West Florida (Spain: held at Pensacola" + (K < 1813040 ? " and Mobile" : "") + "; the interior Creek country)", r[1], "fs2", "."];
+  if (L === "Florida Territory") return K < 1842080 ? ["Florida Territory (settled across the north; the peninsula Seminole country)", r[1], "fu1", "FL"] :
+    ["Florida Territory (settled across the north and the central peninsula; the Seminoles left in the southwest)", r[1], "fu2", "FL"];
   if (L === "Viceroyalty of New Spain") return [POL.ns[0], r[1], "n2", "NM"];
   if (L === "Mexico" && K < 1848020) return [K < 1846080 ? "Mexico (the northern frontier: claimed, thinly held)" :
     "Mexico (California and New Mexico under U.S. military occupation from 1846)", r[1], "n2", "AZ"];
@@ -644,12 +660,18 @@ Object.keys(FADES).forEach((n) => {
    outline is the source maps' own, the ten-mile square until the retrocession of Alexandria and the
    present District after. The Canal Zone is drawn as what the treaty of 1903 granted, five miles
    either side of the canal's line, clipped to the land, with the coast of the isthmus around it.
-   Small islands ("dot") are drawn no smaller than a dot that can be seen. The Philippines and the
-   Trust Territory share the water west of Mexico, each at its own scale; they never show together.
-   Which inset shows at a date, and in what colour, is the page's business (OVERSEAS in index.html):
-   here there is only geometry. The viewBox grows at the bottom to INSET_H to make water for Cuba
-   below Florida and for Guam and Samoa below Alaska and Hawaii. */
-const INSET_H = 702;
+   Only the District is enlarged. Puerto Rico, the Virgin Islands, the Canal Zone, Guam and Samoa are
+   at the mainland's own scale (mag 1), an island too small to see kept as a dot ("dot", the least
+   diameter); Cuba, the Philippines and the Trust Territory are shrunk as far as their water needs
+   and no further. The places on the Atlantic side sit together east of Georgia and Florida in their
+   order on the globe: Cuba nearest Florida, Puerto Rico and the Virgin Islands out to the east,
+   the Canal Zone southernmost. CUBA_AT "B" puts Cuba instead in the eastern Gulf, south-west of
+   Florida, nearer its true place and larger. The Pacific places are in the lower left: the
+   Philippines and the Trust Territory, which never show together, in the water west of Mexico,
+   Guam west of Hawaiʻi and Samoa south of it. Which inset shows at a date, and in what colour, is
+   the page's business (OVERSEAS in index.html): here there is only geometry. */
+const INSET_H = 663;
+const CUBA_AT = "A";
 const WORLD = require("world-atlas/countries-10m.json");
 const WORLD_FC = topojson.feature(WORLD, WORLD.objects.countries);
 const country = (name) => { const f = WORLD_FC.features.filter((g) => g.properties.name === name)[0];
@@ -661,18 +683,19 @@ const CANAL = [[-79.918, 9.40], [-79.918, 9.345], [-79.92, 9.272], [-79.885, 9.2
 const INSETS = [
   { tag: "DC", c: [-77.04, 38.89], at: [958, 331], mag: 10, lead: true,
     d: [[0, 184609, [dcAt("1791090")]], [184609, 999999, [dcAt("1959080")]]], lab: [[958, 367, 8.6, "District of|Columbia"]] },
-  { tag: "PR", c: [-65.9, 18.15], at: [668, 614], mag: 2.8, win: [-67.5, 17.6, -65.15, 18.7],
-    d: [[0, 999999, [country("Puerto Rico")]]], lab: [[640, 643, 9, "Puerto Rico"]] },
-  { tag: "VI", c: [-65.9, 18.15], at: [668, 614], mag: 2.8, win: [-65.15, 17.6, -64.4, 18.7], dot: 2.4,
-    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[757, 657, 9, "Virgin Is."]] },
-  { tag: "CU", c: [-79.5, 21.6], at: [846, 680], mag: 0.47,
-    d: [[0, 999999, [country("Cuba")]]], lab: [[783, 684, 9, "Cuba"]] },
-  { tag: "CZ", c: [-79.72, 9.13], at: [380, 640], mag: 3.6, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
-    d: [[0, 999999, []]], lab: [[368, 691, 9, "Canal Zone"]] },
-  { tag: "GU", c: [144.79, 13.45], at: [138, 676], mag: 3,
-    d: [[0, 999999, [country("Guam")]]], lab: [[162, 682, 9, "Guam"]] },
-  { tag: "AS", c: [-170.1, -14.27], at: [262, 673], mag: 3.4, win: [-171.2, -14.6, -169.2, -14.0], dot: 2.4,
-    d: [[0, 999999, [country("American Samoa")]]], lab: [[262, 692, 9, "American Samoa"]] },
+  { tag: "VI", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-65.15, 17.6, -64.4, 18.7], dot: 1.6,
+    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[973, 621, 9, "Virgin Is."]] },
+  { tag: "PR", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-67.5, 17.6, -65.15, 18.7],   // after VI: on top where their targets meet
+    d: [[0, 999999, [country("Puerto Rico")]]], lab: [[950, 609, 9, "Puerto Rico"]] },
+  Object.assign({ tag: "CU", c: [-79.5, 21.6], d: [[0, 999999, [country("Cuba")]]] }, {
+    A: { at: [902, 543], mag: 0.62, lab: [[872, 514, 9, "Cuba"]] },
+    B: { at: [693, 624], mag: 0.85, lab: [[628, 649, 9, "Cuba"]] } }[CUBA_AT]),
+  { tag: "CZ", c: [-79.72, 9.13], at: [912, 637], mag: 1, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
+    d: [[0, 999999, []]], lab: [[912, 657, 9, "Canal Zone"]] },
+  { tag: "GU", c: [144.79, 13.45], at: [182, 605], mag: 1,
+    d: [[0, 999999, [country("Guam")]]], lab: [[201, 609, 9, "Guam"]] },
+  { tag: "AS", c: [-170.1, -14.27], at: [255, 645], mag: 1, win: [-171.2, -14.6, -169.2, -14.0], dot: 1.6,
+    d: [[0, 999999, [country("American Samoa")]]], lab: [[255, 658, 9, "American Samoa"]] },
   { tag: "PH", c: [121.75, 11.8], at: [182, 546], mag: 0.25, win: [116, 4.3, 127.5, 19.2],
     d: [[0, 999999, [country("Philippines")]]], lab: [[244, 530, 9, "Philippines"]] },
   { tag: "TT", c: [151.5, 10.7], at: [242, 547], mag: 0.13, dot: 3.2, hull: 3.5, win: [125, 3.5, 175, 22],
@@ -766,8 +789,8 @@ const insets = INSETS.map((ins) => {
   o.box = boxOf(es, 2);
   return o;
 });
-insets.forEach((a, i) => insets.forEach((b, j) => {      // warn of insets whose boxes touch (PH and TT never show together)
-  if (j <= i || (a.tag === "PH" && b.tag === "TT")) return;
+insets.forEach((a, i) => insets.forEach((b, j) => {      // warn of insets whose boxes touch (PH and TT never show together;
+  if (j <= i || (a.tag === "PH" && b.tag === "TT") || (a.tag === "VI" && b.tag === "PR")) return;   // PR lies over VI's box by design)
   const x = a.box, y = b.box;
   if (x[0] < y[0] + y[2] && y[0] < x[0] + x[2] && x[1] < y[1] + y[3] && y[1] < x[1] + x[3]) console.warn("insets overlap:", a.tag, b.tag);
 }));

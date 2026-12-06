@@ -287,8 +287,8 @@ function parse(src) {
     "Louisiana beyond the river, the north of New Spain and of Mexico, a colony’s back country before it was bought or settled) is drawn fading out; " +
     "a rival claim is hatched over the holder’s ground; a state that declared itself and was never recognized has a wavering edge. " +
     "Indian nations’ own boundaries are not drawn. The District of Columbia and the places overseas are drawn in insets set in open water, " +
-    "each at its own scale, after Natural Earth’s coastlines; the insets are not to scale with the mainland or with one another, " +
-    "and the smallest islands are shown larger than they are.</p>");
+    "not in their true places. The District is enlarged; the rest, after Natural Earth’s coastlines, are at the mainland’s scale, " +
+    "or smaller where they would not fit (Cuba, the Philippines, the Trust Territory), and the smallest islands are kept as dots.</p>");
   text.innerHTML = html.join("");
   SECS.forEach(function (s, i) { s.el = text.querySelector('[data-i="' + i + '"]'); });
   $("slider").max = SECS.length - 1;
