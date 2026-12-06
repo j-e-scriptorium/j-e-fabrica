@@ -684,7 +684,7 @@ const INSETS = [
   { tag: "DC", c: [-77.04, 38.89], at: [958, 331], mag: 10, lead: true,
     d: [[0, 184609, [dcAt("1791090")]], [184609, 999999, [dcAt("1959080")]]], lab: [[958, 367, 8.6, "District of|Columbia"]] },
   { tag: "VI", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-65.15, 17.6, -64.4, 18.7], dot: 1.6,
-    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[973, 621, 9, "Virgin Is."]] },
+    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[973, 624, 9, "Virgin Is."]] },
   { tag: "PR", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-67.5, 17.6, -65.15, 18.7],   // after VI: on top where their targets meet
     d: [[0, 999999, [country("Puerto Rico")]]], lab: [[950, 609, 9, "Puerto Rico"]] },
   Object.assign({ tag: "CU", c: [-79.5, 21.6], d: [[0, 999999, [country("Cuba")]]] }, {
