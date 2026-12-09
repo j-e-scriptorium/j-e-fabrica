@@ -111,15 +111,15 @@ function atomKey(p) {
 atoms.features.forEach((f) => { const p = f.properties; p.K = atomKey(p); p.B = cutNames.filter((n) => p["X_" + n])[0] || ""; });
 
 /* polity id -> [label, CATEGORY, COUNTRY, {fx, home}]. CATEGORY "colony" is new here (the source has none).
-   fx is how a claim that outran any authority is drawn: "w" fades out westward, from the Appalachians
-   to the Mississippi; "wn" likewise northwest of the Ohio, from the Pennsylvania line; "e" fades
+   fx is how a claim that outran any authority is drawn: "v0"–"v6" Virginia westward from the James, "c1"–"c3" and
+   "n5", "n6" the Carolinas and Tennessee north-westward from the coast, "g2"–"g4" Georgia westward from Savannah,
+   each by what was settled at the date; "wn0", "wn" the charter claims northwest of the Ohio; "e" fades
    eastward from the Mississippi; "l0"–"l4" Louisiana, away from New Orleans and later St. Louis; "n0"–"n2" north-eastward
    from Sonora; and so on (see FADES); "h" is hatching, for a claim laid over another colony's settled ground.
    home is the modern state whose centre carries the label, where the fill is solid; "-" is no label; "." labels the shape at its own centre.
    CATEGORY "proposed" is a polity that declared itself and was never recognized; fx "v" draws it with
    a wavering edge, its limits being its own say-so. fx "s" is a plain overlay: a pocket of real
    government inside a faded claim, or a zone laid over two polities. */
-const SEA = " (charter: from sea to sea)";
 const POL = {
   none:   ["Native country (no colonial government)", "none", null],
   fla:    ["La Florida (Spain: claimed up the whole coast; held at St. Augustine and Santa Elena)", "colony", "Spain", { fx: "f0", home: "FL" }],
@@ -147,17 +147,21 @@ const POL = {
   absaroka: ["Absaroka (proposed state, Sheridan, 1939; never petitioned Congress)", "proposed", null],
   jefferson: ["State of Jefferson (proclaimed at Yreka, 27 Nov. 1941; abandoned after Pearl Harbor)", "proposed", null],
   hi:     ["Hawaiian chiefdoms", "other_country", "Hawaiian Island"],
-  va:     ["Virginia", "colony", "England"],
-  vaW:    ["Virginia (charter of 1609: from sea to sea, west and northwest)", "colony", "England", { fx: "w", home: "VA" }],
-  vaNW:   ["Virginia's charter claim northwest of the Ohio", "colony", "England", { fx: "wn", home: "-" }],
-  nwMA:   ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
-  nwCT:   ["Connecticut's charter claim (from sea to sea)", "colony", "England", { fx: "wn", home: "-" }],
+  va:     ["Virginia (to the Proclamation line on the Alleghenies; Indian country beyond)", "colony", "England", { fx: "v3", home: "VA" }],
+  va2:    ["Virginia (settlers beyond the Alleghenies on the Greenbrier, the Monongahela and the Holston)", "colony", "England", { fx: "v4", home: "VA" }],
+  vaW:    ["Virginia (charter of 1609: from sea to sea, west and northwest; settled in the Tidewater)", "colony", "England", { fx: "v0", home: "VA" }],
+  vaW1:   ["Virginia (charter of 1609: from sea to sea; settled through the Piedmont to the Blue Ridge)", "colony", "England", { fx: "v1", home: "VA" }],
+  vaW2:   ["Virginia (charter of 1609: from sea to sea; settled into the Shenandoah Valley)", "colony", "England", { fx: "v2", home: "VA" }],
+  vaNW:   ["Virginia's charter claim northwest of the Ohio", "colony", "England", { fx: "wn0", home: "-" }],
+  nwMA:   ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "wn0", home: "-" }],
+  nwCT:   ["Connecticut's charter claim (from sea to sea)", "colony", "England", { fx: "wn0", home: "-" }],
   carW0:  ["Carolina (charter: from sea to sea; settled only on Albemarle Sound until Charles Town, 1670)", "colony", "England", { fx: "c0", home: "NC" }],
-  carW:   ["Carolina" + SEA, "colony", "England", { fx: "c", home: "NC" }],
-  ncW:    ["North Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "NC" }],
-  scW:    ["South Carolina (claiming west to the Mississippi)", "colony", "England", { fx: "c", home: "SC" }],
-  scC:    ["South Carolina", "colony", "England", { fx: "c", home: "SC" }],
-  gaW:    ["Georgia (charter of 1732: Savannah to Altamaha, and west from their heads to the South Seas)", "colony", "England", { fx: "c", home: "GA" }],
+  carW:   ["Carolina (charter: from sea to sea; settled on Albemarle Sound, the Pamlico and around Charles Town)", "colony", "England", { fx: "c1", home: "NC" }],
+  ncW:    ["North Carolina (claiming west to the Mississippi; settled on the sounds)", "colony", "England", { fx: "c1", home: "NC" }],
+  ncW2:   ["North Carolina (claiming west to the Mississippi; settled into the Piedmont)", "colony", "England", { fx: "c2", home: "NC" }],
+  scW:    ["South Carolina (claiming west to the Mississippi; settled on the coast)", "colony", "England", { fx: "c1", home: "SC" }],
+  scC:    ["South Carolina (the coast settled; the back country from the 1730s)", "colony", "England", { fx: "c2", home: "SC" }],
+  gaW:    ["Georgia (charter of 1732: Savannah to Altamaha, and west from their heads to the South Seas; held from Savannah to Augusta)", "colony", "England", { fx: "g2", home: "GA" }],
   debat:  ["The debatable land, south of the Altamaha (claimed by Spain and Britain; Georgia's forts from 1736)", "disputed", null],
   wfS:    ["West Florida (taken by Spain from Britain, 1779–81: held at Pensacola, Mobile and Baton Rouge)", "other_country", "Spain", { fx: "fs2", home: "." }],
   spN:    ["Claimed by Spain to the Tennessee River (conquest of 1779–81; Creek, Choctaw and Chickasaw treaties)", "other_country", "Spain", { fx: "h" }],
@@ -166,9 +170,11 @@ const POL = {
   louE:   ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi; held at Detroit, Vincennes and a few posts on the lakes)", "colony", "France", { fx: "e" }],
   ctPA:   ["Connecticut's charter strip across Pennsylvania (settled from 1769; claimed by both)", "colony", "England", { fx: "h" }],
   stctPA: ["Westmoreland County, Connecticut (also claimed by Pennsylvania)", "state", "US", { fx: "h" }],
-  stVAW:  ["Virginia (with Kentucky County, and its claim to the West)", "state", "US", { fx: "w", home: "VA" }],
-  stGAW:  ["Georgia (claiming west to the Mississippi)", "state", "US", { fx: "w", home: "GA" }],
-  stNCW:  ["North Carolina (with its western counties, to the Mississippi)", "state", "US", { fx: "w", home: "NC" }],
+  stVAW:  ["Virginia (with Kentucky County: stations at Harrodsburg, Boonesborough and Logan's; claiming the West)", "state", "US", { fx: "v5", home: "VA" }],
+  stVAW2: ["Virginia (with Kentucky: settled in the Bluegrass and at Louisville; the west Chickasaw country)", "state", "US", { fx: "v6", home: "VA" }],
+  stGAW:  ["Georgia (claiming west to the Mississippi; settled to the Oconee)", "state", "US", { fx: "g4", home: "GA" }],
+  stNCW:  ["North Carolina (with its western counties: the Watauga and the Holston; claiming to the Mississippi)", "state", "US", { fx: "n5", home: "NC" }],
+  stNCW2: ["North Carolina (with its western counties: the Holston and the Cumberland; claiming to the Mississippi)", "state", "US", { fx: "n6", home: "NC" }],
   claimVA: ["Virginia's claim northwest of the Ohio (Illinois County, 1778; ceded to Congress, 1784)", "state", "US", { fx: "wn" }],
   britPosts: ["Detroit and Michilimackinac, still garrisoned by Britain (until 1796)", "other_country", "UK", { fx: "h" }],
   nyVT:   ["Claimed by New York (royal order of 1764; renounced 1790)", "state", "US", { fx: "h" }],
@@ -199,7 +205,9 @@ const POL = {
   maNYc:  ["Massachusetts Bay's charter claim (from sea to sea)", "colony", "England", { fx: "h" }],
   maNYs:  ["Claimed also by Massachusetts (settled at Hartford, 1786)", "state", "US", { fx: "h" }],
   nlCT:   ["Claimed by New Netherland (Fort Huys de Hoop, at Hartford, 1633)", "colony", "Netherlands", { fx: "h" }],
-  md:     ["Maryland", "colony", "England"],
+  md:     ["Maryland (settled on the Chesapeake)", "colony", "England", { fx: "m0", home: "MD" }],
+  md1:    ["Maryland (settled to the Monocacy and the Conococheague)", "colony", "England", { fx: "m1", home: "MD" }],
+  md2:    ["Maryland", "colony", "England"],
   ri:     ["Rhode Island and Providence Plantations", "colony", "England"],
   ct:     ["Connecticut", "colony", "England"],
   nsw:    ["New Sweden", "colony", "Sweden"],
@@ -218,9 +226,9 @@ const POL = {
   louE0:  ["New France: the lakes, the Illinois country and the Ohio valley (claimed east of the Mississippi; a few missions and posts)", "colony", "France", { fx: "e0" }],
   dom:    ["Dominion of New England", "colony", "England", { fx: "ne", home: "NY" }],
   de:     ["Delaware (the Lower Counties)", "colony", "England"],
-  nc:     ["North Carolina", "colony", "England"],
-  sc:     ["South Carolina", "colony", "England"],
-  ga:     ["Georgia", "colony", "England", { fx: "w", home: "GA" }],
+  nc:     ["North Carolina (settled to the Blue Ridge; Cherokee country beyond)", "colony", "England", { fx: "c3", home: "NC" }],
+  sc:     ["South Carolina (settled to the Cherokee line)", "colony", "England", { fx: "c3", home: "SC" }],
+  ga:     ["Georgia (held from Savannah to Augusta and the Ogeechee; Creek country beyond)", "colony", "England", { fx: "g3", home: "GA" }],
   louS:   ["Louisiana (Spain: claimed to the Rockies; held on the lower river, at a few posts, and at St. Louis)", "colony", "Spain", { fx: "l3", home: "LA" }],
   ef:     ["East Florida (Britain: the peninsula; held at St. Augustine, on the St. Johns and at New Smyrna)", "other_country", "UK", { fx: "fb", home: "FL" }],
   wf:     ["West Florida (Britain: to 32°28′N; held at Pensacola, Mobile and on the Mississippi)", "other_country", "UK", { fx: "fb", home: "." }],
@@ -257,7 +265,7 @@ const COLONIAL = [
   ["1620110", { PLY: "ply" }],
   ["1624050", { NY: "nnl", NJ: "nnl", DE: "nnl", "PA~dv": "nnl" }],
   ["1630060", Object.assign({ MA: "mass", NH: "nhN", ME: "maine", "ME~ke": "none" }, strip("m", "nwMA"))],
-  ["1634030", { MD: "md" }],
+  ["1634030", { MD: "md" }],                         // Maryland, to the Chesapeake's fall line
   ["1636060", { RI: "ri", CT: "ct" }],
   ["1638030", { DE: "nsw", "PA~dv": "nsw" }],
   ["1641100", { NH: "mass" }],                       // the Piscataqua towns submit to the Bay
@@ -275,23 +283,28 @@ const COLONIAL = [
   ["1689040", { ME: "mass", "ME~ke": "none", NH: "nhN", MA: "mass", PLY: "ply", RI: "ri", CT: "ct", NY: "ny", VT: "ny", NJ: "ej", "NJ~wj": "wj" }],
   ["1691100", { PLY: "mass", ME: "mass" }],
   ["1699040", { "LA*": "lou1", "WF:W": "lou1", "YZ*": "lou1" }, { louE0: LAKES.concat(BACK) }],
+  ["1700010", { VA: "vaW1", WV: "vaW1", KY: "vaW1" }],   // the Piedmont: Germanna, 1714; the Piedmont counties of the 1720s
   ["1702030", { NJ: "nj" }],
   ["1704110", { DE: "de", "EF*": "fla2", "WF:FL": "fla2" }],
   ["1712050", { NC: "ncW", TN: "ncW", SC: "scW", AL: "scW", MS: "scW" }],
   ["1718050", { "NS*": "ns", "LA*": "lou", "WF:W": "lou", "YZ*": "lou" },          // San Antonio; New Orleans
     { louE0: null, louE: LAKES.concat(BACK) }],
-  ["1732060", { GA: "gaW", "GA~alt": "debat", AL: "gaW", MS: "gaW", SC: "scC", PA: "paB" }],
+  ["1730010", { MD: "md1" }],                        // Maryland's back country: the Monocacy, Frederick County 1748
+  ["1732060", { GA: "gaW", "GA~alt": "debat", AL: "gaW", MS: "gaW", SC: "scC", NC: "ncW2", TN: "ncW2", PA: "paB" }],
+  ["1738010", { VA: "vaW2", WV: "vaW2", KY: "vaW2" }],   // Augusta County: the Valley
   ["1745010", { "AK*": "ak0" }],
   ["1754070", {}, { ctPA: ["PA~wy"] }],              // the Susquehannah Company buys the Wyoming lands
   ["1763020", Object.assign({ "LA*": "louS", "EF*": "ef", "WF:FL": "wf", "WF:W": "wf", "YZ*": "wf", VT: "grants",
-    VA: "va", WV: "va", NC: "nc", SC: "sc", GA: "ga", NY: "nyB", NH: "nh" }, all(LAKES.concat(BACK), "res")), { louE: null }],
+    VA: "va", WV: "va", NC: "nc", SC: "sc", GA: "ga", NY: "nyB", NH: "nh", MD: "md2" }, all(LAKES.concat(BACK), "res")), { louE: null }],
   ["1768110", { PA: "paC" }],                        // the Fort Stanwix purchase line
+  ["1769010", { VA: "va2", WV: "va2" }],             // settlers over the Alleghenies: the Greenbrier, the Monongahela, the Holston
   ["1774060", all(LAKES, "que")],
   ["1776070", { NH: "stNH", MA: "stMA", PLY: "stMA", ME: "stMA", RI: "stRI", CT: "stCT", NY: "stNY", NJ: "stNJ", PA: "stPA",
     DE: "stDE", MD: "stMD", VA: "stVAW", WV: "stVAW", KY: "stVAW", NC: "stNCW", TN: "stNCW", SC: "stSC", GA: "stGAW", AL: "stGAW", MS: "stGAW" },
     { ctPA: null, stctPA: ["PA~wy"] }],
   ["1777010", { VT: "vt" }],
   ["1780030", { "WF:W": "wfS", "YZ*": "wfS" }],      // Gálvez takes Baton Rouge, Natchez and Mobile
+  ["1780110", { VA: "stVAW2", WV: "stVAW2", KY: "stVAW2", NC: "stNCW2", TN: "stNCW2" }],   // Kentucky's three counties; Nashville
   ["1781050", { "WF:FL": "wfS" }],                   // and Pensacola
 ];
 const polProps = (id, tags) => { const pol = POL[id], o = pol[3] || {};
@@ -451,8 +464,30 @@ OVERLAYS.forEach((o) => {
    either from a to b, or perpendicular to the line through two places ("through"), starting
    "back" map units on the near (southern) side of it and running "fwd" units beyond. */
 const FADES = {
-  w:  { a: [-83.6, 36.5], b: [-90.4, 36.3], stops: [[0, 1], [0.55, 0.4], [1, 0.03]] },     // charter claims, mountains to the Mississippi
-  wn: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.62], [0.55, 0.25], [1, 0.02]] }, // claims northwest of the Ohio
+  wn: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.2], [0.55, 0.08], [1, 0.03]] },  // the states' claims northwest of the Ohio, 1776–86: Clark's posts, no settlement
+  /* Virginia, westward from the James by what it governed: the Tidewater, then the Piedmont, the Valley, the
+     Alleghenies; Kentucky from 1776 a held band around the Bluegrass beyond the empty mountains, thinning west */
+  v0: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.06, 0.8], [0.16, 0.25], [0.26, 0.07], [0.5, 0.04], [1, 0.03]] },   // the Tidewater, 1607–1700
+  v1: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.1, 0.95], [0.17, 0.6], [0.21, 0.25], [0.28, 0.08], [0.5, 0.04], [1, 0.03]] },  // the Piedmont, 1700–38
+  v2: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.17, 0.95], [0.22, 0.75], [0.28, 0.35], [0.34, 0.15], [0.5, 0.06], [0.7, 0.04], [1, 0.03]] },  // the Valley, 1738–63
+  v3: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.22, 0.95], [0.26, 0.55], [0.31, 0.25], [0.45, 0.08], [1, 0.05]] },   // the Proclamation line, 1763–69
+  v4: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.24, 0.95], [0.33, 0.7], [0.45, 0.35], [0.6, 0.1], [1, 0.05]] },     // over the Alleghenies, 1769–76
+  v5: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.26, 0.95], [0.36, 0.7], [0.48, 0.35], [0.55, 0.15], [0.64, 0.25], [0.7, 0.2], [0.8, 0.06], [1, 0.03]] },  // Kentucky's stations, 1776–80
+  v6: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.3, 0.95], [0.42, 0.75], [0.52, 0.35], [0.57, 0.25], [0.63, 0.65], [0.7, 0.6], [0.76, 0.45], [0.86, 0.12], [1, 0.03]] },  // the Bluegrass, 1780–92
+  /* The Carolinas (and Tennessee), from the coast north-westward, square to the fall line: Albemarle, New Bern,
+     Charles Town; the Piedmont from the 1730s; the Blue Ridge; then the Holston and, from 1780, the Cumberland */
+  c1: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.06, 0.9], [0.15, 0.45], [0.22, 0.15], [0.35, 0.05], [1, 0.03]] },   // the coast, 1670–1732
+  c2: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.14, 0.95], [0.24, 0.65], [0.32, 0.4], [0.42, 0.12], [0.55, 0.05], [1, 0.03]] },  // the back country, 1732–63
+  c3: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.25, 0.95], [0.33, 0.8], [0.4, 0.45], [0.48, 0.2], [0.6, 0.08], [1, 0.05]] },    // to the Cherokee line, 1763–76
+  n5: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.3, 0.95], [0.4, 0.6], [0.46, 0.5], [0.52, 0.3], [0.6, 0.1], [0.75, 0.04], [1, 0.03]] },   // and the Watauga, 1776–80
+  n6: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.32, 0.95], [0.42, 0.7], [0.48, 0.62], [0.53, 0.45], [0.6, 0.2], [0.7, 0.42], [0.76, 0.25], [0.8, 0.05], [1, 0.03]] },  // and the Cumberland, 1780–96
+  /* Georgia, westward from Savannah: to Augusta, to the Ogeechee (1763), to the Oconee (1783); nothing governed beyond */
+  g2: { a: [-81.1, 32.1], b: [-88.5, 32.6], stops: [[0, 0.8], [0.12, 0.6], [0.2, 0.3], [0.3, 0.1], [0.5, 0.04], [1, 0.03]] },     // 1732–63
+  g3: { a: [-81.1, 32.1], b: [-88.5, 32.6], stops: [[0, 1], [0.12, 0.95], [0.2, 0.6], [0.3, 0.25], [0.4, 0.1], [0.6, 0.05], [1, 0.03]] },   // 1763–76
+  g4: { a: [-81.1, 32.1], b: [-88.5, 32.6], stops: [[0, 1], [0.24, 0.95], [0.31, 0.65], [0.36, 0.25], [0.42, 0.1], [0.55, 0.05], [1, 0.03]] },  // 1776–1802
+  m0: { a: [-76.4, 38.6], b: [-79.5, 39.6], stops: [[0, 1], [0.2, 0.9], [0.35, 0.35], [0.55, 0.1], [1, 0.05]] },   // Maryland on the Chesapeake, 1634–1730
+  m1: { a: [-76.4, 38.6], b: [-79.5, 39.6], stops: [[0, 1], [0.4, 0.9], [0.6, 0.55], [0.8, 0.3], [1, 0.15]] },     // to the Monocacy and Conococheague, 1730–63
+  wn0: { a: [-80.6, 40.6], b: [-91.0, 41.6], stops: [[0, 0.04], [1, 0.02]] },              // the charter claims northwest of the Ohio before 1763: no weaker than Kentucky's
   e:  { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.45], [0.55, 0.15], [1, 0.02]] }, // the French claim east of the river, 1718–63: posts on the Illinois and the lakes
   nyn: { a: [-73.9, 41.7], b: [-76.0, 44.0], stops: [[0, 1], [1, 0.05]] },                 // New Netherland and New York, away from the Hudson
   nyw: { a: [-75.4, 42.8], b: [-78.6, 42.8], stops: [[0, 1], [1, 0.1]] },                  // New York west of the Fort Stanwix line, 1763–88
@@ -472,7 +507,6 @@ const FADES = {
   l4: { a: [-90.0, 38.0], b: [-96.5, 40.8], stops: [[0, 0.8], [0.2, 0.5], [0.45, 0.2], [0.75, 0.07], [1, 0.04]] },   // governed from St. Louis, 1804–19
   e0: { a: [-89.5, 41.0], b: [-80.8, 36.8], stops: [[0, 0.2], [1, 0.02]] },                 // the French claim east of the river, 1682–1718
   /* New Spain and Mexico: San Antonio and Los Angeles equally, and weakly, held; nothing much beyond */
-  c:  { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 1], [0.5, 0.45], [1, 0.03]] },      // the Carolinas and Georgia before 1763: the coast held, the interior claimed
   /* The Floridas, south to north along one meridian: St. Augustine, Apalachee, Pensacola, Mobile and Baton Rouge all lie
      near 30°N, so each phase peaks in a band there, fading down the peninsula (governed by no one south of Tampa
      Bay and Cape Canaveral until the 1840s) and north into the claim. Always weaker than Carolina and Georgia beside it. */
@@ -483,7 +517,7 @@ const FADES = {
   fs2: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.2, 0.06], [0.38, 0.38], [0.47, 0.42], [0.58, 0.38], [0.72, 0.2], [1, 0.08]] }, // Spain again, 1780–1821
   fu1: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.03], [0.18, 0.08], [0.3, 0.3], [0.42, 0.7], [0.5, 0.8], [1, 0.8]] },                  // American, to the end of the Seminole war, 1842
   fu2: { a: [-83.0, 26.0], b: [-83.0, 35.0], stops: [[0, 0.04], [0.15, 0.15], [0.25, 0.45], [0.4, 0.8], [1, 0.85]] },                           // the Armed Occupation Act, 1842–45
-  c0: { a: [-79.5, 34.5], b: [-87.5, 34.5], stops: [[0, 0.65], [0.5, 0.25], [1, 0.03]] },  // Carolina before Charles Town, 1663–70: Albemarle only
+  c0: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 0.65], [0.1, 0.55], [0.2, 0.15], [0.35, 0.05], [1, 0.03]] },  // Carolina before Charles Town, 1663–70: Albemarle only
   vs: { a: [-76.5, 36.6], b: [-78.5, 34.0], stops: [[0, 0.45], [1, 0.03]] },               // Virginia's charter south of the settled James
   n0: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.30], [1, 0.02]] },             // before Oñate
   n1: { a: [-109.3, 29.1], b: [-106.5, 37.4], stops: [[0, 0.55], [1, 0.03]] },             // before San Antonio
@@ -511,19 +545,19 @@ const FOREIGN = { Spain: "es", France: "fr", UK: "uk", Mexico: "mx", Russia: "ru
   "Kingdom of Hawaii": "hi", "Hawaiian Island": "hi", "Republic of Hawaii": "hi", "Vermont Republic": "vt",
   Netherlands: "nl", Sweden: "se" };
 /* -> [label, kind]. Kinds: state terr unorg disp joint sec csa recon border colony none + FOREIGN values. */
-const STATE_FADE = { Virginia: [1792060, "VA", " (with the district of Kentucky)"],
-  "North Carolina": [1790050, "NC", " (with its western counties, the later Tennessee)"],
-  Georgia: [1802040, "GA", " (claiming west to the Mississippi)"] };
+const STATE_FADE = { Virginia: [1792060, "VA", " (with the district of Kentucky: settled in the Bluegrass and at Louisville)", "v6"],
+  "North Carolina": [1790050, "NC", " (with its western counties, the later Tennessee: the Holston and the Cumberland)", "n6"],
+  Georgia: [1802040, "GA", " (claiming west to the Mississippi; settled to the Oconee)", "g4"] };
 const PURCHASE = /^(Louisiana Purchase|District of Louisiana|Louisiana Territory|Missouri Territory)$/;
 /* -> [label, kind, fx, home] */
 function classify(p, key) {
   const r = classify0(p, key), L = p.LABEL, K = +key;
   if (p.FX || p.HOME) return r.concat([p.FX || "", p.HOME || ""]);
   if (p.CATEGORY === "proposed") return r.concat(["v", ""]);
-  if (p.CATEGORY === "state" && STATE_FADE[L] && K < STATE_FADE[L][0]) return [L + STATE_FADE[L][2], r[1], "w", STATE_FADE[L][1]];
+  if (p.CATEGORY === "state" && STATE_FADE[L] && K < STATE_FADE[L][0]) return [L + STATE_FADE[L][2], r[1], STATE_FADE[L][3], STATE_FADE[L][1]];
   if (L === "Northwest Territory" || (L === "Unorganized territory" && K < 1789080 && K >= 1789030))
     return ["Northwest Territory (governed from the Ohio; Indian country and British posts to the north)", "terr", "ohn", "OH"];
-  if (L === "Southwest Territory") return ["Southwest Territory (settled on the Holston and the Cumberland)", r[1], "w", "TN"];
+  if (L === "Southwest Territory") return ["Southwest Territory (settled on the Holston and the Cumberland)", r[1], "n6", "TN"];
   if (L === "Indiana Territory") return [r[0], r[1], "ohn", "IN"];
   if (L === "Illinois Territory") return [r[0], r[1], "ohn", "IL"];
   if (L === "Michigan Territory" && K >= 1818100) return ["Michigan Territory (governed at Detroit, Green Bay and Prairie du Chien)", r[1], "mw", "MI"];
