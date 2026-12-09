@@ -85,7 +85,7 @@ h1{font-weight:400;font-size:clamp(24px,3vw,34px);margin:0 0 4px;letter-spacing:
 .pt[aria-current=true]{color:var(--accent);border-left-color:var(--accent);box-shadow:inset 0 1px 0 var(--accent)}
 /* The card is as tall as the drawing at the panel's width (its aspect-ratio is the viewBox's, set from GEO), or
    shorter where the window is too short for that, and the map then narrows inside it. */
-.mapcard{position:relative;flex:0 1 auto;min-height:0;box-sizing:content-box;aspect-ratio:1000/702;
+.mapcard{position:relative;flex:0 1 auto;min-height:0;box-sizing:content-box;aspect-ratio:1000/712;
   border:1px solid var(--rule);background:var(--paper-2);display:flex}
 svg.map{display:block;width:100%;height:100%}
 .poly{stroke:var(--paper);stroke-width:.9;stroke-linejoin:round;transition:fill .45s ease}
@@ -290,7 +290,8 @@ function parse(src) {
     "a rival claim is hatched over the holder’s ground; a state that declared itself and was never recognized has a wavering edge. " +
     "Indian nations’ own boundaries are not drawn. The District of Columbia and the places overseas are drawn in insets set in open water, " +
     "not in their true places. The District is enlarged; the rest, after Natural Earth’s coastlines, are at the mainland’s scale, " +
-    "or smaller where they would not fit (Cuba, the Philippines, the Trust Territory), and the smallest islands are kept as dots.</p>");
+    "or smaller where they would not fit (Cuba, the Philippines, the Trust Territory), and the smallest islands are kept as dots. " +
+    "Alaska and Hawaiʻi, at the mainland’s scale, are moved from their true places too, to leave the insets clear water.</p>");
   text.innerHTML = html.join("");
   SECS.forEach(function (s, i) { s.el = text.querySelector('[data-i="' + i + '"]'); });
   $("slider").max = SECS.length - 1;
