@@ -174,6 +174,10 @@ const POL = {
   stVAW2: ["Virginia (with Kentucky: settled in the Bluegrass and at Louisville; the west Chickasaw country)", "state", "US", { fx: "v6", home: "VA" }],
   stGAW:  ["Georgia (claiming west to the Mississippi; settled to the Oconee)", "state", "US", { fx: "g4", home: "GA" }],
   stNCW:  ["North Carolina (with its western counties: the Watauga and the Holston; claiming to the Mississippi)", "state", "US", { fx: "n5", home: "NC" }],
+  kyV1:   ["Kentucky County: the stations at Harrodsburg, Boonesborough and Logan's (Virginia)", "state", "US", { fx: "k1" }],
+  kyV2:   ["The district of Kentucky: the Bluegrass and the Falls of the Ohio (Virginia)", "state", "US", { fx: "k2" }],
+  cumNC:  ["The Cumberland settlements around Nashville (North Carolina)", "state", "US", { fx: "t1" }],
+  cumSW:  ["The Cumberland settlements around Nashville (Southwest Territory)", "territory", "US", { fx: "t2" }],
   stNCW2: ["North Carolina (with its western counties: the Holston and the Cumberland; claiming to the Mississippi)", "state", "US", { fx: "n6", home: "NC" }],
   claimVA: ["Virginia's claim northwest of the Ohio (Illinois County, 1778; ceded to Congress, 1784)", "state", "US", { fx: "wn" }],
   britPosts: ["Detroit and Michilimackinac, still garrisoned by Britain (until 1796)", "other_country", "UK", { fx: "h" }],
@@ -418,6 +422,12 @@ const OVERLAYS = [
   { pol: "westsylvania", from: "1776080", to: "1777010", tags: ["WV"], ring: [[-83.00, 38.72], [-83.67, 36.60], [-80.50, 37.40], [-80.00, 38.10],
     [-79.60, 38.70], [-79.30, 39.20], [-78.95, 39.65], [-78.70, 40.00], [-78.45, 40.45], [-78.35, 40.75], [-78.81, 40.73], [-79.52, 40.82], [-80.01, 40.44],
     [-80.52, 40.64], [-80.72, 40.07], [-81.45, 39.42], [-82.13, 38.84], [-82.60, 38.42]] },
+  /* the settlements beyond the mountains, as pockets in the faded western claims */
+  { pol: "kyV1", from: "1776070", to: "1780110", tags: ["KY"], ring: [[-85.05, 37.45], [-84.5, 37.42], [-84.1, 37.75], [-84.15, 38.1], [-84.55, 38.15], [-85.0, 37.95]] },
+  { pol: "kyV2", from: "1780110", to: "1792060", tags: ["KY"], ring: [[-85.95, 38.3], [-85.6, 38.45], [-85.0, 38.45], [-84.4, 38.6], [-83.75, 38.68], [-83.7, 38.3],
+    [-83.95, 37.9], [-84.35, 37.45], [-84.9, 37.35], [-85.6, 37.6], [-85.9, 37.95]] },
+  { pol: "cumNC", from: "1780110", to: "1790040", ring: [[-87.45, 36.6], [-86.9, 36.6], [-86.3, 36.45], [-86.25, 36.1], [-86.65, 35.85], [-87.1, 35.9], [-87.5, 36.25]] },
+  { pol: "cumSW", from: "1790040", to: "1796060", ring: [[-87.45, 36.6], [-86.9, 36.6], [-86.3, 36.45], [-86.25, 36.1], [-86.65, 35.85], [-87.1, 35.9], [-87.5, 36.25]] },
   { pol: "franklin", from: "1784080", to: "1788030", tags: ["TN"], ring: [[-81.40, 36.62], [-83.68, 36.60], [-84.00, 36.25], [-84.26, 35.80],
     [-83.95, 35.47], [-83.90, 35.20], [-83.20, 35.30], [-82.40, 35.70], [-81.60, 36.10]] },
   { pol: "indianStream", from: "1832070", to: "1836010", tags: ["NH"], ring: [[-71.55, 45.03], [-71.02, 45.03], [-71.02, 45.40], [-71.55, 45.40]] },
@@ -472,15 +482,20 @@ const FADES = {
   v2: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.17, 0.95], [0.22, 0.75], [0.28, 0.35], [0.34, 0.15], [0.5, 0.06], [0.7, 0.04], [1, 0.03]] },  // the Valley, 1738–63
   v3: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.22, 0.95], [0.26, 0.55], [0.31, 0.25], [0.45, 0.08], [1, 0.05]] },   // the Proclamation line, 1763–69
   v4: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.24, 0.95], [0.33, 0.7], [0.45, 0.35], [0.6, 0.1], [1, 0.05]] },     // over the Alleghenies, 1769–76
-  v5: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.26, 0.95], [0.36, 0.7], [0.48, 0.35], [0.55, 0.15], [0.64, 0.25], [0.7, 0.2], [0.8, 0.06], [1, 0.03]] },  // Kentucky's stations, 1776–80
-  v6: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.3, 0.95], [0.42, 0.75], [0.52, 0.35], [0.57, 0.25], [0.63, 0.65], [0.7, 0.6], [0.76, 0.45], [0.86, 0.12], [1, 0.03]] },  // the Bluegrass, 1780–92
+  v5: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.26, 0.95], [0.36, 0.7], [0.48, 0.35], [0.55, 0.15], [0.7, 0.06], [1, 0.03]] },   // 1776–80 (Kentucky's stations: a pocket)
+  v6: { a: [-76.6, 37.4], b: [-89.0, 37.4], stops: [[0, 1], [0.3, 0.95], [0.42, 0.75], [0.52, 0.35], [0.6, 0.2], [0.76, 0.1], [0.86, 0.05], [1, 0.03]] },  // 1780–92 (the Bluegrass: a pocket)
+  /* flat fills for the pockets beyond the mountains (OVERLAYS): held, but less firmly than the old settlements */
+  k1: { a: [-84.5, 38.0], b: [-84.5, 37.0], stops: [[0, 0.35], [1, 0.35]] },              // Kentucky's stations, 1776–80
+  k2: { a: [-84.5, 38.0], b: [-84.5, 37.0], stops: [[0, 0.62], [1, 0.62]] },              // the Bluegrass, 1780–92
+  t1: { a: [-86.8, 36.2], b: [-86.8, 35.2], stops: [[0, 0.45], [1, 0.45]] },              // the Cumberland settlements, 1780–90
+  t2: { a: [-86.8, 36.2], b: [-86.8, 35.2], stops: [[0, 0.8], [1, 0.8]] },                // and 1790–96, in the paler colour of a territory
   /* The Carolinas (and Tennessee), from the coast north-westward, square to the fall line: Albemarle, New Bern,
      Charles Town; the Piedmont from the 1730s; the Blue Ridge; then the Holston and, from 1780, the Cumberland */
   c1: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.06, 0.9], [0.15, 0.45], [0.22, 0.15], [0.35, 0.05], [1, 0.03]] },   // the coast, 1670–1732
   c2: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.14, 0.95], [0.24, 0.65], [0.32, 0.4], [0.42, 0.12], [0.55, 0.05], [1, 0.03]] },  // the back country, 1732–63
   c3: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.25, 0.95], [0.33, 0.8], [0.4, 0.45], [0.48, 0.2], [0.6, 0.08], [1, 0.05]] },    // to the Cherokee line, 1763–76
   n5: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.3, 0.95], [0.4, 0.6], [0.46, 0.5], [0.52, 0.3], [0.6, 0.1], [0.75, 0.04], [1, 0.03]] },   // and the Watauga, 1776–80
-  n6: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.32, 0.95], [0.42, 0.7], [0.48, 0.62], [0.53, 0.45], [0.6, 0.2], [0.7, 0.42], [0.76, 0.25], [0.8, 0.05], [1, 0.03]] },  // and the Cumberland, 1780–96
+  n6: { a: [-79.9, 32.7], b: [-88.1, 38.6], stops: [[0, 1], [0.32, 0.95], [0.42, 0.7], [0.48, 0.62], [0.53, 0.45], [0.6, 0.2], [0.7, 0.1], [0.8, 0.05], [1, 0.03]] },  // and the Cumberland, 1780–96
   /* Georgia, westward from Savannah: to Augusta, to the Ogeechee (1763), to the Oconee (1783); nothing governed beyond */
   g2: { a: [-81.1, 32.1], b: [-88.5, 32.6], stops: [[0, 0.8], [0.12, 0.6], [0.2, 0.3], [0.3, 0.1], [0.5, 0.04], [1, 0.03]] },     // 1732–63
   g3: { a: [-81.1, 32.1], b: [-88.5, 32.6], stops: [[0, 1], [0.12, 0.95], [0.2, 0.6], [0.3, 0.25], [0.4, 0.1], [0.6, 0.05], [1, 0.03]] },   // 1763–76
