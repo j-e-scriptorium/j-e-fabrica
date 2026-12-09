@@ -1,4 +1,4 @@
-# The Expansion of America
+# New States May Be Admitted
 
 A history of the country's political geography in heroic quatrains, read beside a map that keeps pace with it. The poem is on the left; the map on the right shows who held what at the point the reader has reached. Clicking a place lists the sections of the poem that concern it.
 

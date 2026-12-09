@@ -1,4 +1,4 @@
-# The Expansion of America
+# New States May Be Admitted
 
 <!--
   The poem is the source for the exhibit: index.html fetches and parses this file (plain text, so the web host serves it untouched).
@@ -1151,10 +1151,15 @@ for Minnesota. So the fifth came forth.
 ## Oregon Territory
 @ 1848-08 · OR, WA, ID
 
-Oregon's own law barred the slave. Yet when
-its territory bill came up, the fight
-over that precedent ran two years; then
-the Senate let it by four votes: so tight.
+No planter looked to Oregon; its own
+home government had barred the slave. And yet
+its territory bill, for that alone,
+hung for two years: a ban that Congress set
+
+on Oregon could bind the Cession too.
+One night-long sitting passed it, twenty-nine
+to twenty-five. Polk signed it: it lay due
+north, he explained, of the Missouri line.
 
 ## Deseret
 @ 1849-03 · UT, NV, AZ, CA, CO, NM, WY, ID
@@ -1647,7 +1652,7 @@ to merge it with its neighbor to the west,
 which voted no, by five to one. Let in
 at last, it guards by charter Spanish speech
 at polls and schools; and there a change must win
-three votes in four. So much the wait could teach.
+three votes in four: both clauses out of reach.
 
 ## Arizona
 @ 1912-02 · AZ
