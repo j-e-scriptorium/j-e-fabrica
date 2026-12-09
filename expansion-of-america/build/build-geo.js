@@ -712,14 +712,17 @@ Object.keys(FADES).forEach((n) => {
    Only the District is enlarged. Puerto Rico, the Virgin Islands, the Canal Zone, Guam and Samoa are
    at the mainland's own scale (mag 1), an island too small to see kept as a dot ("dot", the least
    diameter); Cuba, the Philippines and the Trust Territory are shrunk as far as their water needs
-   and no further. The places on the Atlantic side sit together east of Georgia and Florida in their
-   order on the globe: Cuba nearest Florida, Puerto Rico and the Virgin Islands out to the east,
-   the Canal Zone southernmost. CUBA_AT "B" puts Cuba instead in the eastern Gulf, south-west of
-   Florida, nearer its true place and larger. The Pacific places are in the lower left: the
-   Philippines and the Trust Territory, which never show together, in the water west of Mexico,
-   Guam west of Hawaiʻi and Samoa south of it. Which inset shows at a date, and in what colour, is
-   the page's business (OVERSEAS in index.html): here there is only geometry. */
-const INSET_H = 663;
+   and no further. Each sits in clear water: some 20 units at least from the coasts and borders of
+   the mainland, Alaska and Hawaiʻi, and 10 from any inset shown with it. The places on the
+   Atlantic side sit together off Florida in their order on the globe: Cuba nearest, Puerto Rico
+   and the Virgin Islands beyond it to the south-east, the Canal Zone southernmost. CUBA_AT "B"
+   puts Cuba instead in the Gulf, nearer its true place and larger. The Pacific places are in the
+   water west of Texas, where Alaska and Hawaiʻi are moved to make room (MOVE, below): the
+   Philippines and the Trust Territory, which never show together, between Alaska and Hawaiʻi, Guam
+   and Samoa below them. The drawing is INSET_H tall, the mainland's frame grown at the foot. Which
+   inset shows at a date, and in what colour, is the page's business (OVERSEAS in index.html): here
+   there is only geometry. */
+const INSET_H = 712;
 const CUBA_AT = "A";
 const WORLD = require("world-atlas/countries-10m.json");
 const WORLD_FC = topojson.feature(WORLD, WORLD.objects.countries);
@@ -732,24 +735,24 @@ const CANAL = [[-79.918, 9.40], [-79.918, 9.345], [-79.92, 9.272], [-79.885, 9.2
 const INSETS = [
   { tag: "DC", c: [-77.04, 38.89], at: [958, 331], mag: 10, lead: true,
     d: [[0, 184609, [dcAt("1791090")]], [184609, 999999, [dcAt("1959080")]]], lab: [[958, 367, 8.6, "District of|Columbia"]] },
-  { tag: "VI", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-65.15, 17.6, -64.4, 18.7], dot: 1.6,
-    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[973, 624, 9, "Virgin Is."]] },
-  { tag: "PR", c: [-65.9, 18.15], at: [961, 591], mag: 1, win: [-67.5, 17.6, -65.15, 18.7],   // after VI: on top where their targets meet
-    d: [[0, 999999, [country("Puerto Rico")]]], lab: [[950, 609, 9, "Puerto Rico"]] },
+  { tag: "VI", c: [-65.9, 18.15], at: [946, 618], mag: 1, win: [-65.15, 17.6, -64.4, 18.7], dot: 1.6,
+    d: [[0, 999999, [country("U.S. Virgin Is.")]]], lab: [[970, 599, 9, "Virgin Is."]] },
+  { tag: "PR", c: [-65.9, 18.15], at: [946, 618], mag: 1, win: [-67.5, 17.6, -65.15, 18.7],   // after VI: on top where their targets meet
+    d: [[0, 999999, [country("Puerto Rico")]]], lab: [[926, 638, 9, "Puerto Rico"]] },
   Object.assign({ tag: "CU", c: [-79.5, 21.6], d: [[0, 999999, [country("Cuba")]]] }, {
-    A: { at: [902, 543], mag: 0.62, lab: [[872, 514, 9, "Cuba"]] },
-    B: { at: [693, 624], mag: 0.85, lab: [[628, 649, 9, "Cuba"]] } }[CUBA_AT]),
-  { tag: "CZ", c: [-79.72, 9.13], at: [912, 637], mag: 1, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
-    d: [[0, 999999, []]], lab: [[912, 657, 9, "Canal Zone"]] },
-  { tag: "GU", c: [144.79, 13.45], at: [182, 605], mag: 1,
-    d: [[0, 999999, [country("Guam")]]], lab: [[201, 609, 9, "Guam"]] },
-  { tag: "AS", c: [-170.1, -14.27], at: [255, 645], mag: 1, win: [-171.2, -14.6, -169.2, -14.0], dot: 1.6,
-    d: [[0, 999999, [country("American Samoa")]]], lab: [[255, 658, 9, "American Samoa"]] },
-  { tag: "PH", c: [121.75, 11.8], at: [182, 546], mag: 0.25, win: [116, 4.3, 127.5, 19.2],
-    d: [[0, 999999, [country("Philippines")]]], lab: [[244, 530, 9, "Philippines"]] },
-  { tag: "TT", c: [151.5, 10.7], at: [242, 547], mag: 0.13, dot: 3.2, hull: 3.5, win: [125, 3.5, 175, 22],
+    A: { at: [921, 545], mag: 0.6, lab: [[963, 531, 9, "Cuba"]] },
+    B: { at: [650, 645], mag: 0.9, lab: [[640, 697, 9, "Cuba"]] } }[CUBA_AT]),
+  { tag: "CZ", c: [-79.72, 9.13], at: [905, 670], mag: 1, canal: CANAL, frame: [-80.12, 8.66, -79.33, 9.6],
+    d: [[0, 999999, []]], lab: [[948, 674, 9, "Canal Zone"]] },
+  { tag: "GU", c: [144.79, 13.45], at: [234, 692], mag: 1,
+    d: [[0, 999999, [country("Guam")]]], lab: [[253, 696, 9, "Guam"]] },
+  { tag: "AS", c: [-170.1, -14.27], at: [326, 699], mag: 1, win: [-171.2, -14.6, -169.2, -14.0], dot: 1.6,
+    d: [[0, 999999, [country("American Samoa")]]], lab: [[326, 688, 9, "American Samoa"]] },
+  { tag: "PH", c: [121.75, 11.8], at: [245, 601], mag: 0.4, win: [116, 4.3, 127.5, 19.2],
+    d: [[0, 999999, [country("Philippines")]]], lab: [[194, 540, 9, "Philippines"]] },
+  { tag: "TT", c: [151.5, 10.7], at: [243, 571], mag: 0.15, dot: 3.2, hull: 3.5, win: [125, 3.5, 175, 22],
     d: [[0, 999999, [country("N. Mariana Is."), country("Micronesia"), country("Palau"), country("Marshall Is.")]]],
-    lab: [[256, 526, 9, "Trust|Territory"]],
+    lab: [[205, 616, 9, "Trust|Territory"]],
     parts: [{ tag: "MP", name: "the Mariana Islands", from: [country("N. Mariana Is.")] },
       { name: "the Caroline Islands, with Palau", from: [country("Micronesia"), country("Palau")] },
       { name: "the Marshall Islands", from: [country("Marshall Is.")] }] },
@@ -796,6 +799,26 @@ function labelExt(l) {                  // rough extent of a label [x, y, size, 
 }
 const boxOf = (es, pad) => { const e = es.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
   return [r1(e[0] - pad), r1(e[1] - pad), r1(e[2] - e[0] + 2 * pad), r1(e[3] - e[1] + 2 * pad)]; };
+/* Alaska and Hawaiʻi are moved from where the projection drew them, to make room for the Pacific insets:
+   Alaska down, Hawaiʻi down and to the east, along the Rio Grande. Every part of a shape that lies wholly in
+   one of these boxes moves (Alaska's box is tested first: its panhandle and Hawaiʻi's westernmost island
+   meet near x 208), and so do the label anchors and fades that lie in them. */
+const MOVE = [{ name: "Alaska", box: [0, 505, 208.5, 665], by: [0, 40] }, { name: "Hawaiʻi", box: [208.5, 572, 335, 662], by: [106, 49] }];
+const moveOf = (e) => MOVE.filter((m) => e[0] >= m.box[0] && e[1] >= m.box[1] && e[2] <= m.box[2] && e[3] <= m.box[3])[0];
+const moved = MOVE.map(() => 0);
+shapes.forEach((sh) => {
+  sh[0] = sh[0].split("M").filter(Boolean).map((sp) => {
+    const pts = sp.replace(/Z$/, "").split("L").map((q) => q.split(" ").map(Number)), m = moveOf(ext(pts));
+    if (!m) return "M" + sp;
+    moved[MOVE.indexOf(m)]++;
+    return "M" + pts.map((q) => r1(q[0] + m.by[0]) + " " + r1(q[1] + m.by[1])).join("L") + "Z";
+  }).join("");
+  const m = moveOf([sh[1], sh[2], sh[1], sh[2]]);
+  if (m) { sh[1] += m.by[0]; sh[2] += m.by[1]; }
+});
+Object.keys(fx).forEach((n) => { const f = fx[n], m = moveOf([f[0], f[1], f[0], f[1]]);
+  if (m) { f[0] = r1(f[0] + m.by[0]); f[1] = r1(f[1] + m.by[1]); f[2] = r1(f[2] + m.by[0]); f[3] = r1(f[3] + m.by[1]); } });
+console.log("moved parts:", MOVE.map((m, i) => m.name + " " + moved[i]).join(", "));
 /* -> GEO.insets: [{tag, d: [[fromYYYYMM, toYYYYMM, path]...], lab: [[x, y, size, "line|line"]...], box: [x, y, w, h] (what a
    pointer is over), hl (highlight outline, if not the shape's own), lead (a line to the place), frame (coast around it),
    parts: [{name, box, tag, hl}] (named groups within it)}] */
