@@ -273,7 +273,7 @@ function parse(src) {
   flushSec();
   var lastPart = null;
   SECS.forEach(function (s, i) {
-    if (s.part !== lastPart) { html.push('<div class="part">' + esc(s.part) + "</div>"); lastPart = s.part; }
+    if (s.part !== lastPart) { if (s.part) html.push('<div class="part">' + esc(s.part) + "</div>"); lastPart = s.part; }
     s.id = "s-" + s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + (s.ym / 100 | 0);
     html.push('<section class="sec" id="' + s.id + '" data-i="' + i + '"><h3><button class="hd" aria-expanded="true">' +
       '<span class="yr">' + esc(s.shown) + '</span><span class="tt">' + typo(s.title) + "</span></button></h3>" +
@@ -685,7 +685,7 @@ function setTitle(t) {
 var PARTS = [];
 function buildParts() {
   var box = $("parts");
-  SECS.forEach(function (s, i) { if (!PARTS.length || PARTS[PARTS.length - 1].name !== s.part) PARTS.push({ name: s.part, first: i }); });
+  SECS.forEach(function (s, i) { if (s.part && (!PARTS.length || PARTS[PARTS.length - 1].name !== s.part)) PARTS.push({ name: s.part, first: i }); });
   PARTS.forEach(function (p, k) {
     var m = p.name.match(/^([IVXLC]+)\.\s*(.*)$/), b = p.el = document.createElement("button");
     p.num = m ? m[1] : String(k + 1); p.label = m ? m[2] : p.name;

@@ -14,15 +14,13 @@
   Stanzas are separated by blank lines.
 -->
 
-# I. Plantations
-
 ## Argument
 @ 1565 · · —
 
 Not arms, not any man: I sing a map,
 and how its lines were ruled and ruled again
 by charter, purchase, treaty, and mishap,
-across a continent, by distant men;
+across a continent, by distant pen;
 
 and how the colonists, by England's long
 neglect, were left to make their laws alone,
@@ -30,7 +28,7 @@ and, when she woke and taxed them, grown too strong
 in habit, fought, and kept the laws their own;
 
 and how, for their own west, the new states planned
-what empires never had: each colony,
+to keep no lasting wards: each colony,
 when peopled, was to take an equal's stand
 beside its founders, with a vote to be
 
@@ -43,6 +41,8 @@ an equal share. Self-colonized, each part
 was planted by the rest, and then let in
 to help decide the next. With that for chart,
 and nothing asked of Muse but dates, begin.
+
+# I. Plantations
 
 ## Saint Augustine
 @ 1565-09 · FL
@@ -67,8 +67,8 @@ the wharves, the headright grants, and labor harsh
 
 enough to use up servants, and then slaves.
 In sixteen nineteen came the lasting pair:
-a house of burgesses, the form that saves
-a province from its governor; and there,
+a house of burgesses, which soon behaves
+as Commons to its governor; and there,
 
 unloaded from a privateer, a score
 of Africans for sale. The Company
@@ -79,9 +79,9 @@ the house sat on: a royal colony.
 @ 1610 · NM
 
 New Spain, meanwhile, had pushed its northern rim
-far up the Rio Grande, where Santa Fe
-sat governing, before the Pilgrims' hymn,
-the Pueblo towns, whose tribute was its pay.
+far up the Rio Grande, where Santa Fe,
+a half-year's cart-road from the south, sat grim
+on Pueblo towns, whose tribute was its pay.
 
 ## Plymouth and Massachusetts Bay
 @ 1630-06 · MA · 1620–30
@@ -93,8 +93,8 @@ a "civil body politic," whose cause
 
 was its own members' promise to obey.
 Ten years on, Winthrop's fleet brought something more:
-a chartered company that sailed away
-entire, its patent with it, to the shore
+a company whose charter did not say
+where it must meet; which met, then, on the shore
 
 it governed. With no London board to steer,
 the shareholders became a parliament,
@@ -239,8 +239,8 @@ its streams drained, half a world, for Louis' crown.
 
 New Orleans, Mobile, posts along the lakes
 made it an arc behind the English coast:
-a realm of trade and treaty, with its stakes
-in fur, and held by thousands at the most.
+a realm that trade and Indian treaty makes,
+not settlement: some thousands at the most.
 
 ## The Dominion of New England
 @ 1688-04 · ME, NH, MA, RI, CT, NY, NJ, MD · 1686–91
@@ -343,7 +343,7 @@ to missions strung up California's coast.
 
 The line of grievance also ran inside:
 North Carolina's coast held courts and fees,
-the backwoods paid. In arms the west defied
+the backwoods owed. In arms the west defied
 the courts, till Alamance; then bent its knees.
 
 ## The Quebec Act
@@ -354,8 +354,6 @@ the whole northwest, down to Ohio's shore:
 French law, the Mass, and no assembly's check,
 and old sea-to-sea charter claims no more.
 
-# II. Thirteen
-
 ## Transylvania
 @ 1775-03 · TN, KY · 1772–75
 
@@ -365,9 +363,11 @@ A syndicate at Sycamore Shoals paid
 Cherokees for Kentucky, built a fort,
 
 convened a house as Transylvania, sent
-to Congress as fourteenth. Virginia, whose
+to ask a fourteenth seat. Virginia, whose
 the charter ground was, voided it. It went
 the way most would: the parent may refuse.
+
+# II. Thirteen
 
 ## Independence
 @ 1776-07 · NH, MA, RI, CT, NY, NJ, PA, DE, MD, VA, NC, SC, GA
@@ -403,7 +403,7 @@ and whose the west, became the standing case.
 Around Fort Pitt, where two states' claims were crossed,
 the settlers asked of Congress, for their own,
 a fourteenth, Westsylvania. It was tossed
-aside; the two states split the ground alone.
+aside; the two states set their line in stone.
 
 Connecticut, whose charter ran from sea
 to sea, had towns in Pennsylvania's land:
@@ -637,8 +637,8 @@ thirteen at last: the founding roll was there.
 
 One parcel was made neither: ten miles square,
 the South's price for the debt, Potomac-set;
-the gift of two states, to be none's; and there
-its people have no vote in Congress yet.
+the gift of two states, to be none's: and there,
+with no state host, the states as equals met.
 
 # III. Over the Mountains
 
@@ -663,9 +663,9 @@ conventions talked it through. Virginia gave
 the leave the Constitution asks; and then
 Kentucky came in whole, and kept the slave.
 
-One month in 'ninety-one saw both acts passed,
-Vermont's and hers: one free, one slave. By chance
-or by design, the first pair; not the last
+One month in 'ninety-one saw both acts passed:
+a free state and a slave state. In advance
+of any rule, the first pair; not the last
 by which two sections kept an even stance.
 
 ## The Whiskey Rebellion
@@ -778,12 +778,12 @@ it flew a flag with Britain's in its own.
 The coast east of the river still was Spain's.
 Americans had settled it; they stormed
 the fort at Baton Rouge, and for their pains
-had some ten weeks as a free state: they formed
+had ten weeks' sovereignty, in which they formed
 
 the first lone-star republic. Madison,
 declaring that the Purchase had contained
 the district all along, marched in. Thereon
-hangs Texas: settle, rise, be free, be gained.
+the star came down; and what he claimed, he gained.
 
 ## Louisiana
 @ 1812-04 · LA
@@ -879,7 +879,7 @@ Texas stayed hers; above, her claims conveyed.
 
 The east half, where at Horseshoe Bend the Creek
 Red Sticks were crushed by Jackson, in five years
-passed from a battleground to state: the peak
+passed from battleground to state: the peak
 of "Alabama fever": sales; arrears.
 
 ## The Missouri Compromise
@@ -901,7 +901,7 @@ for state. Then Maine, long sick of Boston's reign
 asked out, and so supplied the makeweight: Maine
 
 free, and Missouri slave; and through the rest
-of the Purchase, north of her south line, none.
+of Purchase land, above her south line, none.
 Missouri's slaves got through the House, hard pressed,
 by three. Maine, five times short at home, had won
 
@@ -928,8 +928,8 @@ as New Spain was now Mexico: a bare
 
 year's empire, then republic, its north third
 too far, too empty, and too poor to keep.
-Santa Fe traded east; and, at its word,
-Americans took Texas land, dirt cheap.
+Its Santa Fe looked east for trade; its word
+sold Texas to Americans, dirt cheap.
 
 # IV. Sea to Sea
 
@@ -941,14 +941,6 @@ of his land grant, proclaimed "Fredonia" free.
 Austin's own colonists helped have it whipped;
 and Mexico's inspector came to see.
 
-## The Slave Risings
-@ 1831-08 · VA, SC, LA · 1800–31
-
-Those with no state to leave took arms as well,
-or planned: Gabriel; Louisiana's cane;
-Vesey, betrayed; then Turner. Each one fell,
-and each time, after, law drew tight the chain.
-
 ## The Republic of Indian Stream
 @ 1832-07 · NH · 1832–35
 
@@ -956,19 +948,6 @@ Along a border river in dispute,
 three hundred settlers, taxed from either side,
 proclaimed their Indian Stream, a state to moot
 the question; then New Hampshire occupied.
-
-## Nullification
-@ 1832-11 · SC
-
-The tariff sheltered Northern mills, and fell
-on planters, who sold cotton overseas.
-South Carolina, her worn soil as well
-outcropped by the Southwest, had learned to seize
-
-on Calhoun's doctrine: that a state, convened,
-may void a federal law within its border.
-She did. But Jackson armed; no sister leaned
-her way; Clay cut the rates; she dropped the order.
 
 ## The Texas Revolution
 @ 1836-03 · TX, MX · 1835–36
@@ -978,40 +957,35 @@ to one in Texas. They had come to plant
 cotton, with slaves, and reckoned to survive
 the laws of a republic that would grant
 
-no slavery, and by 'thirty no more entry.
-In 'thirty-three they asked what settlers ask:
-their own state in that union. But the gentry
-of Mexico said no, and for his task
+no slavery, and from 'thirty let no more
+come in. When Santa Anna's coup laid low
+the federal states, the Texans went to war:
+first for the old frame; then, in March, to go
 
-their envoy, Austin, sat a year in jail.
-Then Santa Anna's coup: the federal frame
-fell. Zacatecas rose, to no avail;
-then Coahuila; Texas did the same,
-
-at first for the old charter; then, that spring,
-for independence, in a constitution
+their own way, under a new constitution
 that fixed the slave for life. The reckoning:
 the Alamo's defenders; execution
+of prisoners at Goliad; that spring,
 
-of prisoners at Goliad; and then,
 at San Jacinto, eighteen minutes. Caught
-next day in flight, the general, his men
-shot down, signed. Mexico's own Congress thought
+next day in flight, the general set his hand
+to terms his Congress would declare were naught:
+his troops withdrawn beyond the Rio Grande.
 
-the paper void; she never would concede.
-But Europe recognized the Lone Star state,
-which voted, the first autumn, to accede
-to the United States; and had to wait.
+That river Texas named as her frontier,
+though the old province ended well before;
+and, like West Florida, within the year
+she asked the Union in; which shut the door.
 
 ## Arkansas
 @ 1836-06 · AR
 
-The rule now ran in pairs, the Senate even:
-Arkansas, Michigan; and, in their turn,
-Florida with Iowa; Texas, given
-Wisconsin for her mate. The first to earn
+The rule now ran in pairs: one slave, one free,
+or none, so that the Senate's count stayed tied.
+So Arkansas and Michigan would be
+admitted by twin acts, signed side by side.
 
-her place was cotton frontier, rough of tone
+The first was cotton frontier, rough of tone
 past most: its Speaker, in the chamber, there
 in session, knifed a member dead; was thrown
 out, tried, and cleared: the slave state of the pair.
@@ -1019,36 +993,38 @@ out, tried, and cleared: the slave state of the pair.
 ## The Toledo War and Michigan
 @ 1837-01 · MI, OH · 1835–37
 
-Ohio and young Michigan had both
-laid claim to the canal's lake end, Toledo.
-Militias marched; one man was stabbed. But, loath
-to lose Ohio's votes, the Jackson veto
+Michigan's act had terms. Ohio, too,
+laid claim to the canal's lake end, Toledo;
+militias marched; one man was stabbed. With due
+regard for who had votes, the Jackson veto
 
 fell on the side with none. So Congress priced
 admission: yield the strip, and take instead
-the far peninsula. A rump, enticed
-by surplus cash, took rock, and copper's bed.
+the far peninsula. She balked. Enticed
+by surplus cash, a rump convention said
 
-## The Republic of the Rio Grande
-@ 1840-01 · TX, MX
-
-Mexico's northeast tried the Texan road.
-Its federalists, Laredo for their seat,
-declared a Rio Grande Republic, showed
-the Nueces as its edge: ten months; defeat.
+yes, in December. So the free state came
+in January, seven months behind
+her pair, and took, for a canal port's claim,
+a wilderness of rock; and ore, unmined.
 
 ## The Dorr Rebellion
 @ 1842-05 · RI
 
-Rhode Island kept King Charles's charter still:
-the vote was for freeholders, in a state
-that lived by now on wages from the mill;
-three men in five had none. The house, a great
+Rhode Island kept King Charles's charter still.
+It gave the vote to land; and in a state
+that lived by now on wages from the mill
+three men in five had none. Reform must wait
 
-deal overweighted to the farms, said no.
-The voteless, by convention of their own,
-framed, "ratified," elected Dorr. And so
-two governments; one cannon flashed; Dorr, flown.
+on an assembly weighted to the farms,
+which would not move. The voteless met, and wrote
+a charter of their own; polled, without arms,
+all white men in the state; and on that vote
+
+made Dorr their governor. The old regime
+sat on: two governments. One night Dorr led
+a cannon to its arsenal. The scheme
+misfired, as did the cannon; and he fled.
 
 The victors widened suffrage in a year,
 then jailed him: treason. Asked which had been true,
@@ -1073,11 +1049,11 @@ was seven years of war, whose cost outweighs
 
 all other Indian wars the Union fought.
 A frame was written, 'thirty-nine; it lay
-six years, until a free mate could be brought,
-and Tyler signed her in on his last day.
+six years, till Iowa, for mate, was brought
+into one act, on Tyler's last full day.
 
 ## Texas Annexed
-@ 1845-12 · TX
+@ 1845-12 · TX, MX · 1845–46
 
 Nine years the Lone Star struggled: millions owed,
 its notes near worthless, raids from Mexico,
@@ -1090,14 +1066,14 @@ that did what asking had not. Entry, dead
 as treaty (two to one against), came here
 
 in form untried: joint resolution, passed
-by mere majorities, admitting her
-directly as a state, her debts all cast
-on her own lands; with leave, should she prefer,
+by bare majorities. A state outright,
+with leave to split in five; her border, last,
+left to be settled. Polk maintained her right
 
-to split in five. She chose it, though by then
-Mexico offered recognition. Where
-her border ran, the terms of hasty men
-in Congress did not say; a war lay there.
+ran to the Rio Grande, and marched troops through
+the strip both claimed. Mexico's horse attacked.
+Our blood, on our own soil, said Polk; and two
+days later war existed, by her act.
 
 ## The Oregon Treaty
 @ 1846-06 · OR, WA, ID, MT, WY
@@ -1124,7 +1100,7 @@ in twenty-five days, when the fleet got there.
 @ 1846-09 · DC, VA
 
 The District shrank. Its part beyond the river,
-voteless, neglected, fearing Congress might
+in debt, neglected, fearing Congress might
 shut down its slave marts, asked them to deliver
 it to Virginia. Done, without a fight.
 
@@ -1136,20 +1112,15 @@ bought in the Purchase; opened by a cession;
 surveyed; a territory; then a state.
 The process worked: the dullness is the lesson.
 
-One hitch. To leave more free states for the making,
-the North in Congress cut her western side.
-Her voters twice said no; a third time, taking
+One hitch delayed her. For the future making
+of more free states, her act cut short her side
+to westward. Twice her voters balked; then, taking
 Missouri River bounds, were satisfied.
 
 ## The Mexican Cession
 @ 1848-02 · CA, NV, UT, AZ, NM, CO, WY, TX, MX · 1846–48
 
-Polk wanted California. Mexico
-would neither sell nor treat. He sent a force
-into the strip both claimed; shots; war. The slow
-part was the terms. A rider, in due course,
-
-to bar all slavery from the land thus gained
+A rider barring slaves from what war gained
 passed in the House each time, and each time died
 in Senate: section, now, not party, reigned.
 Some would take all of Mexico; the pride
@@ -1224,8 +1195,8 @@ of desert, level, wanted for a rail
 route west by Southern planners. In the grip
 of debt, Mexico put it up for sale.
 
-## Kansas–Nebraska
-@ 1854-05 · KS, NE
+## The Kansas–Nebraska Act
+@ 1854-05 · KS, NE, MO · 1854–58
 
 Douglas would run a railroad from his state
 to the Pacific: first, a government
@@ -1236,9 +1207,6 @@ as settlers on the ground should each decide.
 The act passed. In the North the storm it stirred
 destroyed the Whigs, who split on it and died,
 and raised a Northern party on one word.
-
-## Bleeding Kansas
-@ 1856-05 · KS, MO · 1855–58
 
 So Kansas would be settled as a race.
 New England shipped subscribed-for emigrants;
@@ -1354,7 +1322,7 @@ no tariff for protection. Its design,
 its own Vice-President said, rested, sure
 as on a cornerstone, on color's line.
 
-## Colorado, Nevada, Dakota
+## Colorado, Nevada, and Dakota Territories
 @ 1861-03 · CO, NV, ND, SD
 
 That winter Congress, with the South's seats bare,
@@ -1391,7 +1359,7 @@ his exiled state to the Confederacy;
 Kentucky's rump did likewise. Both, assigned
 a rebel star, stayed Union bodily.
 
-## Arizona, Idaho, Montana
+## Arizona, Idaho, and Montana Territories
 @ 1863-03 · AZ, ID, MT · 1863–64
 
 Congress's Arizona, 'sixty-three,
@@ -1400,7 +1368,7 @@ New gold camps made an Idaho, to be
 cut for Montana next: maps hand to mouth.
 
 ## West Virginia
-@ 1863-06 · WV, VA
+@ 1863-06 · WV, VA, TN, AL, MS · 1861–64
 
 Virginia past the Alleghenies held
 few slaves, sent goods to Pittsburgh, and for years
@@ -1416,9 +1384,6 @@ to her division. Cabinet votes split
 three to three: was this not secession too?
 Lincoln signed: for the Union, he saw fit
 to say, is not against it. That would do.
-
-## Secession from Secession
-@ 1863-10 · TN, AL, MS · 1861–64
 
 East Tennessee petitioned likewise; troops
 replied. And in the poor hills, here and there
@@ -1438,14 +1403,6 @@ to ratify the freeing of the slave.
 A threshold, it appeared, could bend its weight
 to party's need: the hint Nevada gave.
 
-## The Riddle of the States
-@ 1865-04 · VA, NC, SC, GA, FL, AL, MS, LA, AR, TX, TN
-
-Surrender left a riddle: what were these
-eleven? States that never left (the claim
-the war was fought on)? Conquered provinces?
-Johnson said states: elect, and be the same.
-
 ## Nebraska
 @ 1867-03 · NE
 
@@ -1455,7 +1412,12 @@ Johnson's veto was overridden flat:
 the first state entered past such opposition.
 
 ## Military Reconstruction
-@ 1867-03 · VA, NC, SC, GA, FL, AL, MS, LA, AR, TX, TN · 1866–67
+@ 1867-03 · VA, NC, SC, GA, FL, AL, MS, LA, AR, TX, TN · 1865–67
+
+Surrender left a riddle: what were these
+eleven? States that never left (the claim
+the war was fought on)? Conquered provinces?
+Johnson said states: elect, and be the same.
 
 Freedom had raised a sum. The slave had weighed
 three-fifths in counting seats; the freedman, whole:
@@ -1472,7 +1434,7 @@ no lawful governments, but five commands.
 The way back: a new charter, to be shared
 with black electors; the Fourteenth's demands.
 
-## Alaska
+## The Alaska Purchase
 @ 1867-10 · AK
 
 Russia, since the Crimea, could not hold
@@ -1485,8 +1447,8 @@ no courts, no deeds, no legislature; just
 the Army, customs, Navy. What then went
 north was the code of Oregon, on trust.
 
-## Readmission
-@ 1870-07 · VA, NC, SC, GA, FL, AL, MS, LA, AR, TX · 1868–70
+## Readmission and Redemption
+@ 1870-07 · VA, NC, SC, GA, FL, AL, MS, LA, AR, TX · 1868–76
 
 By 'sixty-eight, with freedmen at the polls,
 seven had met the terms. Georgia, restored,
@@ -1498,21 +1460,10 @@ had meanwhile solved the riddle: none had gone.
 The Union cannot be destroyed; in short,
 nor can the states: mere governments, withdrawn.
 
-## The District's Government
-@ 1871-02 · DC · 1871–74
-
-The District, for three years, was made a ward
-like any other: house, and delegate.
-Its debts for paving, and a vote abhorred
-because part black, soon ended that estate.
-
-## The White Leagues
-@ 1874-09 · LA, MS · 1874–75
-
-Then arms unmade what Congress had remade.
-The White League beat New Orleans's police
-and held the state three days, till troops; the raid
-of rifle clubs won Mississippi's "peace."
+Then arms unmade what Congress had remade:
+White Leagues and rifle clubs, by raid and threat,
+kept freedmen from the polls; each state so swayed
+was called "redeemed." Three had not fallen yet.
 
 ## Colorado
 @ 1876-08 · CO
@@ -1532,8 +1483,8 @@ of Hayes's title: troops withdrawn; that done,
 
 # VI. Wards
 
-## The Dakotas
-@ 1889-11 · ND, SD
+## The Dakotas, Montana, and Washington
+@ 1889-11 · ND, SD, MT, WA
 
 The Northwest's territories stood in line
 all through the 'eighties: their votes would be cast
@@ -1545,21 +1496,10 @@ made one bill serve for four. Dakota's two
 and twice the senators would be the due)
 were signed blind, shuffled: alphabet's the chart.
 
-## Montana
-@ 1889-11 · MT
-
-Montana's gold camps made their law by rope,
-and hanged their sheriff as the robbers' chief.
-Then copper: Butte's two kings, of wider scope,
-bought papers, courts, and senates past belief.
-
-## Washington
-@ 1889-11 · WA
-
-The settlers north of the Columbia, far
-from Salem, won their own domain; its name,
-"Columbia," Congress altered, lest it jar
-with D.C.: "Washington." Rails; statehood came.
+Montana, with them: copper kings, who bought
+its courts and senates. "Columbia," so named
+by its own settlers, Congress, giving thought
+to D.C.'s name, as "Washington" proclaimed.
 
 ## Oklahoma Territory
 @ 1890-05 · OK · 1889–90
@@ -1663,7 +1603,7 @@ a lasting wardship: islands that were bound
 "to," but not "part of," the United States;
 "foreign in a domestic sense"; a ward
 without a pledge. Congress "incorporates"
-or not, at will. The cases stand, deplored.
+or not, at will: the rule they still afford.
 
 ## The Canal Zone
 @ 1903-11 · CZ
@@ -1682,14 +1622,9 @@ Congress, allotting out their land, had moved
 to end their governments. So they agreed
 
 upon a state, Sequoyah; framed it; won
-at home by six to one. But it would seat
-two senators of Indian choosing, gone
-to Democrats besides: one state would meet
-
-the party's count. So, merged in nineteen-seven,
-one state; its charter, populist; its first
-law, Jim Crow. That the nations' bounds were riven,
-the Court of twenty-twenty has reversed.
+at home by six to one. It was refused:
+two states meant four new Democrats. So, one,
+in nineteen-seven: both the halves were fused.
 
 ## New Mexico
 @ 1912-01 · NM
@@ -1700,19 +1635,14 @@ it waited sixty-two years. The debate
 said why: its Spanish-speaking, Catholic men
 
 were not the citizens that Congress sought.
-A Senate panel toured it, to record
-how many witnesses, in school and court,
-required interpreters; and its award
+A Senate panel, touring, made its test
+the court interpreter; said "wait"; then thought
+to merge it with its neighbor to the west,
 
-was "wait." A railroad's Anglos eased the doubt.
-One state for both was offered, sparing seats:
-Arizona, five to one, threw it out,
-lest Santa Fe outvote her. "Wait" repeats.
-
-New Mexico's charter, at last let in,
-bars any loss of vote for Spanish speech,
-or school for Spanish blood; and there, to win
-a change takes three in four. The wait could teach.
+which voted no, by five to one. Let in
+at last, it guards by charter Spanish speech
+at polls and schools; and there a change must win
+three votes in four. So much the wait could teach.
 
 ## Arizona
 @ 1912-02 · AZ
@@ -1813,7 +1743,7 @@ went back. The trust dissolved: three nations, "free
 associates," one commonwealth. Its own
 electors now the District has: but three,
 
-and none in Congress. Puerto Rico polls
+and home rule, lent it. Puerto Rico polls
 itself on statehood; Congress has not planned
 an answer. Five possessions, on the rolls,
 belong to, are not part of. So things stand.
@@ -1829,6 +1759,6 @@ in ruling all the rest. The settled word
 of the old Ordinance had been a fair
 
 exit for wards upon the mainland; none
-was pledged the islands, nor the capital.
+was promised to the islands, great or small.
 Whether the governed have a right to one,
 or only hope, has not been said at all.
