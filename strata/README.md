@@ -1,8 +1,10 @@
-# Strata — ancient-history corpus v1.0
+# Strata — ancient-history corpus v1.1
 
-**363 rounds from all forty-two chapters of Susan Wise Bauer's _The Story of the World, Volume 1: Ancient Times_,**
-plus 17 further "enrichment" items outside the book itself (`tier: "C"`, held out of play
-by default — `SETTINGS.includeTierC` in `index.html`): 380 items in all.
+**356 rounds from all forty-two chapters of Susan Wise Bauer's _The Story of the World, Volume 1: Ancient Times_,**
+25th Anniversary Expanded Edition, whose chapter numbering the game follows, plus 41 items
+held out of play because the book does not cover them (`tier: "C"` — `SETTINGS.includeTierC`
+in `index.html` switches them back on): 397 items in all. `AUDIT.md` lists what was checked
+against the book, what was held out and why, and what is still worth checking in a copy.
 
 ## Files
 
@@ -11,14 +13,20 @@ by default — `SETTINGS.includeTierC` in `index.html`): 380 items in all.
   (1–42) to draw rounds from, via a two-handle drag range over the book's table of contents
   (chapter titles are hardcoded display copy, not part of the corpus); rounds are then dealt
   only from that range, and the round count quietly caps at however many questions the chosen
-  range actually has if that's fewer than `SETTINGS.roundsPerGame`. The browser remembers
-  which items have been played (`localStorage`, key `strata.seen`) and deals unseen ones
-  first; when a chapter range runs out of unseen items, its slate is wiped and the cycle
-  starts again.
+  range actually has if that's fewer than `SETTINGS.roundsPerGame`. A game is dealt across
+  six families of question in the proportions of `SETTINGS.mix` — by default, of ten rounds,
+  three on how people lived (`invention`, `daily-life`, `nature`), two on people (`person`,
+  `ruler`), two on events (`event`, `battle`), and one each on places (`city`, `structure`,
+  `object`), powers (`empire-or-dynasty`, `people-group`), and beliefs and writings
+  (`deity-or-myth`, `text`, `idea`). The browser remembers which items have been played
+  (`localStorage`, key `strata.seen`) and deals unseen ones first; when a family runs out of
+  unseen items in the chosen chapters, its own slate is wiped and it starts again, so every
+  game keeps its share of each kind of question.
 - `sotw1_corpus.json` — the source corpus, and the only place to edit items. Carries a
   few extra documentation fields (`sotwTime`, `scholarlyTime`, `timeShare`, `precisionLabel`,
-  and some editorial notes) that `index.html` doesn't need at runtime because they're
-  already baked into each item's `time`, `timeMax`, and `placeMax`.
+  `bookBasis`, `audit`, and some editorial notes) that `index.html` doesn't need at runtime
+  because they're already baked into each item's `time`, `timeMax`, and `placeMax`.
+- `AUDIT.md` — the book audit, generated from the `audit` fields in the corpus.
 - `build.py` — checks the corpus against the rules below and compiles it into the
   `ITEMS` line of `index.html`. After any corpus edit, run `python3 strata/build.py`; it
   refuses to write, and names the offending items, if a window misses the book's or the
@@ -43,7 +51,13 @@ by default — `SETTINGS.includeTierC` in `index.html`): 380 items in all.
 ## Schema
 
 Each item: `{id, chapter, tier, category, difficulty, prompt, subtitle, place, time,
-lambdaYears, lambdaKm, dateBasis, confidence, reveal, timeMax, placeMax}`.
+lambdaYears, lambdaKm, dateBasis, confidence, reveal, timeMax, placeMax}`, and optionally
+`answer`. An item with an `answer` asks about a fact rather than a name — "A bucket on a pole
+for lifting river water" — and the reveal names it ("The shaduf").
+
+`chapter` is the 25th Anniversary edition's. Its ten mini-biographies sit between chapters; an
+item drawn from one is filed under the later chapter, so that nobody choosing a range meets a
+round before its chapter.
 
 `place` is `{shape: "circle", lat, lon, radiusKm, label}`, `{shape: "polygon", points, label}`,
 or `{shape: "multipoint", points, radiusKm, label}` (nearest point wins). `time` is
@@ -53,9 +67,18 @@ a miss that straddles it is counted one year shorter.
 
 ## Scoring
 
-A round is worth `timeMax + placeMax`, always 5,000. Score decays exponentially outside the
-true window or shape: `max * exp(-distanceOutside / lambda)`, `lambda` set per item
-(`lambdaYears`, `lambdaKm`) to roughly how forgiving that item's dating or geography should be.
+A round is worth `timeMax + placeMax`, always 5,000. Inside the true window or shape a guess
+earns full marks; outside, the score falls off as `max / (1 + (distanceOutside / half)²)`, where
+`half` is the miss that still earns half the points. Near misses lose little — a quarter of the
+way to `half` keeps 94% — and the tail is long, so even a wrong-region guess keeps a few points.
+
+`half` is set per item from its `lambdaYears` and `lambdaKm`, the corpus's measure of how
+forgiving that item's dating or geography should be: `max(150, 2.5 × lambdaYears)` years and
+`max(600, 1.5 × lambdaKm)` km. The multipliers and floors are `SETTINGS.halfPointsYears` and
+`SETTINGS.halfPointsKm` in `index.html`, so the whole game can be made stricter or kinder without
+touching the corpus. At the defaults, an item dated to the year keeps about 69% of its time
+points a century off and 36% two centuries off; a pin 500 km outside the answer keeps about 76%
+of the place points, 1,000 km about 45%.
 
 **The 5,000-point split is not fixed.** It follows `timeShare` in the source corpus — how
 precisely the item can be dated, narrowest window first (year → decade → reign/lifetime →
@@ -77,14 +100,19 @@ this split before you answer.
   the later end of the proposed range, following Kenneth Kitchen's chronology
   (`config.patriarchalChronology: "kitchen-late"`), rather than the earlier dates some
   older reference works give.
-- **Two Chapter 1 items reach back past 7000 BC** — Jericho's walls and the first nomads —
-  the latter all the way to the slider's 9000 BC floor.
-- **Eleven items are capped at AD 500** even though their real subject runs later — an
+- **Three Chapter 1 items reach back past 7000 BC** — Jericho's walls, the first nomads, and
+  the first farmers — the last two all the way to the slider's 9000 BC floor.
+- **Twelve items are capped at AD 500** even though their real subject runs later — an
   institution, practice, or figure's influence that continues past the ancient period this
   corpus covers. The true end date is preserved in the source corpus as `time.trueEnd`;
   the scored `time.end` stops at AD 500, where the slider ends.
 
 ## Provenance
+
+Version 1.1 audited the corpus against the book (`AUDIT.md`), moved the eighteen Roman rounds
+that had been filed under chapters 39 and 40 (in this edition, China and Korea), added rounds
+for those chapters and for the new mini-biographies, and added the "how people lived" family.
+
 
 Built for the Fabrica by an earlier Claude session, from the 1994 Susan Wise Bauer text,
 cross-checked against current archaeological and historical scholarship per item
