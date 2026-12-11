@@ -264,6 +264,49 @@ a.exhibit-glyph:hover {
     color: #666;
 }
 
+/* A film set into an essay: wider than the text column where the screen allows */
+.film {
+    margin: 2.5rem calc(50% - min(480px, 50vw - 1rem));
+}
+
+.film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto 16 / 9;
+    max-height: 88vh;
+    background: #111;
+}
+
+.film figcaption {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* Verse quoted in an essay, line for line */
+.verse {
+    margin: 1.5rem 0 1.5rem 2.5rem;
+}
+
+.verse p {
+    margin: 0;
+}
+
+.verse-indent {
+    padding-left: 2em;
+}
+
+/* An essay's closing signature */
+.signature {
+    margin: 2rem 0 0;
+    text-align: right;
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.5;
+}
+
 /* Byline under a work's standfirst, on its About-the-work page */
 .byline {
     color: #555;
