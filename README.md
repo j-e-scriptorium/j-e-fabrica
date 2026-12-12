@@ -26,7 +26,7 @@ Each exhibit is self-contained in its own folder (its own `index.html`, plus wha
 ## Adding an exhibit
 
 1. Build it in its own folder as `<name>/index.html` (+ any assets it needs, alongside it).
-2. Add an entry to `schematics.html` or `kinematics.html` (copy an existing `.exhibit-entry` block). The title and glyph link to the exhibit's card page; mark unfinished work with `<span class="status-tag wip">[WIP]</span>` after the title.
+2. Add an entry to `schematics.html` or `kinematics.html` (copy an existing `.exhibit-entry` block). The title and glyph link to the exhibit's card page. Under the title, `<p class="exhibit-author">` names the makers as the About byline does (`by …`; separate roles on their own lines with `<br>`, e.g. `films by …<br>essay by …`). Finished work goes above the `<hr class="catalog-rule">`; unfinished work goes below it, marked with `<span class="status-tag wip">[WIP]</span>` after the title, and moves above the rule when it is done.
 3. Add the card page, `exhibit-<name>.html` (copy an existing one): the same card alone, with an `h1` title.
 4. Add `about-<name>.html` (copy an existing one). The byline credits the work's makers and says who wrote the notes (`By …; notes by A. Clanker.`). An exhibit that is itself an essay, like Five Amorous Videos, needs no About page: it carries its own byline, and its catalog entry has an Open link only.
 5. Optionally add it to the homepage teaser list in `index.html`.

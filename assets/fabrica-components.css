@@ -101,6 +101,17 @@ nav a:hover {
     border-bottom: none;
 }
 
+/* Rule between the finished work and the work in progress below it */
+.catalog-rule {
+    border: none;
+    border-top: 1px solid var(--rule-color);
+    margin: 0;
+}
+
+.exhibit-entry:has(+ .catalog-rule) {
+    border-bottom: none;
+}
+
 .exhibit-entry.soon {
     opacity: 0.72;
 }
@@ -142,6 +153,12 @@ a.exhibit-glyph:hover {
 .exhibit-details h2 a:hover {
     color: var(--forge-rust-dark);
     text-decoration: underline;
+}
+
+.exhibit-author {
+    margin: 0 0 0.2rem;
+    font-size: 0.95rem;
+    color: #555;
 }
 
 .exhibit-kind {
