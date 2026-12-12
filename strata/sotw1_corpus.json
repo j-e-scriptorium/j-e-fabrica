@@ -1,24 +1,135 @@
 {
  "corpus": "Story of the World vol. 1 — ancient history guessing game",
- "version": "1.0",
- "count": 380,
+ "version": "1.1",
+ "count": 397,
  "config": {
   "slider": {
    "minYear": -9000,
    "maxYear": 500,
-   "note": "Negative years are BC. Two chapter 1 items reach past 7000 BC; eleven items whose subjects outlast the period are capped at AD 500 with the real figure in time.trueEnd."
+   "note": "Negative years are BC. Three chapter 1 items reach past 7000 BC; twelve items whose subjects outlast the period are capped at AD 500 with the real figure in time.trueEnd."
   },
   "scoring": {
    "roundTotal": 5000,
-   "time": "timeMax  * exp(-yearsOutside / lambdaYears); full credit inside [start, end]",
-   "place": "placeMax * exp(-kmOutside    / lambdaKm);    full credit inside the shape",
+   "time": "timeMax  / (1 + (yearsOutside / halfYears)^2); full credit inside [start, end]",
+   "place": "placeMax / (1 + (kmOutside / halfKm)^2); full credit inside the shape",
+   "halfPoints": "halfYears = max(150, 2.5 * lambdaYears) and halfKm = max(600, 1.5 * lambdaKm) by default; both are knobs in SETTINGS in index.html, so lambda is the item's forgiveness scale rather than the curve itself",
    "note": "timeMax + placeMax always equals 5000. The split follows how precisely the date is known, so precision is rewarded where precision is available and geography carries the weight where it is not.",
    "shapes": "circle (lat/lon/radiusKm) | polygon (points) | multipoint (points + radiusKm, nearest wins)"
   },
   "patriarchalChronology": "kitchen-late",
-  "chronologyPolicy": "Where the book and current scholarship disagree, the scored range is the union of both; sotwTime and scholarlyTime record each."
+  "chronologyPolicy": "Where the book and current scholarship disagree, the scored range is the union of both; sotwTime and scholarlyTime record each.",
+  "edition": "Chapter numbers follow the 25th Anniversary Expanded Edition (2025). Its ten new mini-biographies sit between chapters; an item from one is filed under the later of the two.",
+  "families": {
+   "life": [
+    "invention",
+    "daily-life",
+    "nature"
+   ],
+   "people": [
+    "person",
+    "ruler"
+   ],
+   "events": [
+    "event",
+    "battle"
+   ],
+   "places": [
+    "city",
+    "structure",
+    "object"
+   ],
+   "powers": [
+    "empire-or-dynasty",
+    "people-group"
+   ],
+   "beliefs": [
+    "deity-or-myth",
+    "text",
+    "idea"
+   ],
+   "note": "How a game is dealt: SETTINGS.mix in index.html sets how many rounds of each family a game of ten gets."
+  }
  },
  "items": [
+  {
+   "id": "c01-first-farmers",
+   "chapter": 1,
+   "tier": "A",
+   "category": "daily-life",
+   "difficulty": 3,
+   "prompt": "Farmers sow the first fields of wheat and barley",
+   "subtitle": "Wild grasses gathered for generations are planted on purpose — and the people who plant them have to stay put to bring in the harvest.",
+   "place": {
+    "shape": "polygon",
+    "label": "The hill country of the Fertile Crescent, from the Jordan valley to the upper Tigris",
+    "points": [
+     [
+      30.5,
+      35.0
+     ],
+     [
+      33.0,
+      35.0
+     ],
+     [
+      36.0,
+      35.9
+     ],
+     [
+      37.6,
+      38.5
+     ],
+     [
+      37.8,
+      41.5
+     ],
+     [
+      37.2,
+      43.8
+     ],
+     [
+      35.3,
+      45.6
+     ],
+     [
+      34.4,
+      44.6
+     ],
+     [
+      35.6,
+      40.8
+     ],
+     [
+      34.6,
+      38.2
+     ],
+     [
+      31.0,
+      36.6
+     ]
+    ]
+   },
+   "time": {
+    "start": -9000,
+    "end": -6000,
+    "timeBasis": "archaeological",
+    "label": "Domesticated wheat and barley, from the slider's floor"
+   },
+   "lambdaYears": 250,
+   "lambdaKm": 700,
+   "dateBasis": "archaeological",
+   "confidence": "medium",
+   "reveal": "Farming began in the hill country of the Fertile Crescent, the arc of land curving from the Jordan valley up through southern Turkey and down along the Tigris, where wild wheat and barley already grew. Over many generations, people who had gathered these grasses began saving and sowing the seed, and the plants changed: their ears stopped shattering and scattering the grain, which made them easier to harvest and dependent on people to plant them again. Archaeologists date the first domesticated wheat and barley to roughly 9500–8000 BC; the window here starts at the timeline's floor and runs late enough to take in the later dates older books give. Fields tied families to one place long enough to build villages, and eventually towns like Jericho.",
+   "bookBasis": "Chapter 1: the nomads who became the first farmers.",
+   "timeShare": 0.28,
+   "timeMax": 1400,
+   "placeMax": 3600,
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 1: the nomads who became the first farmers."
+   }
+  },
   {
    "id": "c01-jericho-walls",
    "chapter": 1,
@@ -52,7 +163,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the first chapter names Jericho among the earliest towns."
+   }
   },
   {
    "id": "c01-nomads",
@@ -124,7 +239,7 @@
    "id": "c01-sahara-drying",
    "chapter": 1,
    "tier": "B",
-   "category": "event",
+   "category": "nature",
    "difficulty": 5,
    "prompt": "The drying of the Green Sahara",
    "subtitle": "Rock paintings of swimmers, hippos, and cattle herds, in a place where it now never rains.",
@@ -159,7 +274,7 @@
   {
    "id": "c02-hierakonpolis",
    "chapter": 2,
-   "tier": "B",
+   "tier": "C",
    "category": "city",
    "difficulty": 3,
    "prompt": "Hierakonpolis (Nekhen)",
@@ -185,7 +300,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An archaeological site; the chapter tells the two kingdoms and their union without naming the predynastic capitals."
+   }
   },
   {
    "id": "c02-horus",
@@ -216,7 +335,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Horus appears beyond the Osiris story."
+   }
   },
   {
    "id": "c02-memphis",
@@ -291,7 +414,7 @@
   {
    "id": "c02-narmer-palette",
    "chapter": 2,
-   "tier": "B",
+   "tier": "C",
    "category": "object",
    "difficulty": 3,
    "prompt": "The Narmer Palette",
@@ -317,7 +440,67 @@
    "timeShare": 0.353,
    "timeMax": 1750,
    "placeMax": 3250,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An artifact known from archaeology rather than from the chapter's story of Narmer."
+   }
+  },
+  {
+   "id": "c02-nile-farming",
+   "chapter": 2,
+   "tier": "A",
+   "category": "daily-life",
+   "difficulty": 3,
+   "prompt": "Farmers plant in the mud left behind by a yearly flood",
+   "subtitle": "Every summer the river rises over its banks; when it goes down, it leaves a strip of black soil so rich it hardly needs ploughing.",
+   "place": {
+    "shape": "multipoint",
+    "radiusKm": 120,
+    "label": "The Nile valley and delta",
+    "points": [
+     [
+      30.8,
+      31.0
+     ],
+     [
+      29.3,
+      30.9
+     ],
+     [
+      27.2,
+      31.2
+     ],
+     [
+      25.7,
+      32.6
+     ],
+     [
+      24.1,
+      32.9
+     ]
+    ]
+   },
+   "time": {
+    "start": -5500,
+    "end": -4000,
+    "timeBasis": "archaeological",
+    "label": "The first farming villages on the Nile"
+   },
+   "lambdaYears": 250,
+   "lambdaKm": 600,
+   "dateBasis": "archaeological",
+   "confidence": "medium",
+   "reveal": "Egypt is almost rainless, and its farming depended entirely on the Nile's yearly flood: summer rains far to the south in the Ethiopian highlands swelled the river, which spread across the valley floor and then drew back in autumn, leaving a fresh layer of dark, fertile silt. Egyptians called their country Kemet, the black land, after this soil, as against the red land of the desert on either side. The first farming villages along the Nile and around the Faiyum lake appear around 5000 BC, growing wheat and barley that had first been tamed in the Fertile Crescent, and the rhythm of flood, sowing, and harvest gave the Egyptian calendar its three seasons.",
+   "bookBasis": "Chapter 2: why people settled on the Nile.",
+   "timeShare": 0.28,
+   "timeMax": 1400,
+   "placeMax": 3600,
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 2: why people settled on the Nile."
+   }
   },
   {
    "id": "c02-osiris-isis",
@@ -420,7 +603,7 @@
    "id": "c03-cuneiform",
    "chapter": 3,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 2,
    "prompt": "Cuneiform",
    "subtitle": "Wedges pressed into wet clay with a cut reed — the world's first writing.",
@@ -451,7 +634,7 @@
    "id": "c03-hieroglyphs",
    "chapter": 3,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 2,
    "prompt": "Egyptian hieroglyphs",
    "subtitle": "Sacred carvings: pictures that stand for sounds as well as things.",
@@ -477,6 +660,43 @@
    "timeMax": 1450,
    "placeMax": 3550,
    "precisionLabel": "dated to about a century"
+  },
+  {
+   "id": "c03-papyrus",
+   "chapter": 3,
+   "tier": "A",
+   "category": "invention",
+   "difficulty": 3,
+   "prompt": "Paper made from river reeds",
+   "answer": "Papyrus",
+   "subtitle": "Strips of pith from a marsh plant, laid crosswise, pressed, and dried in the sun into a sheet you can roll up.",
+   "place": {
+    "shape": "circle",
+    "lat": 30.4,
+    "lon": 31.1,
+    "radiusKm": 250,
+    "label": "The Nile delta marshes and Memphis"
+   },
+   "time": {
+    "start": -3100,
+    "end": -2900,
+    "timeBasis": "attestation",
+    "label": "The oldest roll, from a First Dynasty tomb"
+   },
+   "lambdaYears": 120,
+   "lambdaKm": 500,
+   "dateBasis": "archaeological",
+   "confidence": "medium",
+   "reveal": "Papyrus was made from the papyrus sedge, a tall reed that once grew thickly in the marshes of the Nile delta. The green skin was peeled away, the white pith inside cut into thin strips, and two layers laid crosswise, pressed, and dried, so that the plant's own sap glued them into a sheet; sheets were pasted end to end into rolls. The oldest roll yet found, still blank, comes from a First Dynasty tomb at Saqqara and dates to around 2900 BC. Egypt sold papyrus all over the Mediterranean, and the English word paper comes from its Greek name.",
+   "bookBasis": "Chapter 3: Egyptian writing.",
+   "timeShare": 0.36,
+   "timeMax": 1800,
+   "placeMax": 3200,
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 3: Egyptian writing."
+   }
   },
   {
    "id": "c03-rosetta-stone",
@@ -625,10 +845,10 @@
    "id": "c04-canopic-jars",
    "chapter": 4,
    "tier": "B",
-   "category": "object",
+   "category": "daily-life",
    "difficulty": 5,
-   "prompt": "Canopic jars",
-   "subtitle": "Four stoppered jars for the liver, lungs, stomach, and intestines — and nothing at all for the brain.",
+   "prompt": "Four jars for the insides of the dead",
+   "subtitle": "Stoppered, one each for the liver, lungs, stomach, and intestines — and nothing at all for the brain.",
    "place": {
     "shape": "circle",
     "lat": 27.8,
@@ -650,7 +870,8 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "answer": "Canopic jars"
   },
   {
    "id": "c04-djoser",
@@ -848,13 +1069,17 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the pyramid section mentions the mastabas that came before."
+   }
   },
   {
    "id": "c04-mummification",
    "chapter": 4,
    "tier": "A",
-   "category": "idea",
+   "category": "daily-life",
    "difficulty": 2,
    "prompt": "Egyptian mummification",
    "subtitle": "Seventy days of natron, linen, and canopic jars — the brain discarded, the heart left in place.",
@@ -1075,7 +1300,7 @@
   {
    "id": "c05-gutians",
    "chapter": 5,
-   "tier": "B",
+   "tier": "C",
    "category": "people-group",
    "difficulty": 5,
    "prompt": "The Gutians",
@@ -1101,7 +1326,11 @@
    "timeShare": 0.419,
    "timeMax": 2100,
    "placeMax": 2900,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The invaders who ended Akkad are not a subject of the chapter."
+   }
   },
   {
    "id": "c05-kish",
@@ -1677,12 +1906,16 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Marduk is named in the Hammurabi chapter."
+   }
   },
   {
    "id": "c07-old-babylonian-empire",
    "chapter": 7,
-   "tier": "B",
+   "tier": "C",
    "category": "empire-or-dynasty",
    "difficulty": 3,
    "prompt": "The Old Babylonian Empire",
@@ -1727,13 +1960,17 @@
    "timeShare": 0.397,
    "timeMax": 2000,
    "placeMax": 3000,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A historians' period label that duplicates Hammurabi and Babylon, which the chapter does cover."
+   }
   },
   {
    "id": "c07-sexagesimal-time",
    "chapter": 7,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 4,
    "prompt": "Dividing the hour into sixty minutes",
    "subtitle": "Counting by sixties, from people who watched the sky for a living.",
@@ -1758,7 +1995,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the book credits Babylon with sixty-minute hours."
+   }
   },
   {
    "id": "c08-ashur",
@@ -1856,7 +2097,7 @@
   {
    "id": "c08-gilgamesh-poems",
    "chapter": 8,
-   "tier": "A",
+   "tier": "C",
    "category": "text",
    "difficulty": 5,
    "prompt": "The Sumerian Gilgamesh poems",
@@ -1894,7 +2135,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "held out",
+    "reason": "Splits the Gilgamesh story into a Sumerian and a Babylonian version, a scholarly distinction the book does not draw; the epic itself stays in play."
+   }
   },
   {
    "id": "c08-ishtar",
@@ -1925,7 +2170,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the book's retelling of Gilgamesh keeps Ishtar."
+   }
   },
   {
    "id": "c08-kanesh",
@@ -1962,7 +2211,7 @@
   {
    "id": "c08-mari",
    "chapter": 8,
-   "tier": "B",
+   "tier": "C",
    "category": "city",
    "difficulty": 5,
    "prompt": "Mari",
@@ -1988,7 +2237,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An excavated palace city not named in the chapter."
+   }
   },
   {
    "id": "c08-old-assyrian-kingdom",
@@ -2300,7 +2553,7 @@
    "id": "c09-indus-script",
    "chapter": 9,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 4,
    "prompt": "The Indus script",
    "subtitle": "Four hundred signs, mostly on stamp seals, mostly in strings of five, and still unread.",
@@ -2513,7 +2766,7 @@
   {
    "id": "c10-shang-bronzes",
    "chapter": 10,
-   "tier": "B",
+   "tier": "C",
    "category": "object",
    "difficulty": 5,
    "prompt": "Shang ritual bronzes",
@@ -2539,13 +2792,17 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A class of museum artifact rather than something the chapter describes."
+   }
   },
   {
    "id": "c10-silk",
    "chapter": 10,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 3,
    "prompt": "The making of silk",
    "subtitle": "Boil the cocoon, kill the moth inside, and reel off a single thread half a mile long.",
@@ -2760,7 +3017,7 @@
    "id": "c11-west-african-iron",
    "chapter": 11,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
    "prompt": "Ironworking in West Africa",
    "subtitle": "Furnaces in the forest, with no Bronze Age in between.",
@@ -2823,10 +3080,10 @@
    "id": "c12-bull-leaping",
    "chapter": 12,
    "tier": "B",
-   "category": "object",
+   "category": "daily-life",
    "difficulty": 4,
-   "prompt": "The bull-leaping fresco",
-   "subtitle": "Three figures, one bull, and a vault over the horns that may or may not be physically possible.",
+   "prompt": "Somersaulting over the horns of a charging bull",
+   "subtitle": "Painted on a palace wall: three young acrobats, one bull, and a vault that may or may not be physically possible.",
    "place": {
     "shape": "circle",
     "lat": 35.3,
@@ -2848,7 +3105,8 @@
    "timeShare": 0.312,
    "timeMax": 1550,
    "placeMax": 3450,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "answer": "Bull-leaping"
   },
   {
    "id": "c12-knossos",
@@ -3018,7 +3276,7 @@
    "id": "c12-thera-eruption",
    "chapter": 12,
    "tier": "A",
-   "category": "event",
+   "category": "nature",
    "difficulty": 4,
    "prompt": "The eruption of Thera",
    "subtitle": "An island blows its centre out, drops ash across the eastern Mediterranean, and sends a wave at Crete.",
@@ -3113,13 +3371,17 @@
    "timeShare": 0.283,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the Hyksos capital is named."
+   }
   },
   {
    "id": "c13-chariot",
    "chapter": 13,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
    "prompt": "The war chariot comes to Egypt",
    "subtitle": "A light spoked-wheel platform pulled by two horses, with a bow that shoots through armour.",
@@ -3180,7 +3442,7 @@
   {
    "id": "c13-kerma",
    "chapter": 13,
-   "tier": "A",
+   "tier": "C",
    "category": "city",
    "difficulty": 5,
    "prompt": "Kerma",
@@ -3206,7 +3468,11 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Kushite capital, known from archaeology; not part of the chapter's Middle Kingdom story."
+   }
   },
   {
    "id": "c13-middle-kingdom",
@@ -3250,7 +3516,7 @@
   {
    "id": "c13-nubian-forts",
    "chapter": 13,
-   "tier": "A",
+   "tier": "C",
    "category": "structure",
    "difficulty": 5,
    "prompt": "The Egyptian forts at the Second Cataract",
@@ -3276,16 +3542,20 @@
    "timeShare": 0.327,
    "timeMax": 1650,
    "placeMax": 3350,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Second Cataract forts are specialist archaeology, not book material."
+   }
   },
   {
    "id": "c13-shaduf",
    "chapter": 13,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
-   "prompt": "The shaduf",
-   "subtitle": "A bucket on one end of a pole and a lump of clay on the other, so that one man can lift water all day without breaking his back.",
+   "prompt": "A bucket on a pole for lifting river water",
+   "subtitle": "With a lump of clay on the far end as a counterweight, one man can water a field all day without breaking his back.",
    "place": {
     "shape": "circle",
     "lat": 27.8,
@@ -3307,7 +3577,8 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "answer": "The shaduf"
   },
   {
    "id": "c13-thebes",
@@ -3671,6 +3942,67 @@
    "precisionLabel": "dated to a few centuries"
   },
   {
+   "id": "c14-punt",
+   "chapter": 14,
+   "tier": "A",
+   "category": "daily-life",
+   "difficulty": 4,
+   "prompt": "Ships sail south to a land of incense trees",
+   "answer": "Hatshepsut's expedition to Punt",
+   "subtitle": "Five ships come home loaded with myrrh trees in baskets, ebony, ivory, gold, and live baboons.",
+   "place": {
+    "shape": "multipoint",
+    "radiusKm": 200,
+    "label": "The Red Sea route from Egypt to Punt",
+    "points": [
+     [
+      26.55,
+      34.04
+     ],
+     [
+      22.0,
+      36.9
+     ],
+     [
+      19.1,
+      37.3
+     ],
+     [
+      15.6,
+      39.45
+     ],
+     [
+      12.6,
+      43.2
+     ],
+     [
+      10.4,
+      45.0
+     ]
+    ]
+   },
+   "time": {
+    "start": -1479,
+    "end": -1458,
+    "timeBasis": "reign",
+    "label": "In the reign of Hatshepsut"
+   },
+   "lambdaYears": 50,
+   "lambdaKm": 600,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Early in her reign, Hatshepsut sent a fleet down the Red Sea to Punt, a land the Egyptians called God's Land and visited for incense, which their temples burned in enormous quantities. Her temple at Deir el-Bahari shows the whole voyage: the ships, the houses of Punt built on stilts, its chief and his wife, and the cargo coming home — myrrh trees with their roots in baskets, ebony, ivory, gold, leopard skins, and baboons. No one is sure exactly where Punt was; most scholars put it on the southern Red Sea coast, in what is now Eritrea, Sudan, or Somaliland, which is why the whole route from Egypt's Red Sea harbours southward counts here.",
+   "bookBasis": "Chapter 14: Hatshepsut.",
+   "timeShare": 0.52,
+   "timeMax": 2600,
+   "placeMax": 2400,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 14: Hatshepsut."
+   }
+  },
+  {
    "id": "c14-thutmose-i",
    "chapter": 14,
    "tier": "B",
@@ -3993,7 +4325,7 @@
    "id": "c15-passover",
    "chapter": 15,
    "tier": "A",
-   "category": "idea",
+   "category": "daily-life",
    "difficulty": 4,
    "prompt": "The Passover",
    "subtitle": "Eaten standing, with sandals on and staff in hand, because you are leaving before morning.",
@@ -4123,7 +4455,11 @@
    "timeShare": 0.304,
    "timeMax": 1500,
    "placeMax": 3500,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the Dorians are named in the Greek dark age."
+   }
   },
   {
    "id": "c16-greek-dark-ages",
@@ -4163,7 +4499,7 @@
   {
    "id": "c16-linear-b",
    "chapter": 16,
-   "tier": "B",
+   "tier": "C",
    "category": "idea",
    "difficulty": 4,
    "prompt": "Linear B",
@@ -4201,7 +4537,11 @@
    "timeShare": 0.288,
    "timeMax": 1450,
    "placeMax": 3550,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A script name from archaeology; Linear A was already held out on the same ground."
+   }
   },
   {
    "id": "c16-lion-gate",
@@ -4232,7 +4572,11 @@
    "timeShare": 0.36,
    "timeMax": 1800,
    "placeMax": 3200,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the Lion Gate is described."
+   }
   },
   {
    "id": "c16-mycenae",
@@ -4369,7 +4713,7 @@
   {
    "id": "c16-sea-peoples",
    "chapter": 16,
-   "tier": "B",
+   "tier": "C",
    "category": "event",
    "difficulty": 5,
    "prompt": "The Sea Peoples and the Bronze Age collapse",
@@ -4418,16 +4762,20 @@
    "timeShare": 0.349,
    "timeMax": 1750,
    "placeMax": 3250,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Bronze Age collapse is a scholarly framework the chapter does not use."
+   }
   },
   {
    "id": "c17-alphabet",
    "chapter": 17,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 3,
-   "prompt": "The Phoenician alphabet",
-   "subtitle": "Twenty-two signs instead of six hundred — writing a merchant could learn in a week rather than a scribe in a decade.",
+   "prompt": "An alphabet of twenty-two letters",
+   "subtitle": "One sign for each sound instead of hundreds of pictures — writing a merchant could learn in a week rather than a scribe in a decade.",
    "place": {
     "shape": "circle",
     "lat": 33.8,
@@ -4449,7 +4797,8 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "answer": "The Phoenician alphabet"
   },
   {
    "id": "c17-byblos",
@@ -4521,10 +4870,10 @@
    "id": "c17-murex",
    "chapter": 17,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
-   "prompt": "Tyrian purple",
-   "subtitle": "A gland from a sea snail, rotted in vats until the smell drove the dyeworks outside the city, and worth its weight in silver.",
+   "prompt": "Purple dye from sea snails",
+   "subtitle": "Rotted in vats until the smell drove the dyeworks outside the city — and worth its weight in silver, so kings wore it.",
    "place": {
     "shape": "circle",
     "lat": 33.27,
@@ -4546,7 +4895,8 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "answer": "Tyrian purple"
   },
   {
    "id": "c17-phoenician-colonies",
@@ -5220,6 +5570,42 @@
    "precisionLabel": "dated to a reign or lifetime"
   },
   {
+   "id": "c19-shammuramat",
+   "chapter": 19,
+   "tier": "A",
+   "category": "ruler",
+   "difficulty": 4,
+   "prompt": "Shammuramat",
+   "subtitle": "A queen who ruled an empire for her young son, and whose name the Greeks turned into a legend of a warrior queen who built Babylon.",
+   "place": {
+    "shape": "circle",
+    "lat": 36.1,
+    "lon": 43.33,
+    "radiusKm": 150,
+    "label": "Kalhu (Nimrud), the Assyrian capital"
+   },
+   "time": {
+    "start": -823,
+    "end": -783,
+    "timeBasis": "reign",
+    "label": "As queen and queen mother"
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Shammuramat was the wife of the Assyrian king Shamshi-Adad V and the mother of Adad-nirari III, and after her husband died in 811 BC she seems to have governed the empire for several years while her son was young. Inscriptions name her alongside the king — almost unheard-of for an Assyrian woman — and a stone monument to her was set up among those of the kings at Ashur. Greek writers centuries later turned her into Semiramis, a legendary warrior queen said to have conquered half of Asia and built Babylon's walls, a story with very little to do with the real woman.",
+   "bookBasis": "25th Anniversary edition biography of Shammuramat; filed after the Assyrian chapters.",
+   "timeShare": 0.49,
+   "timeMax": 2450,
+   "placeMax": 2550,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Shammuramat; filed after the Assyrian chapters."
+   }
+  },
+  {
    "id": "c19-trojan-horse",
    "chapter": 19,
    "tier": "A",
@@ -5316,7 +5702,7 @@
    "id": "c20-agoge",
    "chapter": 20,
    "tier": "A",
-   "category": "idea",
+   "category": "daily-life",
    "difficulty": 4,
    "prompt": "The Spartan upbringing",
    "subtitle": "Taken from home at seven, underfed on purpose so as to learn stealing, and beaten for being caught rather than for stealing.",
@@ -5409,7 +5795,7 @@
    "id": "c20-first-olympics",
    "chapter": 20,
    "tier": "A",
-   "category": "event",
+   "category": "daily-life",
    "difficulty": 3,
    "prompt": "The first Olympic Games",
    "subtitle": "One race the length of the stadium, won by a cook, and a truce so that everyone could travel there safely.",
@@ -5440,10 +5826,10 @@
    "id": "c20-greek-alphabet",
    "chapter": 20,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 4,
-   "prompt": "The Greek alphabet",
-   "subtitle": "Borrowed consonants from traders, with the leftover signs repurposed for something no one had written before: vowels.",
+   "prompt": "Letters for vowels are written down for the first time",
+   "subtitle": "Consonant signs borrowed from foreign traders, and the leftover ones put to use for sounds nobody had written before.",
    "place": {
     "shape": "circle",
     "lat": 38.5,
@@ -5465,7 +5851,8 @@
    "timeShare": 0.349,
    "timeMax": 1750,
    "placeMax": 3250,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "answer": "The Greek alphabet"
   },
   {
    "id": "c20-greek-colonies",
@@ -5575,37 +5962,6 @@
    "timeMax": 3000,
    "placeMax": 2000,
    "precisionLabel": "dated to a reign or lifetime"
-  },
-  {
-   "id": "c20-solon",
-   "chapter": 20,
-   "tier": "C",
-   "category": "person",
-   "difficulty": 5,
-   "prompt": "Solon",
-   "subtitle": "Given absolute power to write laws, he cancelled debts, freed those enslaved for them, and then left the country for ten years so nobody could ask him to amend anything.",
-   "place": {
-    "shape": "circle",
-    "lat": 37.98,
-    "lon": 23.73,
-    "radiusKm": 80,
-    "label": "Athens"
-   },
-   "time": {
-    "start": -594,
-    "end": -593,
-    "timeBasis": "event-year",
-    "label": "His archonship and reforms"
-   },
-   "lambdaYears": 100,
-   "lambdaKm": 500,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "Solon was an Athenian statesman given nearly absolute temporary power specifically to rewrite the city's laws and resolve a severe crisis caused by widespread personal debt. He canceled outstanding debts across the city and freed citizens who had been enslaved as punishment for failing to repay what they owed, a reform remembered by the Greek name seisachtheia, meaning \"the shaking-off of burdens.\" Once his reforms were in place, Solon deliberately left Athens for ten years, reportedly so that no one could pressure him into changing the laws he had just written.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the year"
   },
   {
    "id": "c20-sparta",
@@ -5763,6 +6119,43 @@
    "precisionLabel": "known only as a long era"
   },
   {
+   "id": "c21-draco",
+   "chapter": 21,
+   "tier": "A",
+   "category": "text",
+   "difficulty": 4,
+   "prompt": "Laws so harsh that their author's name still means harsh",
+   "answer": "Draco's laws",
+   "subtitle": "The first written laws in this city, posted where anyone could read them — and death was the penalty for nearly everything, even stealing vegetables.",
+   "place": {
+    "shape": "circle",
+    "lat": 37.98,
+    "lon": 23.73,
+    "radiusKm": 80,
+    "label": "Athens"
+   },
+   "time": {
+    "start": -621,
+    "end": -620,
+    "timeBasis": "event-year",
+    "label": "Draco's code"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Around 621 BC an Athenian named Draco was given the job of writing down the city's laws, which until then had been unwritten custom, interpreted by noble judges as they saw fit. His code was set up in public so that every citizen could know the law, but it was remembered above all for its severity: later Athenians said it had been written in blood, and that it punished even petty theft with death. Solon repealed all of it a generation later except the laws on homicide, and English still calls a punishment that seems far too harsh draconian.",
+   "bookBasis": "25th Anniversary edition biography of Draco and Solon.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Draco and Solon."
+   }
+  },
+  {
    "id": "c21-hera",
    "chapter": 21,
    "tier": "B",
@@ -5854,6 +6247,42 @@
    "timeMax": 1400,
    "placeMax": 3600,
    "precisionLabel": "known only as a long era"
+  },
+  {
+   "id": "c21-solon",
+   "chapter": 21,
+   "tier": "A",
+   "category": "person",
+   "difficulty": 5,
+   "prompt": "Solon",
+   "subtitle": "Given absolute power to write laws, he cancelled debts, freed those enslaved for them, and then left the country for ten years so nobody could ask him to amend anything.",
+   "place": {
+    "shape": "circle",
+    "lat": 37.98,
+    "lon": 23.73,
+    "radiusKm": 80,
+    "label": "Athens"
+   },
+   "time": {
+    "start": -594,
+    "end": -593,
+    "timeBasis": "event-year",
+    "label": "His archonship and reforms"
+   },
+   "lambdaYears": 100,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Solon was an Athenian statesman given nearly absolute temporary power specifically to rewrite the city's laws and resolve a severe crisis caused by widespread personal debt. He canceled outstanding debts across the city and freed citizens who had been enslaved as punishment for failing to repay what they owed, a reform remembered by the Greek name seisachtheia, meaning \"the shaking-off of burdens.\" Once his reforms were in place, Solon deliberately left Athens for ten years, reportedly so that no one could pressure him into changing the laws he had just written.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "now in play",
+    "reason": "The 25th Anniversary edition adds a biography of Draco and Solon.",
+    "chapter": "Was filed under chapter 20; moved to chapter 21 (after Sparta and Athens, with the biography of Draco and Solon)."
+   }
   },
   {
    "id": "c21-zeus",
@@ -6213,7 +6642,11 @@
    "timeShare": 0.349,
    "timeMax": 1750,
    "placeMax": 3250,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Babylon's ziggurat is described."
+   }
   },
   {
    "id": "c23-fall-of-babylon",
@@ -6548,7 +6981,7 @@
   {
    "id": "c24-cyrus-cylinder",
    "chapter": 24,
-   "tier": "B",
+   "tier": "C",
    "category": "object",
    "difficulty": 5,
    "prompt": "The Cyrus Cylinder",
@@ -6574,7 +7007,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An artifact; the book tells Cyrus's policy of sending exiles home without it."
+   }
   },
   {
    "id": "c24-darius",
@@ -6645,7 +7082,7 @@
   {
    "id": "c24-pasargadae",
    "chapter": 24,
-   "tier": "B",
+   "tier": "C",
    "category": "structure",
    "difficulty": 5,
    "prompt": "The tomb of Cyrus",
@@ -6671,7 +7108,11 @@
    "timeShare": 0.38,
    "timeMax": 1900,
    "placeMax": 3100,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "held out",
+    "reason": "Cyrus's tomb is not part of the chapter."
+   }
   },
   {
    "id": "c24-persepolis",
@@ -6702,7 +7143,11 @@
    "timeShare": 0.558,
    "timeMax": 2800,
    "placeMax": 2200,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Persepolis is named."
+   }
   },
   {
    "id": "c24-return-from-exile",
@@ -6747,10 +7192,10 @@
    "id": "c24-royal-road",
    "chapter": 24,
    "tier": "B",
-   "category": "structure",
+   "category": "invention",
    "difficulty": 5,
-   "prompt": "The Royal Road",
-   "subtitle": "1,600 miles of maintained highway with posting stations a day's ride apart, and riders who did not stop for weather.",
+   "prompt": "Relay riders carry the king's messages across an empire",
+   "subtitle": "Sixteen hundred miles of road with a fresh horse waiting a day's ride apart, and riders who do not stop for snow, rain, or dark.",
    "place": {
     "shape": "multipoint",
     "label": "From Susa to Sardis",
@@ -6784,7 +7229,8 @@
    "timeShare": 0.457,
    "timeMax": 2300,
    "placeMax": 2700,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "answer": "The Royal Road"
   },
   {
    "id": "c25-aryans-enter-india",
@@ -7023,7 +7469,7 @@
   {
    "id": "c25-upanishads",
    "chapter": 25,
-   "tier": "B",
+   "tier": "C",
    "category": "text",
    "difficulty": 5,
    "prompt": "The Upanishads",
@@ -7049,7 +7495,11 @@
    "timeShare": 0.36,
    "timeMax": 1800,
    "placeMax": 3200,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "Later Vedic philosophy, beyond the chapter's account of the Aryans and the Vedas."
+   }
   },
   {
    "id": "c25-vedas",
@@ -7081,6 +7531,42 @@
    "timeMax": 1800,
    "placeMax": 3200,
    "precisionLabel": "known only as a long era"
+  },
+  {
+   "id": "c26-ajatashatru",
+   "chapter": 26,
+   "tier": "A",
+   "category": "ruler",
+   "difficulty": 5,
+   "prompt": "Ajatashatru",
+   "subtitle": "A prince who seized his father's throne, built a fort where two rivers meet, and went to war with new machines for battering and throwing stones.",
+   "place": {
+    "shape": "circle",
+    "lat": 25.3,
+    "lon": 85.3,
+    "radiusKm": 150,
+    "label": "Magadha: Rajagriha and the Ganges"
+   },
+   "time": {
+    "start": -493,
+    "end": -400,
+    "timeBasis": "reign",
+    "label": "His reign, on the traditional and the later chronology"
+   },
+   "lambdaYears": 100,
+   "lambdaKm": 600,
+   "dateBasis": "traditional",
+   "confidence": "low",
+   "reveal": "Ajatashatru was king of Magadha, on the middle Ganges, in the lifetime of the Buddha; Buddhist and Jain texts both say he took the throne from his father Bimbisara, who died in prison. He fought a long war against the Vajji clans to the north, and to watch them he built a fortress at the village of Pataligrama, where the Son river met the Ganges — the beginning of Pataliputra, later the Mauryan capital. His dates depend on the Buddha's, which are disputed by as much as a century, so the window covers both the traditional and the later reckoning.",
+   "bookBasis": "25th Anniversary edition biography of Ajatashatru; filed after the chapter on the Aryans of India.",
+   "timeShare": 0.36,
+   "timeMax": 1800,
+   "placeMax": 3200,
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Ajatashatru; filed after the chapter on the Aryans of India."
+   }
   },
   {
    "id": "c26-analects",
@@ -7214,7 +7700,7 @@
   {
    "id": "c26-spring-and-autumn",
    "chapter": 26,
-   "tier": "B",
+   "tier": "C",
    "category": "event",
    "difficulty": 5,
    "prompt": "The Spring and Autumn period",
@@ -7240,7 +7726,11 @@
    "timeShare": 0.419,
    "timeMax": 2100,
    "placeMax": 2900,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A historians' period label; the chapter's China is the Zhou, Confucius, and the Warring States."
+   }
   },
   {
    "id": "c26-sun-tzu",
@@ -7377,7 +7867,7 @@
   {
    "id": "c27-alcibiades",
    "chapter": 27,
-   "tier": "B",
+   "tier": "C",
    "category": "person",
    "difficulty": 5,
    "prompt": "Alcibiades",
@@ -7403,12 +7893,16 @@
    "timeShare": 0.61,
    "timeMax": 3050,
    "placeMax": 1950,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Peloponnesian War is told in outline; its individual politicians are not."
+   }
   },
   {
    "id": "c27-delian-league",
    "chapter": 27,
-   "tier": "B",
+   "tier": "C",
    "category": "idea",
    "difficulty": 5,
    "prompt": "The Delian League",
@@ -7434,7 +7928,11 @@
    "timeShare": 0.6,
    "timeMax": 3000,
    "placeMax": 2000,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An alliance treaty, beyond the chapter's outline of the wars."
+   }
   },
   {
    "id": "c27-ionian-revolt",
@@ -7501,6 +7999,42 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c27-mencius",
+   "chapter": 27,
+   "tier": "A",
+   "category": "person",
+   "difficulty": 4,
+   "prompt": "Mencius",
+   "subtitle": "A teacher who said anyone who sees a small child about to fall into a well feels alarm without stopping to think — so people must be born good.",
+   "place": {
+    "shape": "circle",
+    "lat": 35.6,
+    "lon": 117.0,
+    "radiusKm": 250,
+    "label": "Zou, near Confucius's home, and the courts of the northern states"
+   },
+   "time": {
+    "start": -372,
+    "end": -289,
+    "timeBasis": "lifespan",
+    "label": "Traditional lifespan"
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 600,
+   "dateBasis": "traditional",
+   "confidence": "medium",
+   "reveal": "Mencius (Meng Ke) lived about a century after Confucius and became the most influential teacher of his ideas; he was born in the small state of Zou, close to Confucius's own home. He argued that human nature is good, and that education should draw that goodness out rather than force it into shape. He travelled between the courts of the Warring States telling kings to rule for the good of the people, and taught that a ruler who oppressed them had lost the Mandate of Heaven and might rightly be overthrown. Chinese tradition also remembers his mother, said to have moved house three times to find a good neighbourhood to raise him in.",
+   "bookBasis": "25th Anniversary edition biography of Mencius; filed after the chapter on China's thinkers.",
+   "timeShare": 0.49,
+   "timeMax": 2450,
+   "placeMax": 2550,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Mencius; filed after the chapter on China's thinkers."
+   }
   },
   {
    "id": "c27-peloponnesian-war",
@@ -7649,7 +8183,7 @@
   {
    "id": "c27-sicilian-expedition",
    "chapter": 27,
-   "tier": "B",
+   "tier": "C",
    "category": "battle",
    "difficulty": 5,
    "prompt": "The Sicilian Expedition",
@@ -7675,7 +8209,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A campaign within the Peloponnesian War that the chapter does not reach."
+   }
   },
   {
    "id": "c27-socrates",
@@ -7978,7 +8516,11 @@
    "timeShare": 0.612,
    "timeMax": 3050,
    "placeMax": 1950,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the book tells the generals' wars or only the split."
+   }
   },
   {
    "id": "c28-gaugamela",
@@ -8187,7 +8729,11 @@
    "timeShare": 0.536,
    "timeMax": 2700,
    "placeMax": 2300,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the Seleucids are named (they matter again for Judas Maccabee)."
+   }
   },
   {
    "id": "c29-asoka",
@@ -8335,7 +8881,11 @@
    "timeShare": 0.36,
    "timeMax": 1800,
    "placeMax": 3200,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether a Jataka tale is told."
+   }
   },
   {
    "id": "c29-kalinga",
@@ -8371,7 +8921,7 @@
   {
    "id": "c29-mahayana",
    "chapter": 29,
-   "tier": "B",
+   "tier": "C",
    "category": "idea",
    "difficulty": 5,
    "prompt": "Mahayana Buddhism",
@@ -8397,7 +8947,11 @@
    "timeShare": 0.397,
    "timeMax": 2000,
    "placeMax": 3000,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A later Buddhist school, beyond the chapter's Asoka."
+   }
   },
   {
    "id": "c29-mauryan-empire",
@@ -8500,7 +9054,7 @@
   {
    "id": "c29-tripitaka",
    "chapter": 29,
-   "tier": "B",
+   "tier": "C",
    "category": "text",
    "difficulty": 5,
    "prompt": "The Tripitaka",
@@ -8526,7 +9080,11 @@
    "timeShare": 0.5,
    "timeMax": 2500,
    "placeMax": 2500,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Buddhist canon's written form, not a subject of the chapter."
+   }
   },
   {
    "id": "c30-chavin",
@@ -8593,7 +9151,7 @@
   {
    "id": "c30-la-venta",
    "chapter": 30,
-   "tier": "B",
+   "tier": "C",
    "category": "city",
    "difficulty": 5,
    "prompt": "La Venta",
@@ -8619,16 +9177,20 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An Olmec site name; the chapter's Olmecs are the colossal heads and the people."
+   }
   },
   {
    "id": "c30-long-count",
    "chapter": 30,
    "tier": "B",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
-   "prompt": "The Maya Long Count",
-   "subtitle": "A calendar counting days continuously from a starting point in 3114 BC, which is how Maya dates can be converted exactly to ours.",
+   "prompt": "A calendar that counts every day from one starting date",
+   "subtitle": "Days, then twenties of days, then years of 360 days, counted onward from a beginning thousands of years before — so every date is a single number.",
    "place": {
     "shape": "circle",
     "lat": 17.0,
@@ -8651,7 +9213,8 @@
    "timeShare": 0.48,
    "timeMax": 2400,
    "placeMax": 2600,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "answer": "The Maya Long Count"
   },
   {
    "id": "c30-maya",
@@ -8712,7 +9275,7 @@
    "id": "c30-maya-writing",
    "chapter": 30,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 5,
    "prompt": "Maya writing",
    "subtitle": "The only fully worked-out writing system invented in the Americas — and it records kings, wars, and dates.",
@@ -8929,7 +9492,7 @@
    "id": "c31-aqueducts",
    "chapter": 31,
    "tier": "A",
-   "category": "structure",
+   "category": "invention",
    "difficulty": 4,
    "prompt": "The Roman aqueducts",
    "subtitle": "Water brought fifty miles on a gradient of a few inches per mile, mostly underground, arcaded only where the ground fell away.",
@@ -9022,7 +9585,7 @@
    "id": "c31-gladiators",
    "chapter": 31,
    "tier": "A",
-   "category": "idea",
+   "category": "daily-life",
    "difficulty": 4,
    "prompt": "The gladiators",
    "subtitle": "Matched by type rather than at random — a man with a big shield and short sword against a man with a net and trident.",
@@ -9208,10 +9771,10 @@
    "id": "c31-roman-baths",
    "chapter": 31,
    "tier": "B",
-   "category": "structure",
+   "category": "daily-life",
    "difficulty": 5,
-   "prompt": "The Roman baths",
-   "subtitle": "Hot room, warm room, cold plunge, and a floor raised on brick pillars with a furnace underneath.",
+   "prompt": "Public baths with a furnace under the floor",
+   "subtitle": "Hot room, warm room, cold plunge — and the floor raised on brick pillars so the furnace's heat can run underneath.",
    "place": {
     "shape": "circle",
     "lat": 41.89,
@@ -9233,13 +9796,14 @@
    "timeShare": 0.28,
    "timeMax": 1400,
    "placeMax": 3600,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "answer": "The Roman baths"
   },
   {
    "id": "c31-roman-family",
    "chapter": 31,
    "tier": "B",
-   "category": "idea",
+   "category": "daily-life",
    "difficulty": 5,
    "prompt": "The Roman familia",
    "subtitle": "A household including slaves and freedmen, headed by a father with legal power of life and death over all of it.",
@@ -9264,7 +9828,11 @@
    "timeShare": 0.36,
    "timeMax": 1800,
    "placeMax": 3200,
-   "precisionLabel": "known only as a long era"
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the Roman Republic chapter describes the household."
+   }
   },
   {
    "id": "c31-roman-forum",
@@ -9512,7 +10080,11 @@
    "timeShare": 0.5,
    "timeMax": 2500,
    "placeMax": 2500,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the sacred chickens story is told."
+   }
   },
   {
    "id": "c32-crossing-the-alps",
@@ -9972,7 +10544,7 @@
   {
    "id": "c33-han-dynasty",
    "chapter": 33,
-   "tier": "C",
+   "tier": "A",
    "category": "empire-or-dynasty",
    "difficulty": 4,
    "prompt": "The Han dynasty",
@@ -10021,7 +10593,11 @@
    "timeShare": 0.48,
    "timeMax": 2400,
    "placeMax": 2600,
-   "precisionLabel": "dated to a few centuries"
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "now in play",
+    "reason": "The 25th Anniversary edition adds the beginning of the Han dynasty to the chapter on China's first dynasties."
+   }
   },
   {
    "id": "c33-qin-dynasty",
@@ -10147,10 +10723,10 @@
    "id": "c33-standardization",
    "chapter": 33,
    "tier": "A",
-   "category": "idea",
+   "category": "invention",
    "difficulty": 4,
-   "prompt": "The Qin standardisation",
-   "subtitle": "One script, one currency, one set of weights — and a fixed axle width, so that carts would fit the same ruts everywhere.",
+   "prompt": "One script, one coinage, and one axle width for a whole country",
+   "subtitle": "So that every cart fits the same ruts, every coin the same purse, and every official can read every order.",
    "place": {
     "shape": "circle",
     "lat": 34.0,
@@ -10172,7 +10748,8 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "answer": "The Qin standardisation"
   },
   {
    "id": "c33-terracotta-army",
@@ -10208,7 +10785,7 @@
   {
    "id": "c33-xianyang",
    "chapter": 33,
-   "tier": "B",
+   "tier": "C",
    "category": "city",
    "difficulty": 5,
    "prompt": "Xianyang",
@@ -10234,7 +10811,11 @@
    "timeShare": 0.334,
    "timeMax": 1650,
    "placeMax": 3350,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The Qin capital is not named in the chapter's story of Shi Huangdi."
+   }
   },
   {
    "id": "c34-alesia",
@@ -10265,7 +10846,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Alesia and Vercingetorix are named."
+   }
   },
   {
    "id": "c34-britain",
@@ -10460,7 +11045,7 @@
   {
    "id": "c34-pharsalus",
    "chapter": 34,
-   "tier": "B",
+   "tier": "C",
    "category": "battle",
    "difficulty": 5,
    "prompt": "The Battle of Pharsalus",
@@ -10486,7 +11071,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "held out",
+    "reason": "The civil-war battle is not named in the chapter."
+   }
   },
   {
    "id": "c34-pompey",
@@ -10562,6 +11151,98 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c34-silk-road",
+   "chapter": 34,
+   "tier": "A",
+   "category": "daily-life",
+   "difficulty": 3,
+   "prompt": "Silk begins travelling west along a road across Asia",
+   "answer": "The Silk Road",
+   "subtitle": "An envoy sent to find allies comes home thirteen years late, with no allies but news of heavenly horses, grapes, and cities nobody had heard of.",
+   "place": {
+    "shape": "polygon",
+    "label": "From Chang'an through the Gansu corridor and the Tarim Basin to Samarkand",
+    "points": [
+     [
+      35.5,
+      109.5
+     ],
+     [
+      37.5,
+      103.5
+     ],
+     [
+      41.0,
+      95.0
+     ],
+     [
+      42.5,
+      88.0
+     ],
+     [
+      41.5,
+      80.0
+     ],
+     [
+      40.8,
+      73.0
+     ],
+     [
+      40.6,
+      66.0
+     ],
+     [
+      38.6,
+      66.0
+     ],
+     [
+      38.6,
+      73.0
+     ],
+     [
+      37.0,
+      80.0
+     ],
+     [
+      38.6,
+      88.0
+     ],
+     [
+      39.2,
+      95.0
+     ],
+     [
+      35.2,
+      103.0
+     ],
+     [
+      33.6,
+      108.5
+     ]
+    ]
+   },
+   "time": {
+    "start": -138,
+    "end": -110,
+    "timeBasis": "event-span",
+    "label": "From Zhang Qian's first mission to the first regular caravans"
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 800,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "In 138 BC the Han emperor Wu sent an officer named Zhang Qian west to find allies against the Xiongnu, the nomads raiding China's northern frontier. Zhang Qian was captured and held for ten years, escaped, reached the kingdoms of Central Asia, and came home in 126 BC with no alliance but with reports of Ferghana's heavenly horses, of grapes and alfalfa, and of trading cities as far west as Persia. The Han pushed garrisons out along the Gansu corridor, and caravans began carrying silk west and bringing horses, glass, and other goods east, along the routes a nineteenth-century German geographer would name the Silk Road. Silk passed from trader to trader rather than travelling the whole way with anyone, and by the time of Augustus rich Romans were wearing it without knowing quite where it came from.",
+   "bookBasis": "25th Anniversary edition: the Silk Road and the biography of Zhang Qian, between chapters 33 and 34.",
+   "timeShare": 0.52,
+   "timeMax": 2600,
+   "placeMax": 2400,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition: the Silk Road and the biography of Zhang Qian, between chapters 33 and 34."
+   }
   },
   {
    "id": "c34-veni-vidi-vici",
@@ -10808,6 +11489,43 @@
    "precisionLabel": "dated to the year"
   },
   {
+   "id": "c35-julian-calendar",
+   "chapter": 35,
+   "tier": "B",
+   "category": "invention",
+   "difficulty": 3,
+   "prompt": "A year of 365 days, with an extra day every fourth year",
+   "answer": "The Julian calendar",
+   "subtitle": "The old calendar had drifted three months out of step with the seasons, so one year was stretched to 445 days to put it right.",
+   "place": {
+    "shape": "circle",
+    "lat": 41.89,
+    "lon": 12.49,
+    "radiusKm": 80,
+    "label": "Rome"
+   },
+   "time": {
+    "start": -46,
+    "end": -45,
+    "timeBasis": "event-year",
+    "label": "The reform, in force from 1 January 45 BC"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "By the 40s BC the Roman calendar, kept by priests who added extra months when it suited them politically, had drifted about three months out of step with the seasons. Julius Caesar, advised by the Alexandrian astronomer Sosigenes, stretched 46 BC to 445 days and from 1 January 45 BC put Rome on a year of 365 days with a leap day every fourth year. The month Quintilis was renamed July in his honour, and Sextilis later became August after his heir. The Julian calendar is a little too long, by about eleven minutes a year, which is why Pope Gregory trimmed it in 1582 into the calendar used today.",
+   "bookBasis": "Chapter 35: Caesar's rule in Rome.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 35: Caesar's rule in Rome."
+   }
+  },
+  {
    "id": "c35-octavian-consul",
    "chapter": 35,
    "tier": "B",
@@ -10936,9 +11654,62 @@
    "precisionLabel": "dated to the year"
   },
   {
+   "id": "c35-spartacus",
+   "chapter": 35,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 3,
+   "prompt": "Gladiators break out of a training school and raise an army of slaves",
+   "answer": "The revolt of Spartacus",
+   "subtitle": "Seventy escapees armed with kitchen knives grow into an army that beats the forces sent against it for two years.",
+   "place": {
+    "shape": "multipoint",
+    "radiusKm": 120,
+    "label": "Capua, Vesuvius, and up and down Italy",
+    "points": [
+     [
+      41.08,
+      14.25
+     ],
+     [
+      40.82,
+      14.43
+     ],
+     [
+      39.5,
+      16.3
+     ],
+     [
+      44.65,
+      10.92
+     ]
+    ]
+   },
+   "time": {
+    "start": -73,
+    "end": -71,
+    "timeBasis": "event-span",
+    "label": "The revolt"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "In 73 BC about seventy gladiators broke out of a training school at Capua, armed at first with knives and spits from its kitchen, and took refuge on the slopes of Vesuvius. Led by Spartacus, a Thracian who had served with the Romans before being enslaved, they beat the forces sent against them, and runaway slaves and poor herdsmen joined until the army numbered tens of thousands and marched the length of Italy. Marcus Crassus finally crushed it in 71 BC; Spartacus died fighting, and six thousand captured rebels were crucified along the road from Capua to Rome.",
+   "bookBasis": "25th Anniversary edition biography of Spartacus; filed with Caesar's rise.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Spartacus; filed with Caesar's rise."
+   }
+  },
+  {
    "id": "c35-suetonius",
    "chapter": 35,
-   "tier": "B",
+   "tier": "C",
    "category": "person",
    "difficulty": 5,
    "prompt": "Suetonius",
@@ -10964,7 +11735,11 @@
    "timeShare": 0.488,
    "timeMax": 2450,
    "placeMax": 2550,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A Roman biographer, a source behind the story rather than part of it."
+   }
   },
   {
    "id": "c36-birth-of-jesus",
@@ -11035,6 +11810,43 @@
    "timeMax": 2500,
    "placeMax": 2500,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c36-hanukkah",
+   "chapter": 36,
+   "tier": "A",
+   "category": "daily-life",
+   "difficulty": 3,
+   "prompt": "A festival of lights for a temple made clean again",
+   "answer": "The first Hanukkah",
+   "subtitle": "Three years after a foreign king set up his own altar in it, the rebels take it back, pull the altar down, and celebrate for eight days.",
+   "place": {
+    "shape": "circle",
+    "lat": 31.778,
+    "lon": 35.235,
+    "radiusKm": 60,
+    "label": "The Temple in Jerusalem"
+   },
+   "time": {
+    "start": -165,
+    "end": -164,
+    "timeBasis": "event-year",
+    "label": "The rededication"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "high",
+   "reveal": "In 167 BC the Seleucid king Antiochus IV, who ruled Judea from Syria, banned Jewish practice and set up an altar to Zeus in the Temple at Jerusalem. A rebellion led by the priest Mattathias and then his son Judas, called Maccabeus, the Hammer, won back Jerusalem, and in about December 164 BC the rebels cleansed the Temple, built a new altar, and rededicated it with eight days of celebration. That rededication is the origin of Hanukkah, whose name means dedication; the story of a single day's oil burning for eight days is first recorded in the Talmud, written down centuries later.",
+   "bookBasis": "25th Anniversary edition biography of Judas Maccabee.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Judas Maccabee."
+   }
   },
   {
    "id": "c36-herod",
@@ -11151,7 +11963,7 @@
   {
    "id": "c36-maccabean-revolt",
    "chapter": 36,
-   "tier": "C",
+   "tier": "A",
    "category": "event",
    "difficulty": 5,
    "prompt": "The Maccabean revolt",
@@ -11177,7 +11989,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "now in play",
+    "reason": "The 25th Anniversary edition adds a biography of Judas Maccabee."
+   }
   },
   {
    "id": "c36-nazareth",
@@ -11301,7 +12117,11 @@
    "timeShare": 0.619,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Tiberius is named."
+   }
   },
   {
    "id": "c37-boadicea",
@@ -11353,6 +12173,41 @@
    "timeMax": 2600,
    "placeMax": 2400,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c37-catacombs",
+   "chapter": 37,
+   "tier": "A",
+   "category": "structure",
+   "difficulty": 4,
+   "prompt": "The catacombs",
+   "subtitle": "Miles of tunnels cut into soft rock outside the city walls, with the dead in shelves stacked to the ceiling.",
+   "place": {
+    "shape": "circle",
+    "lat": 41.855,
+    "lon": 12.514,
+    "radiusKm": 60,
+    "label": "Outside the walls of Rome, along the Appian Way"
+   },
+   "time": {
+    "start": 100,
+    "end": 400,
+    "timeBasis": "occupation",
+    "label": "Period of use"
+   },
+   "lambdaYears": 100,
+   "lambdaKm": 500,
+   "dateBasis": "archaeological",
+   "confidence": "high",
+   "reveal": "The catacombs were extensive networks of tunnels dug into soft volcanic rock outside the walls of ancient Rome, lined with narrow burial shelves stacked from floor to ceiling to hold the bodies of the dead. Contrary to popular legend, these tunnels functioned primarily as ordinary burial grounds rather than as secret hiding places for persecuted Christians, since Roman law already forbade burial within the city walls and separately protected the legal sanctity of tombs, which actually made cemeteries relatively safe, legally protected locations. The popular romantic image of early Christians secretly living down in the catacombs is largely a later invention, mostly added by nineteenth-century writers rather than reflecting how the catacombs were actually used in antiquity.",
+   "timeShare": 0.28,
+   "timeMax": 1400,
+   "placeMax": 3600,
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 37 (Rome and the Christians)."
+   }
   },
   {
    "id": "c37-claudius-invades-britain",
@@ -11424,6 +12279,114 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the decade"
+  },
+  {
+   "id": "c37-council-of-jerusalem",
+   "chapter": 37,
+   "tier": "C",
+   "category": "event",
+   "difficulty": 5,
+   "prompt": "The Council of Jerusalem",
+   "subtitle": "The first great argument: must a gentile become a Jew before he can become a Christian? The answer decided what the religion would be.",
+   "place": {
+    "shape": "circle",
+    "lat": 31.78,
+    "lon": 35.23,
+    "radiusKm": 60,
+    "label": "Jerusalem"
+   },
+   "time": {
+    "start": 48,
+    "end": 50,
+    "timeBasis": "event-year",
+    "label": "c. AD 49"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 400,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "The Council of Jerusalem was an early meeting of Christian leaders convened to settle Christianity's very first major internal dispute: whether non-Jewish converts to the new faith needed to first formally convert to Judaism, including undergoing circumcision, before they could become genuine Christians. The council ultimately decided that gentile converts did not need to become Jews first in order to become Christians. Had this decision gone the other way, Christianity would likely have remained a relatively small internal sect within Judaism rather than developing into an entirely separate world religion; nearly everything about how Christianity subsequently spread and developed depends directly on this early decision.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "held out",
+    "reason": "An episode from Acts the book does not tell.",
+    "chapter": "Was filed under chapter 39; moved to chapter 37 (Rome and the Christians)."
+   }
+  },
+  {
+   "id": "c37-damascus-road",
+   "chapter": 37,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 4,
+   "prompt": "The road to Damascus",
+   "subtitle": "A man travelling with warrants to arrest Christians is blinded by a light and arrives as one of them.",
+   "place": {
+    "shape": "circle",
+    "lat": 33.51,
+    "lon": 36.29,
+    "radiusKm": 100,
+    "label": "Near Damascus"
+   },
+   "time": {
+    "start": 33,
+    "end": 36,
+    "timeBasis": "event-year",
+    "label": "Paul's conversion"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "According to the New Testament Book of Acts, a devout Jewish Pharisee named Saul, traveling to Damascus specifically to arrest local Christians, was suddenly struck blind by a brilliant light and heard the voice of Jesus speaking directly to him. He arrived in Damascus not as a persecutor of Christians, but as a newly convinced follower of the very faith he had set out to suppress, and he took the name Paul. Historians date this dramatic conversion event by working backward from a separate, independently confirmed historical fact: an inscription confirms that a Roman official named Gallio served as proconsul of Achaia in AD 51 to 52, which anchors the timing of Paul's later stay in the city of Corinth, and everything in his life leading up to that point.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 37 (Rome and the Christians)."
+   }
+  },
+  {
+   "id": "c37-gospels-written",
+   "chapter": 37,
+   "tier": "A",
+   "category": "text",
+   "difficulty": 4,
+   "prompt": "The writing of the gospels",
+   "subtitle": "Four accounts set down a generation or two after the events, as the people who remembered them began to die.",
+   "place": {
+    "shape": "circle",
+    "lat": 36.2,
+    "lon": 36.16,
+    "radiusKm": 900,
+    "label": "The eastern empire; Antioch as the likeliest single centre"
+   },
+   "time": {
+    "start": 65,
+    "end": 100,
+    "timeBasis": "construction",
+    "label": "Composition"
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 900,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "The four New Testament Gospels, describing the life and teachings of Jesus, were written down roughly a generation or two after the events they describe took place, around the time when the last living eyewitnesses who personally remembered those events were beginning to die out. Most scholars generally place the Gospel of Mark as having been written first, around AD 70, and the Gospel of John as the latest, sometime around AD 90 to 100. More conservative scholars argue for dates roughly a decade or two earlier than this for all four Gospels, partly because none of the four accounts explicitly mentions the significant historical destruction of Jerusalem's temple in AD 70 as having already happened by the time of writing.",
+   "geoFixed": "was an arbitrary sea-and-coast midpoint at 36.0/30.0 on the Lycian shore",
+   "timeShare": 0.494,
+   "timeMax": 2450,
+   "placeMax": 2550,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 37 (Rome and the Christians).",
+    "check": "Whether the writing of the gospels is a subject."
+   }
   },
   {
    "id": "c37-great-fire",
@@ -11589,6 +12552,61 @@
    "precisionLabel": "dated to a reign or lifetime"
   },
   {
+   "id": "c37-paul",
+   "chapter": 37,
+   "tier": "A",
+   "category": "person",
+   "difficulty": 3,
+   "prompt": "Paul",
+   "subtitle": "A tentmaker, a Pharisee, and a Roman citizen, who spent thirty years walking and sailing between cities and writing letters to the ones he had left.",
+   "place": {
+    "shape": "multipoint",
+    "label": "Tarsus, Antioch, Ephesus, Corinth, Rome",
+    "radiusKm": 250,
+    "points": [
+     [
+      36.92,
+      34.9
+     ],
+     [
+      36.2,
+      36.16
+     ],
+     [
+      37.94,
+      27.34
+     ],
+     [
+      37.94,
+      22.93
+     ],
+     [
+      41.89,
+      12.48
+     ]
+    ]
+   },
+   "time": {
+    "start": 5,
+    "end": 67,
+    "timeBasis": "lifespan",
+    "label": "Approximate lifespan"
+   },
+   "lambdaYears": 50,
+   "lambdaKm": 800,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Paul was a Jewish Pharisee, a skilled tentmaker by trade, and also a Roman citizen, who after his dramatic conversion to Christianity spent roughly thirty years traveling by foot and by ship between cities across the eastern Mediterranean world, spreading the new Christian faith and writing letters back to the very communities he had left behind. His Roman citizenship is the specific reason tradition holds he was executed by beheading rather than by the far more painful and humiliating method of crucifixion. Paul's surviving letters are actually the earliest Christian documents historians possess, having been written even before any of the four Gospels themselves were composed.",
+   "timeShare": 0.485,
+   "timeMax": 2400,
+   "placeMax": 2600,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 37 (Rome and the Christians)."
+   }
+  },
+  {
    "id": "c37-persecution-under-nero",
    "chapter": 37,
    "tier": "A",
@@ -11623,7 +12641,7 @@
    "id": "c37-vesuvius",
    "chapter": 37,
    "tier": "A",
-   "category": "event",
+   "category": "nature",
    "difficulty": 3,
    "prompt": "The eruption of Vesuvius",
    "subtitle": "A column of ash eighteen miles high, then a surge of hot gas that killed everyone still there in moments.",
@@ -11649,6 +12667,42 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c38-augustine",
+   "chapter": 38,
+   "tier": "C",
+   "category": "person",
+   "difficulty": 4,
+   "prompt": "Augustine of Hippo",
+   "subtitle": "A North African bishop who wrote the first real autobiography, and then wrote a defence of Christianity against the charge that it had lost Rome.",
+   "place": {
+    "shape": "circle",
+    "lat": 36.88,
+    "lon": 7.75,
+    "radiusKm": 200,
+    "label": "Hippo Regius, in Roman North Africa"
+   },
+   "time": {
+    "start": 354,
+    "end": 430,
+    "timeBasis": "lifespan",
+    "label": "Lifespan"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 700,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "Augustine of Hippo was a Christian bishop in Roman North Africa, widely credited with writing the first true personal autobiography in Western literature, a work called the Confessions, describing his own spiritual and moral development. He later wrote a major work called The City of God specifically to answer pagan critics who blamed Rome's decline on its abandonment of the old Roman gods in favor of Christianity. He died while Vandal invaders were actively besieging his own city; The City of God went on to profoundly shape how medieval European thinkers understood and interpreted the whole sweep of human history for centuries afterward.",
+   "timeShare": 0.599,
+   "timeMax": 3000,
+   "placeMax": 2000,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "held out",
+    "reason": "Augustine belongs to the next volume's world, not this book's chapters on Rome and the Christians.",
+    "chapter": "Was filed under chapter 39; moved to chapter 38 (Rome Begins to Weaken)."
+   }
   },
   {
    "id": "c38-constantine",
@@ -11912,7 +12966,11 @@
    "timeShare": 0.37,
    "timeMax": 1850,
    "placeMax": 3150,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Helena appears with Constantine."
+   }
   },
   {
    "id": "c38-maximian",
@@ -11985,9 +13043,107 @@
    "precisionLabel": "dated to the year"
   },
   {
-   "id": "c38-tetrarchy",
+   "id": "c38-perpetua",
    "chapter": 38,
    "tier": "B",
+   "category": "person",
+   "difficulty": 5,
+   "prompt": "Perpetua",
+   "subtitle": "A young mother of good family, arrested with her slave, who kept a diary in prison until the day she died in the arena.",
+   "place": {
+    "shape": "circle",
+    "lat": 36.85,
+    "lon": 10.32,
+    "radiusKm": 80,
+    "label": "Carthage"
+   },
+   "time": {
+    "start": 203,
+    "end": 203,
+    "timeBasis": "event-year",
+    "label": "AD 203"
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Perpetua was a young Roman mother from a respectable family, arrested in Carthage along with her own enslaved servant for practicing the then-illegal religion of Christianity. While imprisoned and awaiting her execution in the arena, she kept a personal written diary describing her experiences and her faith, right up until the day she was killed. Her prison account survives today as one of the earliest known surviving texts written by a Christian woman anywhere, and it is also among the very earliest surviving texts written in Latin by any woman at all, of any religion.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 38 (Rome Begins to Weaken).",
+    "check": "Whether Perpetua's story is told; not among the confirmed new biographies."
+   }
+  },
+  {
+   "id": "c38-spread-of-christianity",
+   "chapter": 38,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 4,
+   "prompt": "The spread of Christianity",
+   "subtitle": "From a few dozen people in one province to perhaps a tenth of the empire, carried along Roman roads by ordinary travellers.",
+   "place": {
+    "shape": "polygon",
+    "label": "The Roman world and beyond",
+    "points": [
+     [
+      52.0,
+      -2.0
+     ],
+     [
+      48.0,
+      12.0
+     ],
+     [
+      46.0,
+      30.0
+     ],
+     [
+      37.0,
+      45.0
+     ],
+     [
+      30.0,
+      33.0
+     ],
+     [
+      31.0,
+      10.0
+     ],
+     [
+      36.0,
+      -6.0
+     ]
+    ]
+   },
+   "time": {
+    "start": 30,
+    "end": 313,
+    "timeBasis": "event-year",
+    "label": "From the beginning to legalisation"
+   },
+   "lambdaYears": 100,
+   "lambdaKm": 900,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "Christianity began as a small movement of just a few dozen followers concentrated in one Roman province, but by the time it was formally legalized across the empire, it had grown to make up perhaps a full tenth of the entire Roman Empire's total population, spreading largely along Roman roads carried by ordinary travelers, merchants, and soldiers rather than through any organized missionary campaign. The new religion spread especially quickly in cities and among women in particular. Remarkably, Christianity had already reached as far as Armenia and Ethiopia, regions entirely outside the borders of the Roman Empire itself, even before it was formally made legal within the empire's own borders.",
+   "timeShare": 0.403,
+   "timeMax": 2000,
+   "placeMax": 3000,
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 38 (Rome Begins to Weaken)."
+   }
+  },
+  {
+   "id": "c38-tetrarchy",
+   "chapter": 38,
+   "tier": "C",
    "category": "idea",
    "difficulty": 5,
    "prompt": "The Tetrarchy",
@@ -12029,7 +13185,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "held out",
+    "reason": "A historians' term; Diocletian's division of the empire and Maximian stay in play."
+   }
   },
   {
    "id": "c38-third-century-crisis",
@@ -12091,338 +13251,237 @@
    "timeShare": 0.509,
    "timeMax": 2550,
    "placeMax": 2450,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether the chaos before Diocletian is described."
+   }
   },
   {
-   "id": "c39-augustine",
+   "id": "c39-end-of-han",
    "chapter": 39,
-   "tier": "B",
-   "category": "person",
+   "tier": "A",
+   "category": "event",
    "difficulty": 4,
-   "prompt": "Augustine of Hippo",
-   "subtitle": "A North African bishop who wrote the first real autobiography, and then wrote a defence of Christianity against the charge that it had lost Rome.",
+   "prompt": "The end of the Han dynasty",
+   "subtitle": "Rebels in yellow headscarves, warlords who keep the boy emperor as a puppet, and four centuries of rule ending in a polite abdication.",
    "place": {
     "shape": "circle",
-    "lat": 36.88,
-    "lon": 7.75,
-    "radiusKm": 200,
-    "label": "Hippo Regius, in Roman North Africa"
+    "lat": 34.62,
+    "lon": 112.45,
+    "radiusKm": 300,
+    "label": "Luoyang and the North China Plain"
    },
    "time": {
-    "start": 354,
-    "end": 430,
-    "timeBasis": "lifespan",
-    "label": "Lifespan"
+    "start": 184,
+    "end": 220,
+    "timeBasis": "event-span",
+    "label": "From the Yellow Turban rising to the abdication"
    },
-   "lambdaYears": 40,
-   "lambdaKm": 700,
+   "lambdaYears": 60,
+   "lambdaKm": 600,
    "dateBasis": "secure",
    "confidence": "high",
-   "reveal": "Augustine of Hippo was a Christian bishop in Roman North Africa, widely credited with writing the first true personal autobiography in Western literature, a work called the Confessions, describing his own spiritual and moral development. He later wrote a major work called The City of God specifically to answer pagan critics who blamed Rome's decline on its abandonment of the old Roman gods in favor of Christianity. He died while Vandal invaders were actively besieging his own city; The City of God went on to profoundly shape how medieval European thinkers understood and interpreted the whole sweep of human history for centuries afterward.",
-   "timeShare": 0.599,
-   "timeMax": 3000,
-   "placeMax": 2000,
-   "precisionLabel": "dated to a reign or lifetime"
+   "reveal": "The Eastern Han was weakened in the second century AD by child emperors, palace eunuchs and in-law families fighting over power, and by peasants ruined by floods, famine, and land-grabbing. In 184 a religious movement whose followers wore yellow headscarves, the Yellow Turbans, rose across much of the empire; the generals who put it down kept their armies and became warlords, one of whom burned the capital, Luoyang, in 190. The last Han emperor spent his reign as a figurehead for the warlord Cao Cao, and in 220 abdicated in favour of Cao Cao's son, leaving China divided between the rival Three Kingdoms.",
+   "bookBasis": "Chapter 39: Troubles in China.",
+   "timeShare": 0.49,
+   "timeMax": 2450,
+   "placeMax": 2550,
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 39: Troubles in China."
+   }
   },
   {
-   "id": "c39-catacombs",
-   "chapter": 39,
-   "tier": "A",
-   "category": "structure",
-   "difficulty": 4,
-   "prompt": "The catacombs",
-   "subtitle": "Miles of tunnels cut into soft rock outside the city walls, with the dead in shelves stacked to the ceiling.",
-   "place": {
-    "shape": "circle",
-    "lat": 41.855,
-    "lon": 12.514,
-    "radiusKm": 60,
-    "label": "Outside the walls of Rome, along the Appian Way"
-   },
-   "time": {
-    "start": 100,
-    "end": 400,
-    "timeBasis": "occupation",
-    "label": "Period of use"
-   },
-   "lambdaYears": 100,
-   "lambdaKm": 500,
-   "dateBasis": "archaeological",
-   "confidence": "high",
-   "reveal": "The catacombs were extensive networks of tunnels dug into soft volcanic rock outside the walls of ancient Rome, lined with narrow burial shelves stacked from floor to ceiling to hold the bodies of the dead. Contrary to popular legend, these tunnels functioned primarily as ordinary burial grounds rather than as secret hiding places for persecuted Christians, since Roman law already forbade burial within the city walls and separately protected the legal sanctity of tombs, which actually made cemeteries relatively safe, legally protected locations. The popular romantic image of early Christians secretly living down in the catacombs is largely a later invention, mostly added by nineteenth-century writers rather than reflecting how the catacombs were actually used in antiquity.",
-   "timeShare": 0.28,
-   "timeMax": 1400,
-   "placeMax": 3600,
-   "precisionLabel": "dated to a few centuries"
-  },
-  {
-   "id": "c39-council-of-jerusalem",
-   "chapter": 39,
-   "tier": "B",
-   "category": "event",
-   "difficulty": 5,
-   "prompt": "The Council of Jerusalem",
-   "subtitle": "The first great argument: must a gentile become a Jew before he can become a Christian? The answer decided what the religion would be.",
-   "place": {
-    "shape": "circle",
-    "lat": 31.78,
-    "lon": 35.23,
-    "radiusKm": 60,
-    "label": "Jerusalem"
-   },
-   "time": {
-    "start": 48,
-    "end": 50,
-    "timeBasis": "event-year",
-    "label": "c. AD 49"
-   },
-   "lambdaYears": 40,
-   "lambdaKm": 400,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "The Council of Jerusalem was an early meeting of Christian leaders convened to settle Christianity's very first major internal dispute: whether non-Jewish converts to the new faith needed to first formally convert to Judaism, including undergoing circumcision, before they could become genuine Christians. The council ultimately decided that gentile converts did not need to become Jews first in order to become Christians. Had this decision gone the other way, Christianity would likely have remained a relatively small internal sect within Judaism rather than developing into an entirely separate world religion; nearly everything about how Christianity subsequently spread and developed depends directly on this early decision.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c39-damascus-road",
-   "chapter": 39,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 4,
-   "prompt": "The road to Damascus",
-   "subtitle": "A man travelling with warrants to arrest Christians is blinded by a light and arrives as one of them.",
-   "place": {
-    "shape": "circle",
-    "lat": 33.51,
-    "lon": 36.29,
-    "radiusKm": 100,
-    "label": "Near Damascus"
-   },
-   "time": {
-    "start": 33,
-    "end": 36,
-    "timeBasis": "event-year",
-    "label": "Paul's conversion"
-   },
-   "lambdaYears": 40,
-   "lambdaKm": 500,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "According to the New Testament Book of Acts, a devout Jewish Pharisee named Saul, traveling to Damascus specifically to arrest local Christians, was suddenly struck blind by a brilliant light and heard the voice of Jesus speaking directly to him. He arrived in Damascus not as a persecutor of Christians, but as a newly convinced follower of the very faith he had set out to suppress, and he took the name Paul. Historians date this dramatic conversion event by working backward from a separate, independently confirmed historical fact: an inscription confirms that a Roman official named Gallio served as proconsul of Achaia in AD 51 to 52, which anchors the timing of Paul's later stay in the city of Corinth, and everything in his life leading up to that point.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c39-gospels-written",
+   "id": "c39-pliny",
    "chapter": 39,
    "tier": "A",
    "category": "text",
-   "difficulty": 4,
-   "prompt": "The writing of the gospels",
-   "subtitle": "Four accounts set down a generation or two after the events, as the people who remembered them began to die.",
+   "difficulty": 3,
+   "prompt": "A teenager watches a volcano erupt and writes it all down",
+   "answer": "Pliny the Younger's letters",
+   "subtitle": "From across the bay, a cloud shaped like a pine tree; later, darkness at midday, and people fleeing with pillows tied over their heads.",
    "place": {
     "shape": "circle",
-    "lat": 36.2,
-    "lon": 36.16,
-    "radiusKm": 900,
-    "label": "The eastern empire; Antioch as the likeliest single centre"
+    "lat": 40.79,
+    "lon": 14.25,
+    "radiusKm": 35,
+    "label": "Misenum, across the Bay of Naples from Vesuvius"
    },
    "time": {
-    "start": 65,
-    "end": 100,
-    "timeBasis": "construction",
-    "label": "Composition"
-   },
-   "lambdaYears": 60,
-   "lambdaKm": 900,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "The four New Testament Gospels, describing the life and teachings of Jesus, were written down roughly a generation or two after the events they describe took place, around the time when the last living eyewitnesses who personally remembered those events were beginning to die out. Most scholars generally place the Gospel of Mark as having been written first, around AD 70, and the Gospel of John as the latest, sometime around AD 90 to 100. More conservative scholars argue for dates roughly a decade or two earlier than this for all four Gospels, partly because none of the four accounts explicitly mentions the significant historical destruction of Jerusalem's temple in AD 70 as having already happened by the time of writing.",
-   "geoFixed": "was an arbitrary sea-and-coast midpoint at 36.0/30.0 on the Lycian shore",
-   "timeShare": 0.494,
-   "timeMax": 2450,
-   "placeMax": 2550,
-   "precisionLabel": "dated to a reign or lifetime"
-  },
-  {
-   "id": "c39-paul",
-   "chapter": 39,
-   "tier": "A",
-   "category": "person",
-   "difficulty": 3,
-   "prompt": "Paul",
-   "subtitle": "A tentmaker, a Pharisee, and a Roman citizen, who spent thirty years walking and sailing between cities and writing letters to the ones he had left.",
-   "place": {
-    "shape": "multipoint",
-    "label": "Tarsus, Antioch, Ephesus, Corinth, Rome",
-    "radiusKm": 250,
-    "points": [
-     [
-      36.92,
-      34.9
-     ],
-     [
-      36.2,
-      36.16
-     ],
-     [
-      37.94,
-      27.34
-     ],
-     [
-      37.94,
-      22.93
-     ],
-     [
-      41.89,
-      12.48
-     ]
-    ]
-   },
-   "time": {
-    "start": 5,
-    "end": 67,
-    "timeBasis": "lifespan",
-    "label": "Approximate lifespan"
+    "start": 79,
+    "end": 107,
+    "timeBasis": "event-span",
+    "label": "From the eruption to the letters describing it"
    },
    "lambdaYears": 50,
-   "lambdaKm": 800,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "Paul was a Jewish Pharisee, a skilled tentmaker by trade, and also a Roman citizen, who after his dramatic conversion to Christianity spent roughly thirty years traveling by foot and by ship between cities across the eastern Mediterranean world, spreading the new Christian faith and writing letters back to the very communities he had left behind. His Roman citizenship is the specific reason tradition holds he was executed by beheading rather than by the far more painful and humiliating method of crucifixion. Paul's surviving letters are actually the earliest Christian documents historians possess, having been written even before any of the four Gospels themselves were composed.",
-   "timeShare": 0.485,
-   "timeMax": 2400,
-   "placeMax": 2600,
-   "precisionLabel": "dated to a reign or lifetime"
-  },
-  {
-   "id": "c39-perpetua",
-   "chapter": 39,
-   "tier": "B",
-   "category": "person",
-   "difficulty": 5,
-   "prompt": "Perpetua",
-   "subtitle": "A young mother of good family, arrested with her slave, who kept a diary in prison until the day she died in the arena.",
-   "place": {
-    "shape": "circle",
-    "lat": 36.85,
-    "lon": 10.32,
-    "radiusKm": 80,
-    "label": "Carthage"
-   },
-   "time": {
-    "start": 203,
-    "end": 203,
-    "timeBasis": "event-year",
-    "label": "AD 203"
-   },
-   "lambdaYears": 60,
-   "lambdaKm": 500,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "Perpetua was a young Roman mother from a respectable family, arrested in Carthage along with her own enslaved servant for practicing the then-illegal religion of Christianity. While imprisoned and awaiting her execution in the arena, she kept a personal written diary describing her experiences and her faith, right up until the day she was killed. Her prison account survives today as one of the earliest known surviving texts written by a Christian woman anywhere, and it is also among the very earliest surviving texts written in Latin by any woman at all, of any religion.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c39-spread-of-christianity",
-   "chapter": 39,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 4,
-   "prompt": "The spread of Christianity",
-   "subtitle": "From a few dozen people in one province to perhaps a tenth of the empire, carried along Roman roads by ordinary travellers.",
-   "place": {
-    "shape": "polygon",
-    "label": "The Roman world and beyond",
-    "points": [
-     [
-      52.0,
-      -2.0
-     ],
-     [
-      48.0,
-      12.0
-     ],
-     [
-      46.0,
-      30.0
-     ],
-     [
-      37.0,
-      45.0
-     ],
-     [
-      30.0,
-      33.0
-     ],
-     [
-      31.0,
-      10.0
-     ],
-     [
-      36.0,
-      -6.0
-     ]
-    ]
-   },
-   "time": {
-    "start": 30,
-    "end": 313,
-    "timeBasis": "event-year",
-    "label": "From the beginning to legalisation"
-   },
-   "lambdaYears": 100,
-   "lambdaKm": 900,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "Christianity began as a small movement of just a few dozen followers concentrated in one Roman province, but by the time it was formally legalized across the empire, it had grown to make up perhaps a full tenth of the entire Roman Empire's total population, spreading largely along Roman roads carried by ordinary travelers, merchants, and soldiers rather than through any organized missionary campaign. The new religion spread especially quickly in cities and among women in particular. Remarkably, Christianity had already reached as far as Armenia and Ethiopia, regions entirely outside the borders of the Roman Empire itself, even before it was formally made legal within the empire's own borders.",
-   "timeShare": 0.403,
-   "timeMax": 2000,
-   "placeMax": 3000,
-   "precisionLabel": "dated to a few centuries"
-  },
-  {
-   "id": "c39-state-religion",
-   "chapter": 39,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 4,
-   "prompt": "Christianity becomes the state religion",
-   "subtitle": "Within a lifetime of being illegal, it is the only religion the empire permits — and the old temples close.",
-   "place": {
-    "shape": "circle",
-    "lat": 41.01,
-    "lon": 28.98,
-    "radiusKm": 500,
-    "label": "Constantinople and the empire"
-   },
-   "time": {
-    "start": 380,
-    "end": 392,
-    "timeBasis": "event-year",
-    "label": "From the Edict of Thessalonica to the ban on pagan sacrifice"
-   },
-   "lambdaYears": 30,
-   "lambdaKm": 800,
+   "lambdaKm": 400,
    "dateBasis": "secure",
    "confidence": "high",
-   "reveal": "Within about a single lifetime of being an illegal, persecuted religion, Christianity became the only religion the Roman Empire officially permitted, as emperors ordered pagan temples closed and banned traditional sacrifices to the old gods. The emperor Theodosius I closed the famous oracle at Delphi and ended the ancient Olympic Games, both traditions that had continued for well over a thousand years by that point. Only about eighty years separate the last official Roman persecution of Christians from the first instances of Christians themselves using state power to persecute pagans and other religious minorities.",
+   "reveal": "Pliny the Younger was seventeen in AD 79, staying with his uncle, the admiral and naturalist Pliny the Elder, at the naval base of Misenum, when a vast cloud shaped like an umbrella pine rose over Vesuvius across the bay. His uncle sailed toward the mountain to rescue friends and died on the shore at Stabiae; Pliny and his mother escaped the next day through falling ash and darkness. A quarter of a century later the historian Tacitus asked him what had happened, and his two letters in reply are the only eyewitness account of the eruption — careful enough that volcanologists still call this kind of eruption Plinian.",
+   "bookBasis": "25th Anniversary edition biography of Pliny the Younger, between chapters 38 and 39.",
+   "timeShare": 0.52,
+   "timeMax": 2600,
+   "placeMax": 2400,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Pliny the Younger, between chapters 38 and 39."
+   }
+  },
+  {
+   "id": "c40-dangun",
+   "chapter": 40,
+   "tier": "B",
+   "category": "deity-or-myth",
+   "difficulty": 4,
+   "prompt": "Dangun and the first Korean kingdom",
+   "subtitle": "A bear that keeps to a cave for a hundred days, eating only garlic and mugwort, becomes a woman — and her son founds a kingdom.",
+   "place": {
+    "shape": "circle",
+    "lat": 40.3,
+    "lon": 124.5,
+    "radiusKm": 350,
+    "label": "Northwest Korea and the Liaodong peninsula"
+   },
+   "time": {
+    "start": -2333,
+    "end": -108,
+    "timeBasis": "tradition",
+    "label": "From the legendary founding to the Han conquest"
+   },
+   "lambdaYears": 250,
+   "lambdaKm": 700,
+   "dateBasis": "traditional",
+   "confidence": "low",
+   "reveal": "According to Korean tradition, Hwanung, son of the lord of heaven, came down to a mountain and was asked by a tiger and a bear to make them human; the bear endured a hundred days in a cave eating only mugwort and garlic and became a woman, and her son Dangun founded the kingdom of Joseon — now called Gojoseon, Old Joseon — in 2333 BC. The story was first written down in the thirteenth century AD, and historians place the real kingdom in the first millennium BC, centred on Liaodong and northwestern Korea. In 108 BC the Han emperor Wu conquered it and set up Chinese commanderies, one of which, near modern Pyongyang, lasted four hundred years.",
+   "bookBasis": "Chapter 40: Lands East of China — ancient Korea.",
+   "timeShare": 0.28,
+   "timeMax": 1400,
+   "placeMax": 3600,
+   "precisionLabel": "known only as a long era",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 40: Lands East of China — ancient Korea."
+   }
+  },
+  {
+   "id": "c40-seismoscope",
+   "chapter": 40,
+   "tier": "A",
+   "category": "invention",
+   "difficulty": 3,
+   "prompt": "A bronze jar that drops a ball when the earth shakes far away",
+   "answer": "Zhang Heng's earthquake detector",
+   "subtitle": "Eight dragons around the rim and eight open-mouthed toads below — and one day a ball falls when no one in the city has felt a thing.",
+   "place": {
+    "shape": "circle",
+    "lat": 34.62,
+    "lon": 112.45,
+    "radiusKm": 100,
+    "label": "Luoyang, the Eastern Han capital"
+   },
+   "time": {
+    "start": 132,
+    "end": 138,
+    "timeBasis": "event-span",
+    "label": "Built in 132; proved itself about 138"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "high",
+   "reveal": "Zhang Heng was a court astronomer, mathematician, poet, and inventor of the Eastern Han dynasty, and in AD 132 he presented the emperor with an instrument for detecting distant earthquakes. As the dynasty's history describes it, it was a bronze vessel with eight dragons around it, each holding a ball in its mouth above an open-mouthed toad; a tremor set off a mechanism inside, and one dragon dropped its ball, showing the direction of the shock. The court doubted it until, around 138, a ball fell when nobody in the capital had felt anything, and days later a messenger arrived reporting an earthquake far to the west. No example survives, and modern reconstructions are guesses at what was inside.",
+   "bookBasis": "25th Anniversary edition biography of Zhang Heng, between chapters 39 and 40.",
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "added",
+    "reason": "25th Anniversary edition biography of Zhang Heng, between chapters 39 and 40."
+   }
   },
   {
-   "id": "c40-adrianople",
+   "id": "c40-three-kingdoms-korea",
    "chapter": 40,
+   "tier": "B",
+   "category": "empire-or-dynasty",
+   "difficulty": 4,
+   "prompt": "The Three Kingdoms of Korea",
+   "subtitle": "A northern kingdom of horsemen and mountain fortresses, a western one of sailors and craftsmen, and a southeastern one rich in gold crowns.",
+   "place": {
+    "shape": "polygon",
+    "label": "The Korean peninsula and southern Manchuria",
+    "points": [
+     [
+      42.8,
+      126.0
+     ],
+     [
+      42.0,
+      129.5
+     ],
+     [
+      38.0,
+      129.3
+     ],
+     [
+      35.1,
+      129.4
+     ],
+     [
+      34.3,
+      127.0
+     ],
+     [
+      34.6,
+      126.2
+     ],
+     [
+      37.0,
+      126.0
+     ],
+     [
+      38.5,
+      124.7
+     ],
+     [
+      40.5,
+      121.5
+     ],
+     [
+      42.5,
+      123.5
+     ]
+    ]
+   },
+   "time": {
+    "start": -57,
+    "end": 500,
+    "trueEnd": 668,
+    "timeBasis": "tradition",
+    "label": "From the traditional foundings (scored to the AD 500 timeline limit)"
+   },
+   "lambdaYears": 150,
+   "lambdaKm": 700,
+   "dateBasis": "traditional",
+   "confidence": "medium",
+   "reveal": "Korean histories say three kingdoms were founded within forty years of one another in the first century BC: Silla in the southeast in 57 BC, Goguryeo in the north in 37 BC, and Baekje in the southwest in 18 BC, though archaeology suggests Silla and Baekje became real states rather later. Goguryeo, a kingdom of mounted warriors and mountain fortresses, came to rule much of Manchuria; Baekje traded across the sea with China and Japan and carried Buddhism and Chinese writing to the Japanese; Silla, the smallest at first, buried its kings with gold crowns shaped like branching trees. Silla conquered the other two in 668, beyond the end of this timeline.",
+   "bookBasis": "Chapter 40: Lands East of China — ancient Korea.",
+   "timeShare": 0.28,
+   "timeMax": 1400,
+   "placeMax": 3600,
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "added",
+    "reason": "Chapter 40: Lands East of China — ancient Korea."
+   }
+  },
+  {
+   "id": "c41-adrianople",
+   "chapter": 41,
    "tier": "A",
    "category": "battle",
    "difficulty": 4,
@@ -12449,295 +13508,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c40-division-395",
-   "chapter": 40,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 4,
-   "prompt": "The final division of the empire",
-   "subtitle": "Theodosius leaves the east to one son and the west to the other, and the two halves never share a ruler again.",
-   "place": {
-    "shape": "circle",
-    "lat": 42.0,
-    "lon": 20.0,
-    "radiusKm": 500,
-    "label": "The line through the Balkans"
-   },
-   "time": {
-    "start": 395,
-    "end": 395,
-    "timeBasis": "event-year",
-    "label": "AD 395"
-   },
-   "lambdaYears": 30,
-   "lambdaKm": 800,
-   "dateBasis": "secure",
-   "confidence": "high",
-   "reveal": "When the Roman emperor Theodosius I died, he left the eastern half of the empire to one of his sons and the western half to the other, and the two halves of the Roman Empire would never again be reunited under a single ruler afterward. His sons, Arcadius and Honorius, were only seventeen and ten years old respectively when they inherited their portions of the empire. The wealthier, more urbanized eastern half, with its shorter and more defensible frontier, would go on to survive for another thousand years, while the western half had only about eighty more years left before it collapsed entirely.",
-   "sotwTime": {
-    "start": 395,
-    "end": 395
-   },
-   "timeShare": 0.62,
-   "timeMax": 3100,
-   "placeMax": 1900,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c40-germanic-peoples",
-   "chapter": 40,
-   "tier": "A",
-   "category": "people-group",
-   "difficulty": 4,
-   "prompt": "The Germanic peoples",
-   "subtitle": "Farmers and warriors beyond the Rhine and Danube, whom Rome fought, hired, traded with, and eventually could not do without.",
-   "place": {
-    "shape": "polygon",
-    "label": "Beyond the Rhine and Danube frontiers",
-    "points": [
-     [
-      56.0,
-      8.0
-     ],
-     [
-      55.0,
-      22.0
-     ],
-     [
-      49.0,
-      26.0
-     ],
-     [
-      47.0,
-      17.0
-     ],
-     [
-      50.0,
-      7.0
-     ],
-     [
-      53.0,
-      6.0
-     ]
-    ]
-   },
-   "time": {
-    "start": -100,
-    "end": 500,
-    "timeBasis": "floruit",
-    "label": "Roman contact through the migrations"
-   },
-   "lambdaYears": 200,
-   "lambdaKm": 800,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "The Germanic peoples were farming and warrior societies living beyond Rome's Rhine and Danube river frontiers, whom Rome fought as enemies, hired as soldiers, traded with extensively, and eventually came to depend on so heavily that the empire genuinely could not function without them. By the fourth century AD, a very large proportion of the actual soldiers serving in the Roman army were themselves ethnically Germanic. As a result, by this late period, the practical distinction between a foreign \"barbarian invasion\" and an internal Roman army \"mutiny\" had become genuinely difficult for contemporaries to draw clearly.",
-   "timeShare": 0.36,
-   "timeMax": 1800,
-   "placeMax": 3200,
-   "precisionLabel": "dated to a few centuries"
-  },
-  {
-   "id": "c40-goths-cross-danube",
-   "chapter": 40,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 5,
-   "prompt": "The Goths cross the Danube",
-   "subtitle": "A whole people asks for asylum, is admitted, is then starved and cheated by the officials meant to feed them — and takes up arms.",
-   "place": {
-    "shape": "circle",
-    "lat": 44.0,
-    "lon": 27.5,
-    "radiusKm": 200,
-    "label": "The lower Danube frontier"
-   },
-   "time": {
-    "start": 376,
-    "end": 376,
-    "timeBasis": "event-year",
-    "label": "AD 376"
-   },
-   "lambdaYears": 30,
-   "lambdaKm": 600,
-   "dateBasis": "secure",
-   "confidence": "high",
-   "reveal": "A large Gothic population, fleeing invading Huns from further east, requested and were granted formal asylum to cross the Danube River and settle peacefully within Roman imperial territory. Roman officials assigned to feed and resettle them instead exploited and cheated the refugees, deliberately starving many of them, which eventually drove the desperate Goths to take up arms in open revolt against Rome. The Roman historian Ammianus Marcellinus, writing close to these events, places the blame for the resulting revolt squarely on Roman official corruption and mistreatment, rather than on any inherent Gothic treachery; historians generally consider this crisis the true beginning of the long process that eventually led to the fall of the Western Roman Empire.",
-   "timeShare": 0.62,
-   "timeMax": 3100,
-   "placeMax": 1900,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c40-hadrians-wall",
-   "chapter": 40,
-   "tier": "B",
-   "category": "structure",
-   "difficulty": 4,
-   "prompt": "Hadrian's Wall",
-   "subtitle": "Seventy-three miles of stone across the narrowest part of the island, with a fort every Roman mile.",
-   "place": {
-    "shape": "circle",
-    "lat": 55.02,
-    "lon": -2.29,
-    "radiusKm": 100,
-    "label": "Northern Britain, Tyne to Solway"
-   },
-   "time": {
-    "start": 122,
-    "end": 410,
-    "timeBasis": "occupation",
-    "label": "From construction to the withdrawal from Britain"
-   },
-   "lambdaYears": 80,
-   "lambdaKm": 500,
-   "dateBasis": "secure",
-   "confidence": "high",
-   "reveal": "Hadrian's Wall was a fortified stone barrier stretching seventy-three miles across the narrowest part of the island of Britain, built with a small fort positioned roughly every Roman mile along its entire length. Historians think it likely functioned as much as a controlled customs checkpoint and a visible political statement of Roman power as it did as a strict military defensive barrier. A remarkable cache of preserved wooden writing tablets found at Vindolanda, a fort located just behind the wall, includes a personal birthday party invitation written by one Roman woman to another, considered the earliest known piece of writing in Latin composed by a woman.",
-   "timeShare": 0.521,
-   "timeMax": 2600,
-   "placeMax": 2400,
-   "precisionLabel": "dated to a few centuries"
-  },
-  {
-   "id": "c40-huns-arrive",
-   "chapter": 40,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 4,
-   "prompt": "The Huns arrive in Europe",
-   "subtitle": "Horse archers out of the eastern steppe who beat everyone they met, and pushed whole nations west ahead of them.",
-   "place": {
-    "shape": "circle",
-    "lat": 47.5,
-    "lon": 35.0,
-    "radiusKm": 500,
-    "label": "The steppe north of the Black Sea"
-   },
-   "time": {
-    "start": 370,
-    "end": 376,
-    "timeBasis": "event-year",
-    "label": "Their appearance on the Roman horizon"
-   },
-   "lambdaYears": 40,
-   "lambdaKm": 800,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "The Huns were formidable horse-riding archers who emerged suddenly out of the eastern steppes north of the Black Sea, decisively defeating essentially every people they encountered as they expanded westward. Their arrival triggered a chain reaction, pushing entire other peoples and nations violently westward ahead of them, out of their own traditional homelands, in a desperate search for safety. The wider domino effect the Huns set in motion across Europe ultimately matters more to history than the Huns themselves did directly, since it was pressure from the Huns that specifically drove the Goths to the Danube frontier seeking Roman protection in the first place.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the decade"
-  },
-  {
-   "id": "c40-rhine-crossing",
-   "chapter": 40,
-   "tier": "A",
-   "category": "event",
-   "difficulty": 5,
-   "prompt": "The crossing of the Rhine",
-   "subtitle": "On the last night of the year, Vandals, Alans, and Sueves cross the frozen river into Gaul, and the frontier is simply gone.",
-   "place": {
-    "shape": "circle",
-    "lat": 49.99,
-    "lon": 8.27,
-    "radiusKm": 150,
-    "label": "The Rhine near Mainz"
-   },
-   "time": {
-    "start": 406,
-    "end": 407,
-    "timeBasis": "event-year",
-    "label": "31 December AD 406"
-   },
-   "lambdaYears": 30,
-   "lambdaKm": 500,
-   "dateBasis": "conventional",
-   "confidence": "medium",
-   "reveal": "On the last night of a particular year, several large Germanic groups, including the Vandals, Alans, and Sueves, crossed the frozen Rhine River together into Roman Gaul, effectively erasing what had long been one of Rome's most important and heavily defended frontier lines almost overnight. The Roman military garrison originally responsible for defending this stretch of frontier proved unable to stop the crossing. In the resulting emergency, Roman troops were hastily withdrawn from Britain to help defend Gaul instead, and Britain itself was never fully regarrisoned by Roman forces again afterward.",
-   "timeShare": 0.5,
-   "timeMax": 2500,
-   "placeMax": 2500,
-   "precisionLabel": "dated to the year"
-  },
-  {
-   "id": "c40-theodosius",
-   "chapter": 40,
-   "tier": "A",
-   "category": "ruler",
-   "difficulty": 4,
-   "prompt": "Theodosius I",
-   "subtitle": "The last man to rule the whole Roman world, who did public penance when a bishop shut him out of church.",
-   "place": {
-    "shape": "circle",
-    "lat": 41.01,
-    "lon": 28.98,
-    "radiusKm": 500,
-    "label": "Constantinople"
-   },
-   "time": {
-    "start": 379,
-    "end": 395,
-    "timeBasis": "reign",
-    "label": "Reign of Theodosius I"
-   },
-   "lambdaYears": 30,
-   "lambdaKm": 700,
-   "dateBasis": "secure",
-   "confidence": "high",
-   "reveal": "Theodosius I was the final Roman emperor to rule the entire unified Roman world, both east and west, under one single authority before it was permanently divided between his two sons. In a remarkable episode, the powerful bishop Ambrose of Milan once barred Theodosius from receiving Christian communion after Theodosius's soldiers had carried out a brutal massacre at Thessalonica, and the emperor publicly submitted to this religious punishment. This marked the first time in Roman history that an emperor had openly accepted that a church leader possessed genuine moral authority to judge and discipline even the emperor himself.",
-   "timeShare": 0.62,
-   "timeMax": 3100,
-   "placeMax": 1900,
-   "precisionLabel": "dated to the decade"
-  },
-  {
-   "id": "c40-vandals",
-   "chapter": 40,
-   "tier": "B",
-   "category": "people-group",
-   "difficulty": 5,
-   "prompt": "The Vandals",
-   "subtitle": "Crossed a continent, crossed the sea, took the richest province in the west, and built a fleet.",
-   "place": {
-    "shape": "multipoint",
-    "label": "From the Rhine through Spain to Carthage",
-    "radiusKm": 350,
-    "points": [
-     [
-      49.99,
-      8.27
-     ],
-     [
-      37.4,
-      -5.9
-     ],
-     [
-      36.85,
-      10.32
-     ]
-    ]
-   },
-   "time": {
-    "start": 406,
-    "end": 500,
-    "timeBasis": "floruit",
-    "label": "From the Rhine crossing to the Byzantine reconquest (scored to the AD 500 timeline limit)",
-    "trueEnd": 534
-   },
-   "lambdaYears": 60,
-   "lambdaKm": 800,
-   "dateBasis": "secure",
-   "confidence": "high",
-   "reveal": "The Vandals were a Germanic people who migrated an enormous distance across the European continent, eventually crossing the sea into North Africa, where they conquered Carthage, one of the wealthiest and most valuable provinces remaining in the western Roman Empire, and went on to build a formidable naval fleet of their own. Capturing Carthage in AD 439 cut off a critical source of grain shipments that had long helped feed the city of Rome itself. The modern English word \"vandalism,\" meaning senseless destruction, only dates back to the 1790s, and most historians today consider it a fairly unfair label, since the Vandals themselves were not noticeably more destructive than most other conquering peoples of their era.",
-   "timeShare": 0.593,
-   "timeMax": 2950,
-   "placeMax": 2050,
-   "precisionLabel": "dated to about a century"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
   },
   {
    "id": "c41-alaric",
@@ -12915,6 +13690,45 @@
    "precisionLabel": "dated to the year"
   },
   {
+   "id": "c41-division-395",
+   "chapter": 41,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 4,
+   "prompt": "The final division of the empire",
+   "subtitle": "Theodosius leaves the east to one son and the west to the other, and the two halves never share a ruler again.",
+   "place": {
+    "shape": "circle",
+    "lat": 42.0,
+    "lon": 20.0,
+    "radiusKm": 500,
+    "label": "The line through the Balkans"
+   },
+   "time": {
+    "start": 395,
+    "end": 395,
+    "timeBasis": "event-year",
+    "label": "AD 395"
+   },
+   "lambdaYears": 30,
+   "lambdaKm": 800,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "When the Roman emperor Theodosius I died, he left the eastern half of the empire to one of his sons and the western half to the other, and the two halves of the Roman Empire would never again be reunited under a single ruler afterward. His sons, Arcadius and Honorius, were only seventeen and ten years old respectively when they inherited their portions of the empire. The wealthier, more urbanized eastern half, with its shorter and more defensible frontier, would go on to survive for another thousand years, while the western half had only about eighty more years left before it collapsed entirely.",
+   "sotwTime": {
+    "start": 395,
+    "end": 395
+   },
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
    "id": "c41-execution-of-stilicho",
    "chapter": 41,
    "tier": "A",
@@ -12950,6 +13764,134 @@
    "precisionLabel": "dated to the year"
   },
   {
+   "id": "c41-germanic-peoples",
+   "chapter": 41,
+   "tier": "A",
+   "category": "people-group",
+   "difficulty": 4,
+   "prompt": "The Germanic peoples",
+   "subtitle": "Farmers and warriors beyond the Rhine and Danube, whom Rome fought, hired, traded with, and eventually could not do without.",
+   "place": {
+    "shape": "polygon",
+    "label": "Beyond the Rhine and Danube frontiers",
+    "points": [
+     [
+      56.0,
+      8.0
+     ],
+     [
+      55.0,
+      22.0
+     ],
+     [
+      49.0,
+      26.0
+     ],
+     [
+      47.0,
+      17.0
+     ],
+     [
+      50.0,
+      7.0
+     ],
+     [
+      53.0,
+      6.0
+     ]
+    ]
+   },
+   "time": {
+    "start": -100,
+    "end": 500,
+    "timeBasis": "floruit",
+    "label": "Roman contact through the migrations"
+   },
+   "lambdaYears": 200,
+   "lambdaKm": 800,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "The Germanic peoples were farming and warrior societies living beyond Rome's Rhine and Danube river frontiers, whom Rome fought as enemies, hired as soldiers, traded with extensively, and eventually came to depend on so heavily that the empire genuinely could not function without them. By the fourth century AD, a very large proportion of the actual soldiers serving in the Roman army were themselves ethnically Germanic. As a result, by this late period, the practical distinction between a foreign \"barbarian invasion\" and an internal Roman army \"mutiny\" had become genuinely difficult for contemporaries to draw clearly.",
+   "timeShare": 0.36,
+   "timeMax": 1800,
+   "placeMax": 3200,
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
+   "id": "c41-goths-cross-danube",
+   "chapter": 41,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 5,
+   "prompt": "The Goths cross the Danube",
+   "subtitle": "A whole people asks for asylum, is admitted, is then starved and cheated by the officials meant to feed them — and takes up arms.",
+   "place": {
+    "shape": "circle",
+    "lat": 44.0,
+    "lon": 27.5,
+    "radiusKm": 200,
+    "label": "The lower Danube frontier"
+   },
+   "time": {
+    "start": 376,
+    "end": 376,
+    "timeBasis": "event-year",
+    "label": "AD 376"
+   },
+   "lambdaYears": 30,
+   "lambdaKm": 600,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "A large Gothic population, fleeing invading Huns from further east, requested and were granted formal asylum to cross the Danube River and settle peacefully within Roman imperial territory. Roman officials assigned to feed and resettle them instead exploited and cheated the refugees, deliberately starving many of them, which eventually drove the desperate Goths to take up arms in open revolt against Rome. The Roman historian Ammianus Marcellinus, writing close to these events, places the blame for the resulting revolt squarely on Roman official corruption and mistreatment, rather than on any inherent Gothic treachery; historians generally consider this crisis the true beginning of the long process that eventually led to the fall of the Western Roman Empire.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
+   "id": "c41-hadrians-wall",
+   "chapter": 41,
+   "tier": "B",
+   "category": "structure",
+   "difficulty": 4,
+   "prompt": "Hadrian's Wall",
+   "subtitle": "Seventy-three miles of stone across the narrowest part of the island, with a fort every Roman mile.",
+   "place": {
+    "shape": "circle",
+    "lat": 55.02,
+    "lon": -2.29,
+    "radiusKm": 100,
+    "label": "Northern Britain, Tyne to Solway"
+   },
+   "time": {
+    "start": 122,
+    "end": 410,
+    "timeBasis": "occupation",
+    "label": "From construction to the withdrawal from Britain"
+   },
+   "lambdaYears": 80,
+   "lambdaKm": 500,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "Hadrian's Wall was a fortified stone barrier stretching seventy-three miles across the narrowest part of the island of Britain, built with a small fort positioned roughly every Roman mile along its entire length. Historians think it likely functioned as much as a controlled customs checkpoint and a visible political statement of Roman power as it did as a strict military defensive barrier. A remarkable cache of preserved wooden writing tablets found at Vindolanda, a fort located just behind the wall, includes a personal birthday party invitation written by one Roman woman to another, considered the earliest known piece of writing in Latin composed by a woman.",
+   "timeShare": 0.521,
+   "timeMax": 2600,
+   "placeMax": 2400,
+   "precisionLabel": "dated to a few centuries",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
    "id": "c41-honoria",
    "chapter": 41,
    "tier": "B",
@@ -12979,6 +13921,76 @@
    "timeMax": 2500,
    "placeMax": 2500,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c41-huns-arrive",
+   "chapter": 41,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 4,
+   "prompt": "The Huns arrive in Europe",
+   "subtitle": "Horse archers out of the eastern steppe who beat everyone they met, and pushed whole nations west ahead of them.",
+   "place": {
+    "shape": "circle",
+    "lat": 47.5,
+    "lon": 35.0,
+    "radiusKm": 500,
+    "label": "The steppe north of the Black Sea"
+   },
+   "time": {
+    "start": 370,
+    "end": 376,
+    "timeBasis": "event-year",
+    "label": "Their appearance on the Roman horizon"
+   },
+   "lambdaYears": 40,
+   "lambdaKm": 800,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "The Huns were formidable horse-riding archers who emerged suddenly out of the eastern steppes north of the Black Sea, decisively defeating essentially every people they encountered as they expanded westward. Their arrival triggered a chain reaction, pushing entire other peoples and nations violently westward ahead of them, out of their own traditional homelands, in a desperate search for safety. The wider domino effect the Huns set in motion across Europe ultimately matters more to history than the Huns themselves did directly, since it was pressure from the Huns that specifically drove the Goths to the Danube frontier seeking Roman protection in the first place.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
+   "id": "c41-rhine-crossing",
+   "chapter": 41,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 5,
+   "prompt": "The crossing of the Rhine",
+   "subtitle": "On the last night of the year, Vandals, Alans, and Sueves cross the frozen river into Gaul, and the frontier is simply gone.",
+   "place": {
+    "shape": "circle",
+    "lat": 49.99,
+    "lon": 8.27,
+    "radiusKm": 150,
+    "label": "The Rhine near Mainz"
+   },
+   "time": {
+    "start": 406,
+    "end": 407,
+    "timeBasis": "event-year",
+    "label": "31 December AD 406"
+   },
+   "lambdaYears": 30,
+   "lambdaKm": 500,
+   "dateBasis": "conventional",
+   "confidence": "medium",
+   "reveal": "On the last night of a particular year, several large Germanic groups, including the Vandals, Alans, and Sueves, crossed the frozen Rhine River together into Roman Gaul, effectively erasing what had long been one of Rome's most important and heavily defended frontier lines almost overnight. The Roman military garrison originally responsible for defending this stretch of frontier proved unable to stop the crossing. In the resulting emergency, Roman troops were hastily withdrawn from Britain to help defend Gaul instead, and Britain itself was never fully regarrisoned by Roman forces again afterward.",
+   "timeShare": 0.5,
+   "timeMax": 2500,
+   "placeMax": 2500,
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
   },
   {
    "id": "c41-sack-of-rome-410",
@@ -13014,6 +14026,41 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c41-state-religion",
+   "chapter": 41,
+   "tier": "A",
+   "category": "event",
+   "difficulty": 4,
+   "prompt": "Christianity becomes the state religion",
+   "subtitle": "Within a lifetime of being illegal, it is the only religion the empire permits — and the old temples close.",
+   "place": {
+    "shape": "circle",
+    "lat": 41.01,
+    "lon": 28.98,
+    "radiusKm": 500,
+    "label": "Constantinople and the empire"
+   },
+   "time": {
+    "start": 380,
+    "end": 392,
+    "timeBasis": "event-year",
+    "label": "From the Edict of Thessalonica to the ban on pagan sacrifice"
+   },
+   "lambdaYears": 30,
+   "lambdaKm": 800,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "Within about a single lifetime of being an illegal, persecuted religion, Christianity became the only religion the Roman Empire officially permitted, as emperors ordered pagan temples closed and banned traditional sacrifices to the old gods. The emperor Theodosius I closed the famous oracle at Delphi and ended the ancient Olympic Games, both traditions that had continued for well over a thousand years by that point. Only about eighty years separate the last official Roman persecution of Christians from the first instances of Christians themselves using state power to persecute pagans and other religious minorities.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 39; moved to chapter 41 (The Attacking Barbarians)."
+   }
   },
   {
    "id": "c41-stilicho",
@@ -13131,6 +14178,89 @@
    "timeMax": 3100,
    "placeMax": 1900,
    "precisionLabel": "dated to the year"
+  },
+  {
+   "id": "c41-theodosius",
+   "chapter": 41,
+   "tier": "A",
+   "category": "ruler",
+   "difficulty": 4,
+   "prompt": "Theodosius I",
+   "subtitle": "The last man to rule the whole Roman world, who did public penance when a bishop shut him out of church.",
+   "place": {
+    "shape": "circle",
+    "lat": 41.01,
+    "lon": 28.98,
+    "radiusKm": 500,
+    "label": "Constantinople"
+   },
+   "time": {
+    "start": 379,
+    "end": 395,
+    "timeBasis": "reign",
+    "label": "Reign of Theodosius I"
+   },
+   "lambdaYears": 30,
+   "lambdaKm": 700,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "Theodosius I was the final Roman emperor to rule the entire unified Roman world, both east and west, under one single authority before it was permanently divided between his two sons. In a remarkable episode, the powerful bishop Ambrose of Milan once barred Theodosius from receiving Christian communion after Theodosius's soldiers had carried out a brutal massacre at Thessalonica, and the emperor publicly submitted to this religious punishment. This marked the first time in Roman history that an emperor had openly accepted that a church leader possessed genuine moral authority to judge and discipline even the emperor himself.",
+   "timeShare": 0.62,
+   "timeMax": 3100,
+   "placeMax": 1900,
+   "precisionLabel": "dated to the decade",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
+  },
+  {
+   "id": "c41-vandals",
+   "chapter": 41,
+   "tier": "B",
+   "category": "people-group",
+   "difficulty": 5,
+   "prompt": "The Vandals",
+   "subtitle": "Crossed a continent, crossed the sea, took the richest province in the west, and built a fleet.",
+   "place": {
+    "shape": "multipoint",
+    "label": "From the Rhine through Spain to Carthage",
+    "radiusKm": 350,
+    "points": [
+     [
+      49.99,
+      8.27
+     ],
+     [
+      37.4,
+      -5.9
+     ],
+     [
+      36.85,
+      10.32
+     ]
+    ]
+   },
+   "time": {
+    "start": 406,
+    "end": 500,
+    "timeBasis": "floruit",
+    "label": "From the Rhine crossing to the Byzantine reconquest (scored to the AD 500 timeline limit)",
+    "trueEnd": 534
+   },
+   "lambdaYears": 60,
+   "lambdaKm": 800,
+   "dateBasis": "secure",
+   "confidence": "high",
+   "reveal": "The Vandals were a Germanic people who migrated an enormous distance across the European continent, eventually crossing the sea into North Africa, where they conquered Carthage, one of the wealthiest and most valuable provinces remaining in the western Roman Empire, and went on to build a formidable naval fleet of their own. Capturing Carthage in AD 439 cut off a critical source of grain shipments that had long helped feed the city of Rome itself. The modern English word \"vandalism,\" meaning senseless destruction, only dates back to the 1790s, and most historians today consider it a fairly unfair label, since the Vandals themselves were not noticeably more destructive than most other conquering peoples of their era.",
+   "timeShare": 0.593,
+   "timeMax": 2950,
+   "placeMax": 2050,
+   "precisionLabel": "dated to about a century",
+   "audit": {
+    "verdict": "moved",
+    "reason": "Was filed under chapter 40; moved to chapter 41 (The Attacking Barbarians)."
+   }
   },
   {
    "id": "c42-eastern-empire-continues",
@@ -13286,7 +14416,11 @@
    "timeShare": 0.62,
    "timeMax": 3100,
    "placeMax": 1900,
-   "precisionLabel": "dated to the year"
+   "precisionLabel": "dated to the year",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Orestes is named as the last emperor's father."
+   }
   },
   {
    "id": "c42-ravenna",
@@ -13317,7 +14451,11 @@
    "timeShare": 0.6,
    "timeMax": 3000,
    "placeMax": 2000,
-   "precisionLabel": "dated to a reign or lifetime"
+   "precisionLabel": "dated to a reign or lifetime",
+   "audit": {
+    "verdict": "kept, to check",
+    "check": "Whether Ravenna is named as the western capital."
+   }
   },
   {
    "id": "c42-romulus-augustus",

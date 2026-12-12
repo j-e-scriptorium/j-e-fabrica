@@ -16,6 +16,15 @@ CORPUS, PAGE = HERE / "sotw1_corpus.json", HERE / "index.html"
 RUNTIME = ["id", "chapter", "tier", "category", "difficulty", "prompt", "subtitle",
            "place", "time", "lambdaYears", "lambdaKm", "dateBasis", "confidence",
            "reveal", "timeMax", "placeMax"]
+# Runtime fields an item may leave out: "answer" names the thing on the reveal
+# when the prompt asks about it as a fact rather than by name.
+OPTIONAL = ["answer"]
+
+# Must match FAMILY in index.html: every category belongs to one family, and
+# SETTINGS.mix deals a game's rounds across the families.
+CATEGORIES = {"person", "ruler", "empire-or-dynasty", "people-group", "event", "battle",
+              "city", "structure", "object", "deity-or-myth", "text", "idea",
+              "invention", "daily-life", "nature"}
 
 # Must match COPY.precisionLabels in index.html: the in-game label is computed
 # from the width of the time window, so the corpus label has to agree with it.
@@ -42,6 +51,7 @@ def check(items):
         seen.add(i)
         for k in RUNTIME:
             if k not in it: bad(f"missing {k}")
+        if it.get("category") not in CATEGORIES: bad(f"unknown category {it.get('category')}")
         if it["timeMax"] + it["placeMax"] != ROUND: bad(f"timeMax + placeMax != {ROUND}")
         if t["start"] > t["end"]: bad("time.start after time.end")
         if t["start"] < MIN_YEAR or t["end"] > MAX_YEAR: bad("time window off the slider")
@@ -70,7 +80,7 @@ def main():
         errs.append(f"corpus count says {corpus.get('count')}, has {len(items)}")
     if errs:
         sys.exit("Not built:\n  " + "\n  ".join(errs))
-    compiled = json.dumps([{k: it[k] for k in RUNTIME} for it in items],
+    compiled = json.dumps([{k: it[k] for k in RUNTIME + OPTIONAL if k in it} for it in items],
                           separators=(",", ":"), ensure_ascii=False)
     page = PAGE.read_text(encoding="utf-8")
     page, n = re.subn(r"^const ITEMS = \[.*\];$", lambda _: f"const ITEMS = {compiled};",
