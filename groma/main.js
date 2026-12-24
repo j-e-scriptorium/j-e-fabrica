@@ -424,7 +424,7 @@
   $('bNew').onclick = function () {
     card('<h2>Begin again?</h2><div class="leaf">The paper is burned, the pegs pulled, and you go down as if for the first time.</div>' +
       '<div class="row"><button data-act="close">Keep this survey</button><button id="reallyNew" class="quiet">Begin again</button></div>');
-    $('reallyNew').onclick = function (e) { e.stopPropagation(); clearTimeout(saveTimer); saveTimer = 1; localStorage.removeItem(SAVE); location.reload(); };
+    $('reallyNew').onclick = function (e) { e.stopPropagation(); clearTimeout(saveTimer); saveTimer = 1; try { localStorage.removeItem(SAVE); } catch (err) { /* nothing was kept */ } location.reload(); };
     this.blur();
   };
 
