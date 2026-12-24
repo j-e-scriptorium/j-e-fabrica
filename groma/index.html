@@ -29,14 +29,17 @@
   #compass { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(10,8,6,0.55); border: 1px solid rgba(239,230,208,0.25); border-radius: 3px; pointer-events: none; }
   #controls { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 5px; }
   #controls button { background: rgba(20,17,14,0.72); color: #efe6d0; border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; font-size: 12.5px; padding: 4px 10px; text-align: left; min-width: 104px; }
-  #controls button:hover { border-color: var(--gilt); }
+  #controls button:hover, #controls select:hover { border-color: var(--gilt); }
+  #controls select { background: rgba(20,17,14,0.72); color: #efe6d0; border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; font: 12.5px Georgia, serif; padding: 3px 6px; min-width: 104px; }
   #controls button.on { background: rgba(156,74,43,0.85); border-color: var(--gilt); }
+  #controls button.hint { border-color: var(--gilt); color: var(--gilt); }
   #controls button small { opacity: 0.55; float: right; margin-left: 10px; font: 11px ui-monospace, Menlo, monospace; }
   #book { position: absolute; left: 8px; bottom: 8px; min-width: 104px; background: rgba(20,17,14,0.72); border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; color: #efe6d0; padding: 6px 10px 7px; pointer-events: none; }
   #book .hd { font-style: italic; font-size: 11px; opacity: 0.6; }
   #legNow { font-size: 22px; color: var(--gilt); line-height: 1.25; font-variant-numeric: tabular-nums; }
   #legs { list-style: none; margin: 2px 0 0; padding: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   #legs li { opacity: 0.85; }
+  #legs li.chain { color: var(--gilt); font-style: italic; }
   #legs li:nth-child(n+4) { opacity: 0.55; }
   #legs li:nth-child(n+7) { opacity: 0.3; }
   #msg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(560px, 62%); background: rgba(20,17,14,0.8); border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; color: #efe6d0; font-style: italic; font-size: 14px; line-height: 1.45; padding: 7px 14px; text-align: center; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
@@ -83,18 +86,20 @@
   <a href="../index.html">&larr; the Fabrica</a>
   <span class="title">Groma</span>
   <span class="sub">a ruin, surveyed by hand</span>
-  <span class="right"><button id="bHelp">How it goes</button><button id="bNew">Begin again</button></span>
+  <span class="right"><button id="bSound">Sound on</button><button id="bHelp">How it goes</button><button id="bNew">Begin again</button></span>
 </header>
 <main>
   <section id="left">
     <div id="view"></div>
     <canvas id="compass" width="300" height="30"></canvas>
     <div id="controls">
-      <button id="bAuto">▶ Wander</button>
-      <button id="bSpeed" title="How fast the surveyor wanders">1×</button>
+      <button id="bAuto" title="Let the surveyor wander on their own">▶ Wander<small>Space</small></button>
+      <button id="bLeg" title="Walk one straight leg, then stop">Next leg <small>N</small></button>
+      <button id="bSpeed" title="How fast the surveyor wanders">1× pace</button>
+      <select id="goTo" title="Send the surveyor to a place they know"></select>
       <button id="bLook">Look closer <small>E</small></button>
-      <button id="bChain">Chain · 6</button>
-      <button id="bPeg">Peg · 9</button>
+      <button id="bChain" title="Throw the chain: an exact measure to the wall ahead (C)">Chain · 6</button>
+      <button id="bPeg" title="Drive a peg here, or pull the one at your feet (M)">Peg · 9</button>
       <button id="bSatchel">Satchel · 0</button>
       <button id="bEye">Change eye <small>V</small></button>
     </div>
@@ -116,6 +121,8 @@
       <span class="sep"></span>
       <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button data-act="del" title="Remove what is selected (Delete)">Remove</button>
+      <button data-act="dup" title="Copy what is selected (Ctrl+D)">Copy</button>
+      <button data-act="flip" title="Flip what is selected left for right (F); Shift for top for bottom">Flip</button>
       <button data-act="assay" id="bAssay" class="assay" title="Send the plan up to the assessor (from the way in)">Assay</button>
     </div>
     <div id="paperwrap"><canvas id="paper"></canvas><input id="noteIn" type="text" maxlength="48" placeholder="a note…"></div>

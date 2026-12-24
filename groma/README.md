@@ -4,6 +4,8 @@ A ruin surveyed by hand. The left panel is the ruin, walked in over-the-shoulder
 
 Prototype. Mouse and keyboard; no build step.
 
+The walker goes by hand (`W` `A` `S` `D`), wanders on their own (`Space`), or walks one straight leg at a time and stops (`N`). They can be sent back to any peg they have driven, or to the way in. Footfalls sound once to the pace, so the count can be heard shortening on rubble and in water. On the paper, boxes can be copied (`Ctrl`+`D`) and flipped (`F`) as well as moved and stretched.
+
 ## Files
 
 ```

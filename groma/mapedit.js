@@ -260,6 +260,30 @@
       ['m', 'p', 'n'].forEach(function (k) { items(k).forEach(function (o) { if (sel.has(idOf(k, o))) o.l = nl; }); });
       layer = nl; changed();
     };
+    // a copy of the selected boxes and notes, set down one pace off (marks and pegs are one of a kind)
+    this.duplicateSelection = function () {
+      const rs = selectedRects(), ns = map.notes.filter(function (o) { return sel.has('n:' + o.id); });
+      if (!rs.length && !ns.length) return;
+      snapshot();
+      sel = new Set();
+      rs.forEach(function (r) { const c = { id: nextId(), l: r.l, x: r.x + 1, y: r.y + 1, w: r.w, h: r.h }; map.rects.push(c); sel.add('r:' + c.id); });
+      ns.forEach(function (o) { const c = { id: nextId(), l: o.l, x: o.x + 1, y: o.y + 1, text: o.text }; map.notes.push(c); sel.add('n:' + c.id); });
+      changed();
+    };
+    // turn the selection over, left for right ('h') or top for bottom ('v'), within its own bounds
+    this.flipSelection = function (axis) {
+      const rs = selectedRects(), pts = [];
+      ['m', 'p', 'n'].forEach(function (k) { items(k).forEach(function (o) { if (sel.has(idOf(k, o))) pts.push(o); }); });
+      if (!rs.length && pts.length < 2) return;
+      let lo = Infinity, hi = -Infinity;
+      const a = axis === 'v' ? 'y' : 'x', d = axis === 'v' ? 'h' : 'w';
+      rs.forEach(function (r) { lo = Math.min(lo, r[a]); hi = Math.max(hi, r[a] + r[d]); });
+      if (!rs.length) pts.forEach(function (o) { lo = Math.min(lo, o[a]); hi = Math.max(hi, o[a]); });
+      snapshot();
+      rs.forEach(function (r) { r[a] = lo + hi - (r[a] + r[d]); });
+      pts.forEach(function (o) { o[a] = lo + hi - o[a]; });
+      changed();
+    };
     this.selectAllOnLayer = function () {
       map.rects.forEach(function (r) { if (r.l === layer) sel.add('r:' + r.id); });
       ['m', 'p', 'n'].forEach(function (k) { items(k).forEach(function (o) { if (o.l === layer) sel.add(idOf(k, o)); }); });

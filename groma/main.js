@@ -14,7 +14,7 @@
       v: 1, map: { rects: [], mouths: [], pegs: [], notes: [], seq: 0 },
       ex: { x: Wd.start.x + 0.5, z: Wd.start.y + 0.5, L: Wd.start.L, heading: 0 },
       seen: [], done: [], found: [], told: [], legs: [], pegs: [], assays: [],
-      glass: false, chains: NCHAINS, broken: false, helped: false
+      glass: false, chains: NCHAINS, broken: false, helped: false, mute: false
     };
   }
   let S;
@@ -32,7 +32,8 @@
     }, 400);
   }
 
-  const ex = { x: S.ex.x, z: S.ex.z, L: S.ex.L, heading: S.ex.heading, y: 0, auto: false, speed: 1, path: [], goal: null, peer: null, moving: false, firstPerson: false };
+  const ex = { x: S.ex.x, z: S.ex.z, L: S.ex.L, heading: S.ex.heading, y: 0, auto: false, speed: 1, path: [], goal: null, peer: null, moving: false, firstPerson: false,
+    one: false, run: null, dest: null, destName: '' };
   ex.y = Wd.floorY(ex.L, ex.x, ex.z);
   const keys = {};
   let leg = null, lastKey = '', lastCell = null, cardOpen = false, msgTimer = null;
@@ -101,6 +102,40 @@
     if (f) tell('find', 'Something here catches the lantern. Press E to look closer.');
   }
 
+  /* ---------- footfalls: one to the pace, so the count can be heard as well as read ---------- */
+  let audio = null, noise = null, paceSum = 0, lastTick = 0;
+  function wake() {
+    if (audio || S.mute) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      audio = new AC();
+      noise = audio.createBuffer(1, audio.sampleRate * 0.25, audio.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { audio = null; }
+  }
+  function footfall(c) {
+    if (!audio || S.mute || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    if (now - lastTick < 0.05) return;
+    lastTick = now;
+    const kind = c ? c.floor : 'bare';
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    src.buffer = noise; src.playbackRate.value = 0.8 + Math.random() * 0.4;
+    f.type = kind === 'water' ? 'lowpass' : 'bandpass';
+    f.frequency.value = kind === 'water' ? 520 : kind === 'rubble' ? 2300 : kind === 'flag' ? 900 : 620;
+    f.Q.value = kind === 'rubble' ? 0.7 : 1.4;
+    const len = kind === 'water' ? 0.2 : kind === 'rubble' ? 0.09 : 0.06, vol = kind === 'water' ? 0.16 : kind === 'rubble' ? 0.12 : 0.1;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+    src.connect(f); f.connect(g); g.connect(audio.destination);
+    src.start(now, Math.random() * 0.04, len + 0.02);
+  }
+  window.addEventListener('pointerdown', wake, true);
+  window.addEventListener('keydown', wake, true);
+
   /* ---------- the field-book: paces, leg by leg ---------- */
   function legAdd(paces, dx, dz) {
     const b = ROSE[((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
@@ -119,17 +154,32 @@
     $('legNow').textContent = leg ? leg.dir + ' ' + Math.round(leg.paces) : '—';
     const ol = $('legs');
     ol.textContent = '';
-    S.legs.forEach(function (l) { const li = document.createElement('li'); li.textContent = l.d + ' ' + l.p; ol.appendChild(li); });
+    S.legs.forEach(function (l) {
+      const li = document.createElement('li');
+      li.textContent = l.d + ' ' + l.p;
+      if (l.d === 'chain') li.className = 'chain';
+      ol.appendChild(li);
+    });
   }
   function moved(ox, oz) {
     const dx = ex.x - ox, dz = ex.z - oz, ds = Math.hypot(dx, dz);
     if (ds < 1e-7) return;
     const c = curCell();
     const d3 = (c && c.ramp) ? ds * Math.hypot(1, Wd.LEVEL_H / c.ramp.n) : ds;
-    legAdd(d3 * (c ? c.pace : 1), dx, dz);
+    const paces = d3 * (c ? c.pace : 1);
+    legAdd(paces, dx, dz);
+    if (Math.floor(paceSum + paces) > Math.floor(paceSum)) footfall(c);
+    paceSum += paces;
     ex.moving = true;
     const k = c ? Wd.key(c) : '';
-    if (k !== lastKey) { lastKey = k; if (c) onCell(c, lastCell); lastCell = c; save(); }
+    if (k !== lastKey) { lastKey = k; if (c) onCell(c, lastCell); lastCell = c; beckon(); save(); }
+  }
+  // the Look button lights when there is something here worth an eye
+  function beckon() {
+    const c = curCell();
+    let any = !!c && poisAt(c).length > 0;
+    if (c && !any) for (const dn of Wd.DIRN) { const n = Wd.cell(c.L, c.x + Wd.DIRS[dn][0], c.y + Wd.DIRS[dn][1]); if (n && n.hole) any = true; }
+    $('bLook').classList.toggle('hint', any);
   }
 
   /* ---------- walking by hand ---------- */
@@ -171,32 +221,54 @@
     return false;
   }
   function wander(dt) {
-    if (ex.peer) { ex.peer.t += dt; if (ex.peer.auto && ex.peer.t > 3.8) endPeer(); return; }
+    if (ex.peer) {
+      ex.peer.t += dt;
+      if (ex.peer.auto && ex.peer.t > 3.8) { endPeer(); if (ex.one) setAuto(false); }
+      return;
+    }
     if (!ex.path.length && !ex.goal) {
-      if (!plan()) { setAuto(false); say('Nothing more within reach that has not been seen. The rest is for you to work out.'); return; }
+      if (ex.dest) {
+        const cur = curCell(), dest = ex.dest, path = cur === dest ? null : Wd.bfs(cur, function (c) { return c === dest; });
+        if (!path) { const name = ex.destName; setAuto(false); say(cur === dest ? 'You are at ' + name + '.' : 'There is no way from here to ' + name + '.'); return; }
+        ex.path = [cur].concat(path);
+      } else if (!plan()) { setAuto(false); say('Nothing more within reach that has not been seen. The rest is for you to work out.'); return; }
     }
     if (ex.path.length) {
       const c = ex.path[0], dx = c.x + 0.5 - ex.x, dz = c.y + 0.5 - ex.z, dist = Math.hypot(dx, dz);
       if (dist < 1e-3) {
         ex.path.shift();
         const last = ex.path[ex.path.length - 1];
-        if (!ex.goal && last && seen.has(Wd.key(last))) ex.path = [];
+        if (!ex.goal && !ex.dest && last && seen.has(Wd.key(last))) ex.path = [];
         return;
       }
+      // leg by leg: at the next turn, stop and let the paper catch up
+      const way = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'E' : 'W') : (dz > 0 ? 'S' : 'N');
+      if (ex.one && ex.run.dir && way !== ex.run.dir && ex.run.moved > 0.5) { setAuto(false); return; }
       if (!turnToward(Math.atan2(dx, -dz), dt)) return;
       const cur = curCell(), m = Math.min(dist, BASE * (cur ? cur.speed : 1) * dt), ox = ex.x, oz = ex.z;
       ex.x += dx / dist * m; ex.z += dz / dist * m;
       relocate(cur);
       moved(ox, oz);
+      ex.run.dir = way; ex.run.moved += m;
     } else if (ex.goal) {
       const d = Wd.DIRS[ex.goal.dir];
-      if (turnToward(Math.atan2(d[0], -d[1]), dt)) { const g = ex.goal; ex.goal = null; inspect(g, true); }
+      if (turnToward(Math.atan2(d[0], -d[1]), dt)) {
+        const g = ex.goal; ex.goal = null; inspect(g, true);
+        if (ex.one && !ex.peer) setAuto(false);
+      }
     }
   }
-  function setAuto(on) {
-    ex.auto = on; ex.path = []; ex.goal = null;
+  function setAuto(on, one) {
+    ex.auto = on; ex.path = []; ex.goal = null; ex.dest = null;
+    ex.one = !!(on && one); ex.run = { dir: null, moved: 0 };
     if (on && ex.peer) endPeer();
     closeLeg(); ui();
+  }
+  function walkTo(cell, name) {
+    if (cardOpen || !cell) return;
+    setAuto(true);
+    ex.dest = cell; ex.destName = name;
+    say('The surveyor sets off for ' + name + '.');
   }
 
   /* ---------- looking closer ---------- */
@@ -292,10 +364,10 @@
   function help() {
     card('<h2>Groma</h2><div class="leaf help">' +
       '<p>You have been sent down to survey a ruin. Nobody will tell you where you are. The paper on the right is blank, and stays blank until you rule something on it.</p>' +
-      '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; any walking key takes the reins back.</p>' +
+      '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; <kbd>N</kbd> has them walk one straight leg and stop, so the paper can keep up. Any walking key takes the reins back.</p>' +
       '<p><b>Measuring.</b> The field-book counts paces for each straight leg. On good floor a pace is one square of the paper. On rubble, in water and on stairs it is not. <kbd>C</kbd> throws the chain for an exact measure to the wall ahead — you have six throws.</p>' +
-      '<p><b>Looking.</b> <kbd>E</kbd> looks closer at whatever is here: a fissure, a grate, a brink, a thing left behind. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is.</p>' +
-      '<p><b>Drawing.</b> Drag to rule a box; double-click for a single square. Drag a box to move it, its edge to stretch it; <kbd>Shift</kbd>-drag lassoes several. <kbd>Delete</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes. Right-drag pans, the wheel zooms. One sheet per level; <kbd>[</kbd> and <kbd>]</kbd> carry the selection to the sheet above or below.</p>' +
+      '<p><b>Looking.</b> <kbd>E</kbd> looks closer at whatever is here: a fissure, a grate, a brink, a thing left behind. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
+      '<p><b>Drawing.</b> Drag to rule a box; double-click for a single square. Drag a box to move it, its edge to stretch it; <kbd>Shift</kbd>-drag lassoes several. <kbd>Delete</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>D</kbd> copies what is selected, <kbd>F</kbd> flips it. Right-drag pans, the wheel zooms. One sheet per level; <kbd>[</kbd> and <kbd>]</kbd> carry the selection to the sheet above or below.</p>' +
       '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper, then use <i>Link</i> to join the two you believe are one fissure (click one mouth twice to call it blind).</p>' +
       '<p><b>The assay.</b> When you think the plan is true, carry it back to the way in and send it up to the assessor. He returns one figure and no reasons. You may go back down and mend the plan as often as you like.</p>' +
       '</div><div class="row"><button data-act="close">Go down</button></div>', function () { S.helped = true; save(); });
@@ -347,6 +419,9 @@
     if (S.chains <= 0) { say('The chain has been thrown six times; the chainman has gone up for his dinner.'); return; }
     const r = Math.round(Wd.chain(ex.L, ex.x, ex.z, ex.heading) * 2) / 2, whole = Math.floor(r);
     S.chains--;
+    closeLeg();
+    S.legs.unshift({ d: 'chain', p: (whole || (r ? '' : '0')) + (r > whole ? '½' : '') }); if (S.legs.length > 9) S.legs.length = 9;
+    book();
     say('The chain runs out ' + (whole || (r ? '' : '0')) + (r > whole ? '½' : '') + ' pace' + (r === 1 ? '' : 's') + ' to the wall ahead. ' + S.chains + ' throw' + (S.chains === 1 ? '' : 's') + ' left.');
     ui(); save();
   }
@@ -370,9 +445,18 @@
 
   /* ---------- the bench: buttons and keys ---------- */
   function ui() {
-    $('bAuto').textContent = ex.auto ? '❚❚ Hold' : '▶ Wander';
-    $('bAuto').classList.toggle('on', ex.auto);
-    $('bSpeed').textContent = ex.speed + '×';
+    $('bAuto').firstChild.nodeValue = ex.auto && !ex.one ? '❚❚ Hold' : '▶ Wander';
+    $('bAuto').classList.toggle('on', ex.auto && !ex.one);
+    $('bLeg').classList.toggle('on', ex.auto && ex.one);
+    $('bSpeed').textContent = (ex.speed < 1 ? '½' : ex.speed) + '× pace';
+    $('bSound').textContent = S.mute ? 'Sound off' : 'Sound on';
+    const go = $('goTo'), want = ['', 'in'].concat(S.pegs.map(function (p) { return String(p.n); }).sort()).join(',');
+    if (go.getAttribute('data-has') !== want) {
+      go.setAttribute('data-has', want);
+      go.textContent = '';
+      [['', 'Walk to…'], ['in', 'the way in']].concat(S.pegs.slice().sort(function (a, b) { return a.n - b.n; }).map(function (p) { return [String(p.n), 'peg ' + p.n]; }))
+        .forEach(function (o) { const el = document.createElement('option'); el.value = o[0]; el.textContent = o[1]; go.appendChild(el); });
+    }
     $('bChain').textContent = 'Chain · ' + S.chains;
     $('bPeg').textContent = 'Peg · ' + (NPEGS - S.pegs.length);
     $('bSatchel').textContent = 'Satchel · ' + found.size;
@@ -408,13 +492,24 @@
     else if (sh !== null) ed.setLayer(+sh);
     else if (act === 'undo') ed.undo();
     else if (act === 'del') ed.deleteSelection();
+    else if (act === 'dup') ed.duplicateSelection();
+    else if (act === 'flip') ed.flipSelection(e.shiftKey ? 'v' : 'h');
     else if (act === 'ghost') { b.classList.toggle('on'); ed.setGhost(b.classList.contains('on')); }
     else if (act === 'assay') { if (!S.broken) assay(); }
     b.blur();
   });
-  $('pegNo').addEventListener('change', function () { ed.setTool('peg', Math.max(1, Math.min(NPEGS, +$('pegNo').value || 1))); });
-  $('bAuto').onclick = function () { setAuto(!ex.auto); this.blur(); };
-  $('bSpeed').onclick = function () { ex.speed = ex.speed === 1 ? 2 : ex.speed === 2 ? 4 : 1; ui(); this.blur(); };
+  $('pegNo').addEventListener('change', function () { ed.setTool('peg', Math.max(1, Math.min(NPEGS, +$('pegNo').value || 1))); this.blur(); });
+  $('bAuto').onclick = function () { setAuto(!(ex.auto && !ex.one)); this.blur(); };
+  $('bLeg').onclick = function () { nextLeg(); this.blur(); };
+  $('bSpeed').onclick = function () { ex.speed = ex.speed === 0.5 ? 1 : ex.speed === 1 ? 2 : ex.speed === 2 ? 4 : 0.5; ui(); this.blur(); };
+  $('bSound').onclick = function () { S.mute = !S.mute; if (!S.mute) wake(); save(); ui(); this.blur(); };
+  $('goTo').addEventListener('change', function () {
+    const v = this.value;
+    this.value = ''; this.blur();
+    if (v === 'in') walkTo(Wd.start, 'the way in');
+    else if (v) { const pg = S.pegs.find(function (q) { return q.n === +v; }); if (pg) walkTo(Wd.cell(pg.L, Math.floor(pg.x), Math.floor(pg.z)), 'peg ' + pg.n); }
+  });
+  function nextLeg() { if (!cardOpen) setAuto(true, true); }
   $('bLook').onclick = function () { look(); this.blur(); };
   $('bChain').onclick = function () { chain(); this.blur(); };
   $('bPeg').onclick = function () { peg(); this.blur(); };
@@ -430,15 +525,18 @@
 
   const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
   window.addEventListener('keydown', function (e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (cardOpen) { if (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyE') { e.preventDefault(); closeCard(); } return; }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.code === 'KeyZ') { e.preventDefault(); ed.undo(); return; }
     if (mod && e.code === 'KeyA') { e.preventDefault(); ed.selectAllOnLayer(); return; }
+    if (mod && e.code === 'KeyD') { e.preventDefault(); ed.duplicateSelection(); return; }
     if (mod) return;
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; if (ex.auto) setAuto(false); e.preventDefault(); return; }
     switch (e.code) {
       case 'Space': e.preventDefault(); if (!e.repeat) setAuto(!ex.auto); break;
+      case 'KeyN': if (!e.repeat) nextLeg(); break;
+      case 'KeyF': ed.flipSelection(e.shiftKey ? 'v' : 'h'); break;
       case 'KeyE': if (!e.repeat) look(); break;
       case 'KeyC': if (!e.repeat) chain(); break;
       case 'KeyM': if (!e.repeat) peg(); break;
@@ -483,7 +581,7 @@
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     ex.moving = false;
     if (!cardOpen) {
-      if (ex.auto) { for (let i = 0; i < ex.speed; i++) wander(dt); }
+      if (ex.auto) { for (let i = 0; i < Math.max(1, ex.speed); i++) wander(ex.speed < 1 ? dt * ex.speed : dt); }
       else {
         byHand(dt);
         if (ex.peer) ex.peer.t += dt;
@@ -501,10 +599,10 @@
 
   lastCell = curCell(); lastKey = lastCell ? Wd.key(lastCell) : '';
   if (lastCell) lookAbout(lastCell);
-  book(); ui();
+  book(); ui(); beckon();
   if (!S.helped) help();
   requestAnimationFrame(frame);
 
   // a handle for the bench tests
-  G.dbg = { ex: ex, S: S, ed: ed, seen: seen, done: done, found: found, setAuto: setAuto, look: look, assay: assay, closeCard: closeCard };
+  G.dbg = { ex: ex, S: S, ed: ed, seen: seen, done: done, found: found, setAuto: setAuto, look: look, assay: assay, closeCard: closeCard, walkTo: walkTo, nextLeg: nextLeg };
 })();

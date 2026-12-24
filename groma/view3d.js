@@ -389,14 +389,22 @@
       return s;
     }
     const flames = [];
+    function facing(dir) { return Math.atan2(-DIRS[dir][0], -DIRS[dir][1]); }
     Wd.lights.forEach(function (li) {
       const col = new T.Color(li.color[0], li.color[1], li.color[2]);
-      const s = glow(col, li.day ? 1.5 : 0.62, false);
-      s.position.set(li.x, li.y + (li.day ? 0 : 0.06), li.z);
-      s.userData.base = li.day ? 1.5 : 0.62;
-      scene.add(s); if (!li.day) flames.push(s);
+      if (li.day) {
+        // the foot of the stair to the surface: a doorway full of daylight in the south wall
+        const door = new T.Mesh(new T.PlaneGeometry(0.72, 1.25), new T.MeshBasicMaterial({ color: 0xe6efff, fog: false }));
+        door.position.set(li.x, Wd.floorBase(li.L) + 0.625, li.cell.y + 1 - 0.012); door.rotation.y = facing('S');
+        scene.add(door);
+        const halo = glow(col, 0.8, false); halo.position.set(li.x, li.y - 0.3, li.cell.y + 0.58); scene.add(halo);
+        return;
+      }
+      const s = glow(col, 0.62, false);
+      s.position.set(li.x, li.y + 0.06, li.z);
+      s.userData.base = 0.62;
+      scene.add(s); flames.push(s);
     });
-    function facing(dir) { return Math.atan2(-DIRS[dir][0], -DIRS[dir][1]); }
     function onWall(c, dir, h, inset) {
       const d = DIRS[dir];
       return new T.Vector3(c.x + 0.5 + d[0] * (0.5 - inset), Wd.floorBase(c.L) + h, c.y + 0.5 + d[1] * (0.5 - inset));
