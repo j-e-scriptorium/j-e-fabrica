@@ -25,6 +25,8 @@
   main { flex: 1; display: flex; min-height: 0; }
   #left { flex: 1.3; position: relative; min-width: 0; background: #000; }
   #view { position: absolute; inset: 0; }
+  #view { cursor: grab; touch-action: none; }
+  #view.held { cursor: grabbing; }
   #view canvas { display: block; }
   #compass { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(10,8,6,0.55); border: 1px solid rgba(239,230,208,0.25); border-radius: 3px; pointer-events: none; }
   #controls { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 5px; }
@@ -52,7 +54,14 @@
   #tools button.on { background: var(--rust); border-color: var(--rust); color: #fff8e8; }
   #tools button.placed:not(.on) { background: #d9cba4; }
   #tools .sep { width: 1px; align-self: stretch; background: #b9a77f; margin: 0 3px; }
-  #tools .grp { display: flex; gap: 2px; align-items: center; }
+  #tools .grp { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+  #tools .sw { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--ink); background: #fffdf6; }
+  #tools .sw.x { background: repeating-linear-gradient(45deg, #6b5a3c 0 2px, #cbbd98 2px 4px); }
+  #tools .sw.c { background: #2b2118; }
+  #tools .sw.g { background: linear-gradient(#2b2118, #2b2118) 50% 0 / 1px 100% no-repeat, linear-gradient(#2b2118, #2b2118) 0 50% / 100% 1px no-repeat, #b8ad94; }
+  #tools .sw.w { background: #9cc0d6; }
+  #tools .sw.r { background: radial-gradient(circle at 30% 35%, #5b4a2e 1.3px, transparent 1.6px), radial-gradient(circle at 70% 65%, #5b4a2e 1.3px, transparent 1.6px), #efe6d0; }
+  #tools .sw.s { background: repeating-linear-gradient(0deg, #2b2118 0 1px, #ece1c6 1px 3px); }
   #glyphs button { padding: 3px 0; width: 25px; min-width: 0; font-weight: bold; }
   #pegNo { width: 38px; font: inherit; font-size: 13px; padding: 2px 3px; border: 1px solid #b9a77f; border-radius: 3px; background: #f7f0de; }
   #tools .assay { margin-left: auto; background: var(--ink); color: #fff8e8; border-color: var(--ink); font-variant: small-caps; letter-spacing: 0.06em; padding: 3px 14px; }
@@ -97,7 +106,9 @@
       <button id="bLeg" title="Walk one straight leg, then stop">Next leg <small>N</small></button>
       <button id="bSpeed" title="How fast the surveyor wanders">1× pace</button>
       <select id="goTo" title="Send the surveyor to a place they know"></select>
-      <button id="bLook">Look closer <small>E</small></button>
+      <button id="bUp" title="Hold to tip the gaze up (R). Or drag on the view.">Look up <small>R</small></button>
+      <button id="bDown" title="Hold to tip the gaze down (F). Or drag on the view.">Look down <small>F</small></button>
+      <button id="bLook" title="Read what is here, or put an eye to a fissure">Examine <small>E</small></button>
       <button id="bChain" title="Throw the chain: an exact measure to the wall ahead (C)">Chain · 6</button>
       <button id="bPeg" title="Drive a peg here, or pull the one at your feet (M)">Peg · 9</button>
       <button id="bSatchel">Satchel · 0</button>
@@ -108,7 +119,17 @@
   </section>
   <section id="right">
     <div id="tools">
-      <button data-tool="draw" title="Rule, move and stretch boxes">▭ Pen</button>
+      <button data-tool="select" title="Lasso ground and marks, then drag, copy, flip or remove them">⬚ Select</button>
+      <span class="sep"></span>
+      <span class="grp" id="brushes">
+        <button data-tool="paint" data-brush="f" title="Lay plain floor"><i class="sw f"></i>Floor</button>
+        <button data-tool="paint" data-brush="x" title="Cut floor back to rock; one click in a room is a column (or Shift-drag with any brush)"><i class="sw x"></i>Rock</button>
+        <button data-tool="paint" data-brush="c" title="Floor that has fallen in"><i class="sw c"></i>Chasm</button>
+        <button data-tool="paint" data-brush="g" title="Iron grating in the floor"><i class="sw g"></i>Grate</button>
+        <button data-tool="paint" data-brush="w" title="Standing water"><i class="sw w"></i>Water</button>
+        <button data-tool="paint" data-brush="r" title="Rubble"><i class="sw r"></i>Rubble</button>
+        <button data-tool="paint" data-brush="s" title="A stair: drag from its head to its foot"><i class="sw s"></i>Stair</button>
+      </span>
       <span class="sep"></span>
       <span class="grp" id="glyphs"></span>
       <button data-tool="link" title="Join two mouths as one fissure">Link</button>
@@ -118,11 +139,12 @@
       <span class="sep"></span>
       <span class="grp"><button data-sheet="0" title="Sheet for the first level">I</button><button data-sheet="1" title="Sheet for the second level">II</button><button data-sheet="2" title="Sheet for the third level">III</button></span>
       <button data-act="ghost" class="on" title="Show the other sheets through this one">Through</button>
+      <button data-act="stack" id="bStack" title="See all the sheets at once, stacked (T)">Stack</button>
       <span class="sep"></span>
       <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button data-act="del" title="Remove what is selected (Delete)">Remove</button>
       <button data-act="dup" title="Copy what is selected (Ctrl+D)">Copy</button>
-      <button data-act="flip" title="Flip what is selected left for right (F); Shift for top for bottom">Flip</button>
+      <button data-act="flip" title="Flip what is selected left for right (X); Shift for top for bottom">Flip</button>
       <button data-act="assay" id="bAssay" class="assay" title="Send the plan up to the assessor (from the way in)">Assay</button>
     </div>
     <div id="paperwrap"><canvas id="paper"></canvas><input id="noteIn" type="text" maxlength="48" placeholder="a note…"></div>

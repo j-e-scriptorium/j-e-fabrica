@@ -1,17 +1,17 @@
 /* Groma — the surveyor: walking (or being let wander), counting paces,
-   looking into things, and carrying the plan to the assessor. */
+   looking about, and carrying the plan to the assessor. */
 (function () {
   'use strict';
   const G = window.G, Wd = G.world;
   const $ = function (id) { return document.getElementById(id); };
-  const SAVE = 'groma.v1', BASE = 2.5, NPEGS = 9, NCHAINS = 6;
+  const SAVE = 'groma.v1', BASE = 2.5, NPEGS = 9, NCHAINS = 6, PITCH = 1.38;
   const ROSE = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 
   /* ---------- what is kept between sittings ---------- */
   function fresh() {
     return {
-      v: 1, map: { rects: [], mouths: [], pegs: [], notes: [], seq: 0 },
+      v: 1, map: { cells: [], mouths: [], pegs: [], notes: [], seq: 0 },
       ex: { x: Wd.start.x + 0.5, z: Wd.start.y + 0.5, L: Wd.start.L, heading: 0 },
       seen: [], done: [], found: [], told: [], legs: [], pegs: [], assays: [],
       glass: false, chains: NCHAINS, broken: false, helped: false, mute: false
@@ -33,7 +33,7 @@
   }
 
   const ex = { x: S.ex.x, z: S.ex.z, L: S.ex.L, heading: S.ex.heading, y: 0, auto: false, speed: 1, path: [], goal: null, peer: null, moving: false, firstPerson: false,
-    one: false, run: null, dest: null, destName: '' };
+    pitch: 0, gaze: null, one: false, run: null, dest: null, destName: '' };
   ex.y = Wd.floorY(ex.L, ex.x, ex.z);
   const keys = {};
   let leg = null, lastKey = '', lastCell = null, cardOpen = false, msgTimer = null;
@@ -74,6 +74,11 @@
   function poisAt(c) { return poiAt.get(Wd.key(c)) || []; }
   function owed(c) { return poisAt(c).find(function (p) { return !done.has(p.id); }); }
 
+  function overhead(c) { const up = Wd.cell(c.L - 1, c.x, c.y); return !!up && (up.hole || up.grate); }
+  function brinkOf(c) {
+    for (const dn of Wd.DIRN) { const n = Wd.cell(c.L, c.x + Wd.DIRS[dn][0], c.y + Wd.DIRS[dn][1]); if (n && n.hole) return true; }
+    return false;
+  }
   function lookAbout(c) {
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
       const n = Wd.cell(c.L, c.x + dx, c.y + dy);
@@ -91,15 +96,16 @@
       const d = Wd.DIRS[dn];
       if (Wd.isChoke(c.L, c.x + d[0], c.y + d[1]) && tell('choke', 'A way through, choked to the lintel with fallen rock.')) return;
       const n = Wd.cell(c.L, c.x + d[0], c.y + d[1]);
-      if (n && n.hole && tell('brink', 'The floor has fallen in. Press E at the brink to lean over it.')) return;
+      if (n && n.hole && tell('brink', 'The floor has fallen in. Stand at the brink and look down (F).')) return;
     }
     if (c.floor === 'rubble' && tell('rubble', 'Loose rubble. The stride shortens, and the count of paces runs long.')) return;
     if (c.floor === 'water' && tell('water', 'Standing water, knee-deep. Wading is not pacing; the count here is worth little.')) return;
     if (c.ramp && tell('stair', 'A stair. Paces counted on a slope overstate the ground they cover.')) return;
-    if (c.grate && tell('grate', 'An iron grate underfoot. Press E to look down through it.')) return;
-    if (c.mouth && c.mouth !== 'q' && tell('mouth', 'A fissure in the wall, too tight for shoulders. Press E to put an eye to it.')) return;
+    if (c.grate && tell('grate', 'An iron grate underfoot. Look down (F) through it.')) return;
+    if (overhead(c) && tell('above', 'The roof is open overhead. Look up (R).')) return;
+    if (c.mouth && c.mouth !== 'q' && tell('mouth', 'A fissure at the foot of the wall, too tight for shoulders. Press E to get down and put an eye to it.')) return;
     const f = poisAt(c).find(function (p) { return p.kind === 'find' && !found.has(p.find.id); });
-    if (f) tell('find', 'Something here catches the lantern. Press E to look closer.');
+    if (f) tell('find', 'Something here catches the lantern. Press E to examine it.');
   }
 
   /* ---------- footfalls: one to the pace, so the count can be heard as well as read ---------- */
@@ -174,12 +180,12 @@
     const k = c ? Wd.key(c) : '';
     if (k !== lastKey) { lastKey = k; if (c) onCell(c, lastCell); lastCell = c; beckon(); save(); }
   }
-  // the Look button lights when there is something here worth an eye
+  // the looking buttons light when there is something here worth an eye
   function beckon() {
     const c = curCell();
-    let any = !!c && poisAt(c).length > 0;
-    if (c && !any) for (const dn of Wd.DIRN) { const n = Wd.cell(c.L, c.x + Wd.DIRS[dn][0], c.y + Wd.DIRS[dn][1]); if (n && n.hole) any = true; }
-    $('bLook').classList.toggle('hint', any);
+    $('bLook').classList.toggle('hint', !!c && poisAt(c).some(function (p) { return p.kind === 'find' || p.kind === 'mouth'; }));
+    $('bDown').classList.toggle('hint', !!c && (c.grate || brinkOf(c)));
+    $('bUp').classList.toggle('hint', !!c && overhead(c));
   }
 
   /* ---------- walking by hand ---------- */
@@ -193,6 +199,7 @@
     const turn = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), go = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
     if (!turn && !go) return;
     if (ex.peer) endPeer();
+    ex.gaze = null;
     ex.heading += turn * 2.6 * dt;
     if (!go) return;
     const cur = curCell(), sp = BASE * (cur ? cur.speed : 1) * (go < 0 ? 0.6 : 1) * dt * go;
@@ -226,6 +233,11 @@
       if (ex.peer.auto && ex.peer.t > 3.8) { endPeer(); if (ex.one) setAuto(false); }
       return;
     }
+    if (ex.gaze) {
+      ex.gaze.t += dt;
+      if (ex.gaze.t > 3.4) { done.add(ex.gaze.poi.id); ex.gaze = null; save(); if (ex.one) setAuto(false); }
+      return;
+    }
     if (!ex.path.length && !ex.goal) {
       if (ex.dest) {
         const cur = curCell(), dest = ex.dest, path = cur === dest ? null : Wd.bfs(cur, function (c) { return c === dest; });
@@ -254,12 +266,12 @@
       const d = Wd.DIRS[ex.goal.dir];
       if (turnToward(Math.atan2(d[0], -d[1]), dt)) {
         const g = ex.goal; ex.goal = null; inspect(g, true);
-        if (ex.one && !ex.peer) setAuto(false);
+        if (ex.one && !ex.peer && !ex.gaze) setAuto(false);
       }
     }
   }
   function setAuto(on, one) {
-    ex.auto = on; ex.path = []; ex.goal = null; ex.dest = null;
+    ex.auto = on; ex.path = []; ex.goal = null; ex.dest = null; ex.gaze = null;
     ex.one = !!(on && one); ex.run = { dir: null, moved: 0 };
     if (on && ex.peer) endPeer();
     closeLeg(); ui();
@@ -271,14 +283,15 @@
     say('The surveyor sets off for ' + name + '.');
   }
 
-  /* ---------- looking closer ---------- */
+  /* ---------- looking ---------- */
+  // Up and down are the walker's own neck: R and F, or a drag on the view. A fissure is
+  // at the foot of the wall, so that one thing needs getting down to: E.
   function inspect(poi, auto) {
     closeLeg();
     if (poi.kind === 'find') { done.add(poi.id); read(poi.find); save(); return; }
+    if (poi.kind !== 'mouth') { ex.gaze = { poi: poi, pitch: poi.kind === 'grate' ? -1.34 : -1.08, t: 0 }; return; }
     ex.peer = { poi: poi, pose: Wd.peerPose(poi), t: 0, auto: auto };
-    if (poi.kind === 'mouth') say(poi.mouth.glyph ? 'You put an eye to the fissure marked ' + poi.mouth.glyph + '.' : 'A crack a hand wide, and unmarked. You put an eye to it.');
-    else if (poi.kind === 'grate') say('You kneel at the grate.');
-    else say('You lean out over the brink.');
+    say(poi.mouth.glyph ? 'You put an eye to the fissure marked ' + poi.mouth.glyph + '.' : 'A crack a hand wide, and unmarked. You put an eye to it.');
     ui();
   }
   function endPeer() { if (!ex.peer) return; done.add(ex.peer.poi.id); ex.peer = null; save(); ui(); }
@@ -287,22 +300,53 @@
     if (ex.peer) { endPeer(); return; }
     const c = curCell();
     if (!c) return;
-    const cands = poisAt(c).slice();
-    for (const dn of Wd.DIRN) {
-      const d = Wd.DIRS[dn], n = Wd.cell(c.L, c.x + d[0], c.y + d[1]);
-      if (n && n.hole && !cands.some(function (p) { return p.kind === 'brink' && p.dir === dn; })) {
-        cands.push({ id: 'brink:' + Wd.key(c) + dn, kind: 'brink', cell: c, dir: dn, hole: n });
-      }
-    }
-    if (!cands.length) { say('Nothing here to look into.'); return; }
+    const cands = poisAt(c).filter(function (p) { return p.kind === 'find' || p.kind === 'mouth'; });
+    if (!cands.length) { say('Nothing here to examine. R and F look up and down.'); return; }
     let best = null, bs = -9;
     cands.forEach(function (p) {
-      const d = Wd.DIRS[p.dir], s = p.kind === 'grate' ? 0.2 : Math.sin(ex.heading) * d[0] - Math.cos(ex.heading) * d[1];
+      const d = Wd.DIRS[p.dir], s = Math.sin(ex.heading) * d[0] - Math.cos(ex.heading) * d[1];
       if (s > bs) { bs = s; best = p; }
     });
     if (ex.auto) setAuto(false);
     inspect(best, false);
   }
+  function tilt(dt) {
+    const lk = (keys.lookUp ? 1 : 0) - (keys.lookDown ? 1 : 0);
+    if (lk && !cardOpen) {
+      if (ex.peer) endPeer();
+      ex.gaze = null;
+      ex.pitch = Math.max(-PITCH, Math.min(PITCH, ex.pitch + lk * 1.7 * dt));
+    } else if (ex.gaze) ex.pitch += (ex.gaze.pitch - ex.pitch) * Math.min(1, dt * 5);
+    else if (ex.moving && !viewDrag) { ex.pitch *= Math.max(0, 1 - dt * 4.5); if (Math.abs(ex.pitch) < 0.004) ex.pitch = 0; }
+    // what has been looked down at needs no second visit from the wanderer
+    if (ex.pitch < -0.75) {
+      const c = curCell();
+      if (c) poisAt(c).forEach(function (p) { if ((p.kind === 'grate' || p.kind === 'brink') && !done.has(p.id)) { done.add(p.id); save(); } });
+    }
+  }
+  // a drag on the view turns the head: sideways to turn about, up and down to tip the gaze
+  let viewDrag = null;
+  (function () {
+    const el = $('view');
+    el.addEventListener('pointerdown', function (e) {
+      if (cardOpen || e.button !== 0) return;
+      el.setPointerCapture(e.pointerId);
+      viewDrag = { x: e.clientX, y: e.clientY };
+      el.classList.add('held');
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!viewDrag) return;
+      const dx = e.clientX - viewDrag.x, dy = e.clientY - viewDrag.y;
+      viewDrag.x = e.clientX; viewDrag.y = e.clientY;
+      if (ex.peer) endPeer();
+      ex.gaze = null;
+      if (!ex.auto) ex.heading += dx * 0.0052;
+      ex.pitch = Math.max(-PITCH, Math.min(PITCH, ex.pitch - dy * 0.0045));
+    });
+    const end = function () { viewDrag = null; el.classList.remove('held'); };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  })();
 
   /* ---------- cards: things read, the satchel, the assessor ---------- */
   function card(html, onClose) {
@@ -366,8 +410,9 @@
       '<p>You have been sent down to survey a ruin. Nobody will tell you where you are. The paper on the right is blank, and stays blank until you rule something on it.</p>' +
       '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; <kbd>N</kbd> has them walk one straight leg and stop, so the paper can keep up. Any walking key takes the reins back.</p>' +
       '<p><b>Measuring.</b> The field-book counts paces for each straight leg. On good floor a pace is one square of the paper. On rubble, in water and on stairs it is not. <kbd>C</kbd> throws the chain for an exact measure to the wall ahead — you have six throws.</p>' +
-      '<p><b>Looking.</b> <kbd>E</kbd> looks closer at whatever is here: a fissure, a grate, a brink, a thing left behind. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
-      '<p><b>Drawing.</b> Drag to rule a box; double-click for a single square. Drag a box to move it, its edge to stretch it; <kbd>Shift</kbd>-drag lassoes several. <kbd>Delete</kbd> removes, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>D</kbd> copies what is selected, <kbd>F</kbd> flips it. Right-drag pans, the wheel zooms. One sheet per level; <kbd>[</kbd> and <kbd>]</kbd> carry the selection to the sheet above or below.</p>' +
+      '<p><b>Looking.</b> <kbd>R</kbd> looks up and <kbd>F</kbd> looks down; or drag on the view to turn your head. Down is how you see through a grate or over a brink; up, what is open above you. <kbd>E</kbd> examines what is at hand: reads a thing left behind, or gets down to put an eye to a fissure. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
+      '<p><b>Drawing.</b> The paper is squares, one to the pace. With <i>Floor</i>, drag to lay a room or a passage; the size shows as you drag. <i>Rock</i> cuts floor away again — one click in a room is a column — and so does <kbd>Shift</kbd>-drag with any brush. <i>Chasm</i>, <i>Grate</i>, <i>Water</i>, <i>Rubble</i> and <i>Stair</i> lay floor of that kind; drag a stair from its head to its foot. <i>Select</i> lassoes ground and marks, which can then be dragged, copied (<kbd>Ctrl</kbd>+<kbd>D</kbd>), flipped (<kbd>X</kbd>), removed (<kbd>Delete</kbd>) or carried to the sheet above or below (<kbd>[</kbd> <kbd>]</kbd>); double-click picks up a whole connected piece. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes. Right-drag pans, the wheel zooms.</p>' +
+      '<p><b>Sheets.</b> One sheet per level, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. <i>Stack</i> shows all three at once, one above another, to be turned about by dragging.</p>' +
       '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper, then use <i>Link</i> to join the two you believe are one fissure (click one mouth twice to call it blind).</p>' +
       '<p><b>The assay.</b> When you think the plan is true, carry it back to the way in and send it up to the assessor. He returns one figure and no reasons. You may go back down and mend the plan as often as you like.</p>' +
       '</div><div class="row"><button data-act="close">Go down</button></div>', function () { S.helped = true; save(); });
@@ -461,22 +506,34 @@
     $('bPeg').textContent = 'Peg · ' + (NPEGS - S.pegs.length);
     $('bSatchel').textContent = 'Satchel · ' + found.size;
     $('bLook').classList.toggle('on', !!ex.peer);
+    const stk = ed.stack();
     document.querySelectorAll('#tools [data-tool]').forEach(function (b) {
-      const t = b.getAttribute('data-tool'), g = b.getAttribute('data-glyph');
-      b.classList.toggle('on', ed.tool() === t && (!g || ed.glyph() === g));
+      const t = b.getAttribute('data-tool'), g = b.getAttribute('data-glyph'), br = b.getAttribute('data-brush');
+      b.classList.toggle('on', !stk && ed.tool() === t && (!g || ed.glyph() === g) && (!br || ed.brush() === br));
       if (g) b.classList.toggle('placed', S.map.mouths.some(function (m) { return m.g === g; }));
     });
-    document.querySelectorAll('#tools [data-sheet]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-sheet') === ed.layer()); });
+    document.querySelectorAll('#tools [data-sheet]').forEach(function (b) { b.classList.toggle('on', !stk && +b.getAttribute('data-sheet') === ed.layer()); });
+    $('bStack').classList.toggle('on', stk);
     $('pegNo').value = ed.pegNo();
     $('bAssay').textContent = S.broken ? 'Seal broken' : 'Assay';
+    const paintTips = {
+      f: 'Drag to lay floor: a room, or a passage one square wide. Shift-drag cuts it away again.',
+      x: 'Drag to cut floor back to rock. One click inside a room leaves a column.',
+      c: 'Drag over the ground that has fallen in.',
+      g: 'Click the squares that are iron grating.',
+      w: 'Drag over standing water.',
+      r: 'Drag over rubble.',
+      s: 'Drag from the head of the stair to its foot, on the sheet it goes down from.'
+    };
     const tips = {
-      draw: 'Drag to rule a box. Drag a box to move it, an edge to stretch it. Shift-drag lassoes.',
+      paint: paintTips[ed.brush()],
+      select: 'Drag to lasso; drag what is lassoed to move it. Double-click picks up a whole connected piece.',
       mouth: 'Click where the fissure marked ' + ed.glyph() + ' opens.',
       link: 'Click two mouths to join them as one fissure; click one twice to call it blind.',
       peg: 'Click where you drove peg ' + ed.pegNo() + '.',
       note: 'Click to write a note on the sheet.'
     };
-    $('tip').textContent = tips[ed.tool()];
+    $('tip').textContent = stk ? 'Drag to turn the stack about; the wheel zooms, Shift+wheel spreads the sheets. Pick a sheet or a tool to go back to drawing.' : tips[ed.tool()];
   }
   const glyphBox = $('glyphs');
   Wd.GLYPHS.forEach(function (g) {
@@ -488,12 +545,14 @@
     const b = e.target.closest('button');
     if (!b) return;
     const t = b.getAttribute('data-tool'), sh = b.getAttribute('data-sheet'), act = b.getAttribute('data-act');
-    if (t) ed.setTool(t, t === 'mouth' ? b.getAttribute('data-glyph') : t === 'peg' ? +$('pegNo').value : null);
-    else if (sh !== null) ed.setLayer(+sh);
+    if (t) ed.setTool(t, t === 'mouth' ? b.getAttribute('data-glyph') : t === 'peg' ? +$('pegNo').value : t === 'paint' ? b.getAttribute('data-brush') : null);
+    else if (sh !== null) { if (ed.stack()) ed.setStack(false); ed.setLayer(+sh); }
+    else if (act === 'stack') ed.setStack(!ed.stack());
     else if (act === 'undo') ed.undo();
     else if (act === 'del') ed.deleteSelection();
     else if (act === 'dup') ed.duplicateSelection();
     else if (act === 'flip') ed.flipSelection(e.shiftKey ? 'v' : 'h');
+    else if (act === 'all') ed.selectAllOnLayer();
     else if (act === 'ghost') { b.classList.toggle('on'); ed.setGhost(b.classList.contains('on')); }
     else if (act === 'assay') { if (!S.broken) assay(); }
     b.blur();
@@ -511,6 +570,12 @@
   });
   function nextLeg() { if (!cardOpen) setAuto(true, true); }
   $('bLook').onclick = function () { look(); this.blur(); };
+  [['bUp', 'lookUp'], ['bDown', 'lookDown']].forEach(function (t) {
+    const b = $(t[0]), off = function () { keys[t[1]] = false; };
+    b.addEventListener('pointerdown', function (e) { b.setPointerCapture(e.pointerId); keys[t[1]] = true; });
+    b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+    b.addEventListener('click', function () { b.blur(); });
+  });
   $('bChain').onclick = function () { chain(); this.blur(); };
   $('bPeg').onclick = function () { peg(); this.blur(); };
   $('bEye').onclick = function () { ex.firstPerson = !ex.firstPerson; this.blur(); };
@@ -524,6 +589,7 @@
   };
 
   const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  const LOOKMAP = { KeyR: 'lookUp', PageUp: 'lookUp', KeyF: 'lookDown', PageDown: 'lookDown' };
   window.addEventListener('keydown', function (e) {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (cardOpen) { if (e.key === 'Escape' || e.key === 'Enter' || e.code === 'KeyE') { e.preventDefault(); closeCard(); } return; }
@@ -533,23 +599,25 @@
     if (mod && e.code === 'KeyD') { e.preventDefault(); ed.duplicateSelection(); return; }
     if (mod) return;
     if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; if (ex.auto) setAuto(false); e.preventDefault(); return; }
+    if (LOOKMAP[e.code]) { keys[LOOKMAP[e.code]] = true; e.preventDefault(); return; }
     switch (e.code) {
       case 'Space': e.preventDefault(); if (!e.repeat) setAuto(!ex.auto); break;
       case 'KeyN': if (!e.repeat) nextLeg(); break;
-      case 'KeyF': ed.flipSelection(e.shiftKey ? 'v' : 'h'); break;
+      case 'KeyX': ed.flipSelection(e.shiftKey ? 'v' : 'h'); break;
       case 'KeyE': if (!e.repeat) look(); break;
       case 'KeyC': if (!e.repeat) chain(); break;
       case 'KeyM': if (!e.repeat) peg(); break;
       case 'KeyV': ex.firstPerson = !ex.firstPerson; break;
       case 'Delete': case 'Backspace': e.preventDefault(); ed.deleteSelection(); break;
-      case 'Escape': if (ex.peer) endPeer(); else if (ed.hasSelection()) ed.clearSelection(); else ed.setTool('draw'); break;
-      case 'Digit1': case 'Digit2': case 'Digit3': ed.setLayer(+e.code.slice(5) - 1); break;
+      case 'Escape': if (ex.peer) endPeer(); else if (ed.stack()) ed.setStack(false); else if (ed.hasSelection()) ed.clearSelection(); else ed.setTool('paint', 'f'); break;
+      case 'Digit1': case 'Digit2': case 'Digit3': if (ed.stack()) ed.setStack(false); ed.setLayer(+e.code.slice(5) - 1); break;
+      case 'KeyT': ed.setStack(!ed.stack()); break;
       case 'BracketLeft': ed.shiftSelection(-1); break;
       case 'BracketRight': ed.shiftSelection(1); break;
       case 'KeyH': case 'Slash': help(); break;
     }
   });
-  window.addEventListener('keyup', function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+  window.addEventListener('keyup', function (e) { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; if (LOOKMAP[e.code]) keys[LOOKMAP[e.code]] = false; });
   window.addEventListener('blur', function () { Object.keys(keys).forEach(function (k) { keys[k] = false; }); });
   window.addEventListener('resize', function () { view.resize(); ed.draw(); });
 
@@ -587,10 +655,11 @@
         if (ex.peer) ex.peer.t += dt;
       }
     }
+    tilt(dt);
     const c = curCell();
     const ty = Wd.floorY(ex.L, ex.x, ex.z) - (c && c.floor === 'water' ? 0.13 : 0);
     ex.y += (ty - ex.y) * Math.min(1, dt * 16);
-    view.update(dt, { x: ex.x, y: ex.y, z: ex.z, L: ex.L, heading: ex.heading, moving: ex.moving, peer: ex.peer ? ex.peer.pose : null, firstPerson: ex.firstPerson });
+    view.update(dt, { x: ex.x, y: ex.y, z: ex.z, L: ex.L, heading: ex.heading, pitch: ex.pitch, moving: ex.moving, peer: ex.peer ? ex.peer.pose : null, firstPerson: ex.firstPerson });
     compass();
     $('legNow').textContent = leg ? leg.dir + ' ' + Math.round(leg.paces) : '—';
     if (S.broken && (revealTick += dt) > 0.2) { revealTick = 0; ed.draw(); }

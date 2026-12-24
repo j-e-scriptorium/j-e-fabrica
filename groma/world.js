@@ -389,15 +389,16 @@
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (has((x + dx) + ',' + (y + dy))) return true;
     return false;
   }
-  /* map = { rects:[{l,x,y,w,h}], mouths:[{g,claim}] }, in paces from the way in.
+  /* map = { cells:[{ 'x,y': kind } per level], mouths:[{g,claim}] }, in paces from the way in.
+     Any kind of floor is ground; what kind is the surveyor's own business.
      Returns fractions in [0,1]; nothing here says *which* part is right. */
   function score(map) {
     let inter = 0, union = 0, recN = 0, recD = 0, precN = 0, precD = 0;
     for (let L = 0; L < NLEV; L++) {
       const T = truth[L], D = new Set();
-      map.rects.forEach(function (r) {
-        if (r.l !== L) return;
-        for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) D.add((x + start.x) + ',' + (y + start.y));
+      Object.keys((map.cells && map.cells[L]) || {}).forEach(function (k) {
+        const i = k.indexOf(',');
+        D.add((+k.slice(0, i) + start.x) + ',' + (+k.slice(i + 1) + start.y));
       });
       const hasT = function (k) { return T.cells.has(k) || T.opt.has(k); };
       const hasD = function (k) { return D.has(k); };
@@ -427,10 +428,9 @@
     return { plan: plan, fissures: fiss, total: 0.75 * plan + 0.25 * fiss, iou: iou, recall: rec, precision: prec };
   }
 
-  // Where a watcher's eye goes for each kind of thing worth looking into.
+  // Where the eye goes when it is put to the mouth of a fissure.
   function peerPose(poi) {
-    const c = poi.cell, fy = floorBase(c.L);
-    if (poi.kind === 'mouth') {
+    {
       const cr = crawls.find(function (k) { return k.ids.indexOf(poi.mouth.id) >= 0; });
       const first = cr.ids[0] === poi.mouth.id;
       const p0 = first ? cr.pts[0] : cr.pts[cr.pts.length - 1];
@@ -440,9 +440,6 @@
       const pos = [p0[0] + u[0] * 0.08, p0[1] + u[1] * 0.08, p0[2] + u[2] * 0.08];
       return { pos: pos, look: [pos[0] + u[0], pos[1] + u[1], pos[2] + u[2]], up: [0, 1, 0], fov: 34 };
     }
-    const t = poi.kind === 'brink' ? poi.hole : c;
-    const pos = [t.x + 0.5, fy + (poi.kind === 'brink' ? 0.25 : 0.95), t.y + 0.5];
-    return { pos: pos, look: [pos[0], pos[1] - 1, pos[2]], up: [0, 0, -1], fov: poi.kind === 'brink' ? 74 : 62 };
   }
 
   G.world = {

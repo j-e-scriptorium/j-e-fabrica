@@ -397,7 +397,8 @@
         const door = new T.Mesh(new T.PlaneGeometry(0.72, 1.25), new T.MeshBasicMaterial({ color: 0xe6efff, fog: false }));
         door.position.set(li.x, Wd.floorBase(li.L) + 0.625, li.cell.y + 1 - 0.012); door.rotation.y = facing('S');
         scene.add(door);
-        const halo = glow(col, 0.8, false); halo.position.set(li.x, li.y - 0.3, li.cell.y + 0.58); scene.add(halo);
+        // kept in the plane of the wall, so the eye can never stand inside it
+        const halo = glow(col, 0.9, false); halo.position.set(li.x, li.y - 0.35, li.cell.y + 1 - 0.03); scene.add(halo);
         return;
       }
       const s = glow(col, 0.62, false);
@@ -474,18 +475,44 @@
       figure.userData.lamp = lamp;
     })();
     scene.add(figure);
+    const figMats = [];
+    figure.traverse(function (o) { if (o.material) { o.material.userData.full = o.material.opacity; o.material.userData.wasClear = o.material.transparent; figMats.push(o.material); } });
+    let figShown = 1;
+    // the figure thins to nothing as the eye closes on it, so there is never a hat across the view
+    function showFigure(k) {
+      figure.visible = k > 0.02;
+      if (Math.abs(k - figShown) < 0.004) return;
+      figShown = k;
+      figMats.forEach(function (m) {
+        const clear = m.userData.wasClear || k < 0.999;
+        if (m.transparent !== clear) { m.transparent = clear; m.needsUpdate = true; }
+        m.opacity = m.userData.full * k;
+      });
+    }
 
     /* ---------- the eye ---------- */
 
-    let camYaw = 0, peerK = 0, lastPeer = null, time = 0, bob = 0, first = true;
-    const camPos = new T.Vector3(), camLook = new T.Vector3(), nPos = new T.Vector3(), nLook = new T.Vector3();
+    const ARM = 1.45, ELEV = 0.38, TILT = 0.26, EYE = 0.7;
+    let camYaw = 0, camPitch = 0, camT = 1, peerK = 0, lastPeer = null, time = 0, bob = 0, first = true;
+    const camPos = new T.Vector3(), camLook = new T.Vector3();
     const upV = new T.Vector3(0, 1, 0), tmpV = new T.Vector3();
-    function clear(L, x, z, cur) {
-      const r = 0.13;
-      return Wd.locate(L, x - r, z - r, cur) >= 0 && Wd.locate(L, x + r, z - r, cur) >= 0 &&
-        Wd.locate(L, x - r, z + r, cur) >= 0 && Wd.locate(L, x + r, z + r, cur) >= 0;
+    // is there open air for the eye at (x, y, z), for a walker on level L standing on `cur`?
+    function air(L, x, y, z, cur) {
+      const r = 0.12;
+      for (const k of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+        const qx = x + k[0], qz = z + k[1], cl = Wd.locate(L, qx, qz, cur);
+        let lo, hi;
+        if (cl >= 0) { lo = Wd.floorY(cl, qx, qz); hi = lo + CEIL; }
+        else {
+          const c = Wd.cell(L, Math.floor(qx), Math.floor(qz));
+          if (!c || !c.hole) return false;
+          hi = Wd.floorBase(L) + CEIL; lo = Wd.floorBase(L) - LEVEL_H;
+        }
+        if (y < lo + 0.1 || y > hi - 0.08) return false;
+      }
+      return true;
     }
-    /* st: { x, y, z, L, heading, moving, peer: pose|null, firstPerson } */
+    /* st: { x, y, z, L, heading, pitch, moving, peer: pose|null, firstPerson } */
     this.update = function (dt, st) {
       time += dt;
       const fy = st.y;
@@ -496,36 +523,31 @@
 
       let dy = st.heading - camYaw;
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      camYaw += dy * Math.min(1, dt * (first ? 100 : 5.5));
+      camYaw += dy * Math.min(1, dt * (first ? 100 : 6.5));
+      camPitch += ((st.pitch || 0) - camPitch) * Math.min(1, dt * (first ? 100 : 10));
       const fx = Math.sin(camYaw), fz = -Math.cos(camYaw);
-      let close = false;
-      if (st.firstPerson) {
-        nPos.set(st.x, fy + 0.7, st.z);
-        nLook.set(st.x + fx, fy + 0.66, st.z + fz);
-      } else {
+
+      // The eye rides an arm behind and a little above the walker's head. The arm shortens,
+      // never jumps, when there is rock behind; and it draws right in as the gaze tips far
+      // up or down, so that looking down a hole is looking down it and not at a hat.
+      const tip = Math.max(0, Math.min(1, (Math.abs(camPitch) - 0.2) / 0.45)), nearK = tip * tip * (3 - 2 * tip);
+      const arm = st.firstPerson ? 0 : ARM * (1 - nearK), e = camPitch - ELEV * (1 - nearK);
+      const ux = fx * Math.cos(e), uy = Math.sin(e), uz = fz * Math.cos(e);
+      const px = st.x, py = fy + EYE, pz = st.z;
+      let best = 1;
+      if (arm > 0.02) {
         const cur = Wd.cell(st.L, Math.floor(st.x), Math.floor(st.z));
-        let best = 0;
-        for (let t = 0.05; t <= 1.0001; t += 0.05) {
-          if (!clear(st.L, st.x - fx * 1.8 * t, st.z - fz * 1.8 * t, cur)) break;
+        best = 0;
+        for (let t = 0.04; t <= 1.0001; t += 0.04) {
+          if (!air(st.L, px - ux * arm * t, py - uy * arm * t, pz - uz * arm * t, cur)) break;
           best = t;
         }
-        if (best < 0.45) {
-          // back to a wall: no room to stand behind, so see with the walker's own eyes
-          close = true;
-          nPos.set(st.x, fy + 0.7, st.z);
-          nLook.set(st.x + fx, fy + 0.66, st.z + fz);
-        } else {
-          const cx = st.x - fx * 1.8 * best, cz = st.z - fz * 1.8 * best;
-          // behind on a stair the eye rides the slope with the walker
-          const cl = Wd.locate(st.L, cx, cz, cur);
-          const gy = cl >= 0 ? Wd.floorY(cl, cx, cz) : fy;
-          nPos.set(cx, Math.max(gy, fy - 0.9) + 0.75 + 0.42 * best, cz);
-          nLook.set(st.x + fx * 2.6, fy + 0.62, st.z + fz * 2.6);
-        }
       }
-      if (first) { camPos.copy(nPos); camLook.copy(nLook); first = false; }
-      camPos.lerp(nPos, Math.min(1, dt * 10));
-      camLook.lerp(nLook, Math.min(1, dt * 10));
+      if (first || best < camT) camT = best; else camT += (best - camT) * Math.min(1, dt * 3.2);
+      first = false;
+      const d = arm * camT, lp = camPitch - TILT * (d / ARM);
+      camPos.set(px - ux * d, py - uy * d, pz - uz * d);
+      camLook.set(camPos.x + fx * Math.cos(lp), camPos.y + Math.sin(lp), camPos.z + fz * Math.cos(lp));
 
       if (st.peer) lastPeer = st.peer;
       peerK += ((st.peer ? 1 : 0) - peerK) * Math.min(1, dt * 7);
@@ -541,8 +563,7 @@
         camera.position.copy(camPos); camera.up.copy(upV); camera.fov = 68; camera.lookAt(camLook);
       }
       camera.updateProjectionMatrix();
-      const gap = Math.hypot(camera.position.x - st.x, camera.position.z - st.z);
-      figure.visible = !st.firstPerson && k < 0.5 && !(close && gap < 0.9) && gap > 0.5;
+      showFigure(k > 0.5 ? 0 : Math.max(0, Math.min(1, (d - 0.55) / 0.35)));
 
       waterOff.value.set(time * 0.012, Math.sin(time * 0.5) * 0.02);
       flames.forEach(function (s, i) {

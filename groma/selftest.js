@@ -101,20 +101,21 @@ Wd.pois.forEach(function (p) { ok(Wd.reachable.has(key(p.cell)), 'poi out of rea
 
 // scoring
 (function () {
-  const empty = Wd.score({ rects: [], mouths: [] });
+  const blank = function () { const c = []; for (let L = 0; L < NLEV; L++) c.push({}); return c; };
+  const empty = Wd.score({ cells: blank(), mouths: [] });
   ok(empty.total === 0, 'empty plan scores nothing');
-  const rects = [], walked = [];
+  const all = blank(), walked = blank(), off = blank();
   for (let L = 0; L < NLEV; L++) Wd.truth[L].cells.forEach(function (w, k) {
-    const xy = k.split(',');
-    const r = { l: L, x: +xy[0] - Wd.start.x, y: +xy[1] - Wd.start.y, w: 1, h: 1 };
-    rects.push(r); if (w === 1) walked.push(r);
+    const xy = k.split(','), x = +xy[0] - Wd.start.x, y = +xy[1] - Wd.start.y;
+    all[L][x + ',' + y] = 'f';
+    if (w === 1) { walked[L][x + ',' + y] = 'f'; off[L][(x + 2) + ',' + y] = 'f'; }
   });
   const mouthsOk = Wd.GLYPHS.map(function (g) { return { g: g, claim: Wd.truthClaims[g] }; });
-  const perfect = Wd.score({ rects: rects, mouths: mouthsOk });
+  const perfect = Wd.score({ cells: all, mouths: mouthsOk });
   ok(Math.abs(perfect.total - 1) < 1e-9, 'perfect plan scores one, got ' + perfect.total);
-  const w = Wd.score({ rects: walked, mouths: [] });
+  const w = Wd.score({ cells: walked, mouths: [] });
   console.log('all walked ground, no fissures, nothing inferred:', (w.total * 100).toFixed(1) + '%', '(plan ' + (w.plan * 100).toFixed(1) + '%)');
-  const shifted = Wd.score({ rects: walked.map(function (r) { return Object.assign({}, r, { x: r.x + 2 }); }), mouths: [] });
+  const shifted = Wd.score({ cells: off, mouths: [] });
   console.log('the same, two paces off throughout:', (shifted.plan * 100).toFixed(1) + '% plan');
 })();
 
