@@ -2,10 +2,11 @@
    chooses to put on it. Nothing here knows where the walker is.
 
    The paper is a lattice of squares, one to the pace, on one sheet per level.
-   A square is rock until floor is laid on it. There are two gestures. A drag lays
-   floor. The other button — on one square, or dragged over several — asks what
-   should be there, and the answer is picked from a short menu at the pointer:
-   floor of a particular kind, rock again (a column, in a room), a mark, a peg. */
+   A square is rock until floor is laid on it. A click changes a square: rock to
+   floor, floor back to rock. A drag lays floor on every square it passes over, as
+   it passes. The other button — on one square, or dragged over several — asks
+   what should be there, and the answer is picked from a short menu at the pointer:
+   floor of a particular kind, rock again, a mark, a peg. */
 (function (root) {
   'use strict';
   const G = root.G, Wd = G.world;
@@ -128,15 +129,26 @@
     function span(d) {
       return { x0: Math.floor(Math.min(d.a.x, d.b.x)), x1: Math.floor(Math.max(d.a.x, d.b.x)), y0: Math.floor(Math.min(d.a.y, d.b.y)), y1: Math.floor(Math.max(d.a.y, d.b.y)) };
     }
-    // a drag lays plain floor on rock, and leaves alone what has already been given a kind
-    function paint(d) {
-      const r = span(d), C = cells(layer);
-      snapshot();
-      for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) {
-        const k = K(x, y);
-        if (d.erase) delete C[k]; else if (!C[k]) C[k] = 'f';
+    // A stroke: floor is laid (or, with Shift, cut away) on each square as the pointer crosses it.
+    // Squares that have been given a kind are left as they are.
+    function touch(d, x, y) {
+      const C = cells(layer), k = K(x, y);
+      if (d.erase ? !C[k] : !!C[k]) return;
+      if (!d.snap) { snapshot(); d.snap = true; }
+      if (d.erase) delete C[k]; else C[k] = 'f';
+      d.x0 = Math.min(d.x0, x); d.x1 = Math.max(d.x1, x); d.y0 = Math.min(d.y0, y); d.y1 = Math.max(d.y1, y);
+    }
+    function strokeTo(d, x, y) {
+      // every square between the last one and this, so a fast hand leaves no gaps
+      let cx = d.lx, cy = d.ly;
+      const dx = Math.abs(x - cx), dy = Math.abs(y - cy), sgx = cx < x ? 1 : -1, sgy = cy < y ? 1 : -1;
+      let err = dx - dy;
+      while (cx !== x || cy !== y) {
+        const e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; cx += sgx; } else if (e2 < dx) { err += dx; cy += sgy; }
+        touch(d, cx, cy);
       }
-      changed();
+      d.lx = x; d.ly = y;
     }
 
     /* ---------- carrying a selection ---------- */
@@ -186,10 +198,13 @@
         hooks.ui(); draw(); return;
       }
       if (selC.has(ck)) { drag = { kind: 'move', p: p, did: false }; return; }
-      // otherwise the drag lays floor; a bare click that only puts something away lays nothing
-      const quiet = was || selC.size + selP.size > 0;
+      // otherwise a stroke begins; a bare click that only puts something away changes nothing
+      const quiet = was || selC.size + selP.size > 0, gx = Math.floor(c.x), gy = Math.floor(c.y);
       if (quiet) { clearSel(); hooks.ui(); }
-      drag = { kind: 'paint', a: c, b: c, p: p, erase: e.shiftKey, quiet: quiet, did: false };
+      drag = { kind: 'stroke', erase: e.shiftKey, quiet: quiet, did: false, snap: false, sx: gx, sy: gy, lx: gx, ly: gy,
+        was: !!cells(layer)[ck], x0: gx, x1: gx, y0: gy, y1: gy };
+      // rock under the pointer becomes floor at once; floor waits to see whether this is a click or a drag
+      if (!quiet && (drag.erase || !drag.was)) touch(drag, gx, gy);
       draw();
     });
     canvas.addEventListener('pointermove', function (e) {
@@ -209,7 +224,13 @@
         iso.ox = drag.ox + p.x - drag.p.x; iso.oy = drag.oy + p.y - drag.p.y;
       } else if (drag.kind === 'pan') {
         view.cx = drag.cx - (p.x - drag.p.x) / view.s; view.cy = drag.cy - (p.y - drag.p.y) / view.s;
-      } else if (drag.kind === 'paint' || drag.kind === 'lasso') {
+      } else if (drag.kind === 'stroke') {
+        const gx = Math.floor(c.x), gy = Math.floor(c.y);
+        if (gx !== drag.lx || gy !== drag.ly) {
+          if (!drag.did) { drag.did = true; touch(drag, drag.sx, drag.sy); }
+          strokeTo(drag, gx, gy);
+        }
+      } else if (drag.kind === 'lasso') {
         drag.b = c; if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) > 4) drag.did = true;
       } else if (drag.kind === 'move') {
         const fine = selC.size === 0, q = fine ? 2 : 1;
@@ -238,7 +259,11 @@
       const d = drag; drag = null;
       if (!d) return;
       if (d.kind === 'orbit' || d.kind === 'slide') { canvas.style.cursor = 'grab'; return; }
-      if (d.kind === 'paint') { if (d.did || !d.quiet) paint(d); else draw(); }
+      if (d.kind === 'stroke') {
+        // a click on what was already floor takes it back to rock
+        if (!d.did && !d.quiet && !d.erase && d.was) { snapshot(); d.snap = true; delete cells(layer)[K(d.sx, d.sy)]; }
+        if (d.snap) changed(); else draw();
+      }
       else if (d.kind === 'ask') {
         let o = null, kind = d.id[0];
         eachPoint(function (q, id) { if (id === d.id) o = q; });
@@ -634,22 +659,14 @@
         ctx.fillStyle = 'rgba(242,234,214,0.9)'; ctx.fillRect(X, Y - 18, tw + 8, 16);
         ctx.fillStyle = INK; ctx.fillText(text, X + 4, Y - 4);
       };
-      if (drag && (drag.kind === 'paint' || drag.kind === 'lasso') && (drag.did || (drag.kind === 'paint' && !drag.quiet))) {
+      if (drag && drag.kind === 'lasso' && drag.did) {
         const q = span(drag), X = sx(q.x0), Y = sy(q.y0), W = (q.x1 - q.x0 + 1) * view.s, H = (q.y1 - q.y0 + 1) * view.s;
-        const size = (q.x1 - q.x0 + 1) + ' × ' + (q.y1 - q.y0 + 1);
-        if (drag.kind === 'lasso') {
-          ctx.fillStyle = 'rgba(31,95,191,0.10)'; ctx.fillRect(X, Y, W, H);
-          ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
-          label(size, X, Y);
-        } else if (drag.erase) {
-          ctx.fillStyle = 'rgba(242,234,214,0.85)'; ctx.fillRect(X, Y, W, H);
-          ctx.strokeStyle = RUST; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
-          label(size + '  cut', X, Y);
-        } else {
-          ctx.fillStyle = 'rgba(255,253,246,0.8)'; ctx.fillRect(X, Y, W, H);
-          ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(X, Y, W, H);
-          label(size, X, Y);
-        }
+        ctx.fillStyle = 'rgba(31,95,191,0.10)'; ctx.fillRect(X, Y, W, H);
+        ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
+        label((q.x1 - q.x0 + 1) + ' × ' + (q.y1 - q.y0 + 1), X, Y);
+      } else if (drag && drag.kind === 'stroke' && drag.did) {
+        // how far the stroke has run, in paces each way
+        label((drag.x1 - drag.x0 + 1) + ' × ' + (drag.y1 - drag.y0 + 1) + (drag.erase ? '  cut' : ''), sx(drag.x0), sy(drag.y0));
       } else if (!drag && hover && !target && !pointAt(hover)) {
         const c = toCell(hover);
         ctx.strokeStyle = 'rgba(43,33,24,0.5)'; ctx.lineWidth = 1.2;

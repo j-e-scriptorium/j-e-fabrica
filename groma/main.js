@@ -412,7 +412,7 @@
       '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; <kbd>N</kbd> has them walk one straight leg and stop, so the paper can keep up. Any walking key takes the reins back.</p>' +
       '<p><b>Measuring.</b> The field-book counts paces for each straight leg. On good floor a pace is one square of the paper. On rubble, in water and on stairs it is not. <kbd>C</kbd> throws the chain for an exact measure to the wall ahead — you have six throws.</p>' +
       '<p><b>Looking.</b> <kbd>R</kbd> looks up and <kbd>F</kbd> looks down; or drag on the view to turn your head. Down is how you see through a grate or over a brink; up, what is open above you. <kbd>E</kbd> examines what is at hand: reads a thing left behind, or gets down to put an eye to a fissure. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
-      '<p><b>Drawing.</b> The paper is squares, one to the pace, and there are two things to do to it. <b>Drag</b> to lay floor: a room, or a passage one square wide; the size shows as you drag. <b>Right-click</b> a square — or right-drag over several — and say from the little menu what is there: a column, a chasm, a grate, water, rubble, a stair, a fissure\'s mark, a peg, a note. Marks and pegs are dragged to move them; so is anything you have just right-dragged over. <kbd>Shift</kbd>-drag cuts floor away, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, the wheel zooms.</p>' +
+      '<p><b>Drawing.</b> The paper is squares, one to the pace. <b>Click</b> a square to make it floor; click it again to clear it. <b>Drag</b> to draw floor along the way the pointer goes; the paces it has run show beside it. <b>Right-click</b> a square — or right-drag over several — and say from the little menu what is there: floor, a column, a chasm, a grate, water, rubble, a stair, a fissure\'s mark, a peg, a note. Marks and pegs are dragged to move them; so is anything you have just right-dragged over. <kbd>Shift</kbd>-drag rubs floor out, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, the wheel zooms.</p>' +
       '<p><b>Sheets.</b> One sheet per level, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. <i>Stack</i> shows all three at once, one above another, to be turned about by dragging.</p>' +
       '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper where the mouth is; then right-click the mark and say which other mark it joins, or that it is blind.</p>' +
       '<p><b>The assay.</b> When you think the plan is true, carry it back to the way in and send it up to the assessor. He returns one figure and no reasons. You may go back down and mend the plan as often as you like.</p>' +
@@ -512,7 +512,7 @@
     $('bAssay').textContent = S.broken ? 'Seal broken' : 'Assay';
     $('tip').textContent = stk ? 'Drag to turn the stack about; the wheel zooms, Shift+wheel spreads the sheets.'
       : ed.hasSelection() ? 'Drag what is picked up to move it; right-click it for more; click elsewhere to put it down.'
-      : 'Drag to lay floor.  Right-click a square, or right-drag over several, for everything else.';
+      : 'Click a square to make it floor, again to clear it; drag to draw floor.  Right-click, or right-drag over several, for everything else.';
   }
 
   /* ---------- the menu at the pointer ---------- */

@@ -8,7 +8,7 @@ The walker goes by hand (`W` `A` `S` `D`), wanders on their own (`Space`), or wa
 
 The eye rides close behind the walker's head and shortens its arm when there is rock behind, without ever changing its line of sight. `R` and `F` (or a drag on the view) tip the gaze up and down: down through a grate or over a brink, up through whatever is open overhead. `E` reads a thing left behind, or gets down to a fissure at the foot of the wall.
 
-The paper has two gestures and almost no toolbar. A drag lays floor, in squares of one pace. The other mouse button — on one square, or dragged over several — opens a short menu at the pointer that asks what is there: a column (rock), a chasm, a grate, water, rubble, a stair, a fissure's mark, a peg, a note. Right-clicking a fissure's mark asks what it joins. Marks, pegs and whatever has just been right-dragged over are moved by dragging them. `Shift`-drag cuts floor away. *Stack* (`T`) shows the three sheets one above another, to be turned about, with stairs falling between them and claimed fissures drawn sheet to sheet.
+The paper has almost no toolbar. A click changes a square, rock to floor and back; a drag lays floor on each square it crosses, as it crosses it. The other mouse button — on one square, or dragged over several — opens a short menu at the pointer that asks what is there: a column (rock), a chasm, a grate, water, rubble, a stair, a fissure's mark, a peg, a note. Right-clicking a fissure's mark asks what it joins. Marks, pegs and whatever has just been right-dragged over are moved by dragging them. `Shift`-drag rubs floor out. *Stack* (`T`) shows the three sheets one above another, to be turned about, with stairs falling between them and claimed fissures drawn sheet to sheet.
 
 ## Files
 
