@@ -41,6 +41,7 @@
   const view = new G.View($('view'));
   const ed = new G.MapEd($('paper'), S.map, {
     change: save, ui: ui, focus: function () { $('noteIn').blur(); },
+    menu: function (d, at) { openMenu(d, at); }, dismiss: function () { return closeMenu(); },
     note: function (p, commit) {
       const el = $('noteIn');
       el.style.left = p.x + 'px'; el.style.top = (p.y - 12) + 'px'; el.style.display = 'block'; el.value = '';
@@ -411,9 +412,9 @@
       '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; <kbd>N</kbd> has them walk one straight leg and stop, so the paper can keep up. Any walking key takes the reins back.</p>' +
       '<p><b>Measuring.</b> The field-book counts paces for each straight leg. On good floor a pace is one square of the paper. On rubble, in water and on stairs it is not. <kbd>C</kbd> throws the chain for an exact measure to the wall ahead — you have six throws.</p>' +
       '<p><b>Looking.</b> <kbd>R</kbd> looks up and <kbd>F</kbd> looks down; or drag on the view to turn your head. Down is how you see through a grate or over a brink; up, what is open above you. <kbd>E</kbd> examines what is at hand: reads a thing left behind, or gets down to put an eye to a fissure. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
-      '<p><b>Drawing.</b> The paper is squares, one to the pace. With <i>Floor</i>, drag to lay a room or a passage; the size shows as you drag. <i>Rock</i> cuts floor away again — one click in a room is a column — and so does <kbd>Shift</kbd>-drag with any brush. <i>Chasm</i>, <i>Grate</i>, <i>Water</i>, <i>Rubble</i> and <i>Stair</i> lay floor of that kind; drag a stair from its head to its foot. <i>Select</i> lassoes ground and marks, which can then be dragged, copied (<kbd>Ctrl</kbd>+<kbd>D</kbd>), flipped (<kbd>X</kbd>), removed (<kbd>Delete</kbd>) or carried to the sheet above or below (<kbd>[</kbd> <kbd>]</kbd>); double-click picks up a whole connected piece. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes. Right-drag pans, the wheel zooms.</p>' +
+      '<p><b>Drawing.</b> The paper is squares, one to the pace, and there are two things to do to it. <b>Drag</b> to lay floor: a room, or a passage one square wide; the size shows as you drag. <b>Right-click</b> a square — or right-drag over several — and say from the little menu what is there: a column, a chasm, a grate, water, rubble, a stair, a fissure\'s mark, a peg, a note. Marks and pegs are dragged to move them; so is anything you have just right-dragged over. <kbd>Shift</kbd>-drag cuts floor away, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, the wheel zooms.</p>' +
       '<p><b>Sheets.</b> One sheet per level, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. <i>Stack</i> shows all three at once, one above another, to be turned about by dragging.</p>' +
-      '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper, then use <i>Link</i> to join the two you believe are one fissure (click one mouth twice to call it blind).</p>' +
+      '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper where the mouth is; then right-click the mark and say which other mark it joins, or that it is blind.</p>' +
       '<p><b>The assay.</b> When you think the plan is true, carry it back to the way in and send it up to the assessor. He returns one figure and no reasons. You may go back down and mend the plan as often as you like.</p>' +
       '</div><div class="row"><button data-act="close">Go down</button></div>', function () { S.helped = true; save(); });
   }
@@ -483,7 +484,6 @@
       const pz = Math.max(cz + 0.16, Math.min(cz + 0.84, ex.z + Math.sin(ex.heading) * 0.3));
       S.pegs.push({ n: n, L: ex.L, x: px, z: pz, y: Wd.floorY(ex.L, px, pz) });
       say('You drive peg ' + n + ' and light its candle-end.');
-      if (ed.tool() === 'peg') ed.setTool('peg', n);
     }
     view.setPegs(S.pegs); ui(); save();
   }
@@ -507,57 +507,95 @@
     $('bSatchel').textContent = 'Satchel · ' + found.size;
     $('bLook').classList.toggle('on', !!ex.peer);
     const stk = ed.stack();
-    document.querySelectorAll('#tools [data-tool]').forEach(function (b) {
-      const t = b.getAttribute('data-tool'), g = b.getAttribute('data-glyph'), br = b.getAttribute('data-brush');
-      b.classList.toggle('on', !stk && ed.tool() === t && (!g || ed.glyph() === g) && (!br || ed.brush() === br));
-      if (g) b.classList.toggle('placed', S.map.mouths.some(function (m) { return m.g === g; }));
-    });
     document.querySelectorAll('#tools [data-sheet]').forEach(function (b) { b.classList.toggle('on', !stk && +b.getAttribute('data-sheet') === ed.layer()); });
     $('bStack').classList.toggle('on', stk);
-    $('pegNo').value = ed.pegNo();
     $('bAssay').textContent = S.broken ? 'Seal broken' : 'Assay';
-    const paintTips = {
-      f: 'Drag to lay floor: a room, or a passage one square wide. Shift-drag cuts it away again.',
-      x: 'Drag to cut floor back to rock. One click inside a room leaves a column.',
-      c: 'Drag over the ground that has fallen in.',
-      g: 'Click the squares that are iron grating.',
-      w: 'Drag over standing water.',
-      r: 'Drag over rubble.',
-      s: 'Drag from the head of the stair to its foot, on the sheet it goes down from.'
-    };
-    const tips = {
-      paint: paintTips[ed.brush()],
-      select: 'Drag to lasso; drag what is lassoed to move it. Double-click picks up a whole connected piece.',
-      mouth: 'Click where the fissure marked ' + ed.glyph() + ' opens.',
-      link: 'Click two mouths to join them as one fissure; click one twice to call it blind.',
-      peg: 'Click where you drove peg ' + ed.pegNo() + '.',
-      note: 'Click to write a note on the sheet.'
-    };
-    $('tip').textContent = stk ? 'Drag to turn the stack about; the wheel zooms, Shift+wheel spreads the sheets. Pick a sheet or a tool to go back to drawing.' : tips[ed.tool()];
+    $('tip').textContent = stk ? 'Drag to turn the stack about; the wheel zooms, Shift+wheel spreads the sheets.'
+      : ed.hasSelection() ? 'Drag what is picked up to move it; right-click it for more; click elsewhere to put it down.'
+      : 'Drag to lay floor.  Right-click a square, or right-drag over several, for everything else.';
   }
-  const glyphBox = $('glyphs');
-  Wd.GLYPHS.forEach(function (g) {
-    const b = document.createElement('button');
-    b.textContent = g; b.setAttribute('data-tool', 'mouth'); b.setAttribute('data-glyph', g); b.title = 'Mark the mouth of fissure ' + g;
-    glyphBox.appendChild(b);
+
+  /* ---------- the menu at the pointer ---------- */
+  const menuEl = $('menu');
+  let menuOpen = false;
+  function closeMenu() {
+    if (!menuOpen) return false;
+    menuOpen = false; menuEl.classList.remove('on');
+    ed.closeMenu();
+    return true;
+  }
+  function openMenu(d, at) {
+    const btn = function (act, v, html, title, on) {
+      return '<button data-m="' + act + '" data-v="' + v + '"' + (title ? ' title="' + title + '"' : '') + (on ? ' class="on"' : '') + '>' + html + '</button>';
+    };
+    const row = function (label, items) {
+      items = items.filter(Boolean);
+      return items.length ? '<div class="mrow"><span class="ml">' + label + '</span><span class="mb">' + items.join('') + '</span></div>' : '';
+    };
+    const sw = function (k) { return '<i class="sw ' + k + '"></i>'; };
+    let html = '';
+    if (d.kind === 'square' || d.kind === 'region') {
+      const one = d.kind === 'square';
+      html += '<div class="mh">' + (one ? 'What is here?' : 'What is here? <small>' + d.w + ' × ' + d.h + '</small>') + '</div>';
+      // a single square is not offered what it already is
+      html += row('ground', [['f', 'Floor', 'Plain floor'], ['x', one ? 'Column' : 'Rock', one ? 'Solid rock: a column, if it stands in a room' : 'Cut back to solid rock'],
+        ['c', 'Chasm', 'Floor that has fallen in'], ['g', 'Grate', 'Iron grating in the floor'], ['w', 'Water', 'Standing water'], ['r', 'Rubble', 'Rubble underfoot']]
+        .map(function (t) { return one && d.cur === t[0] ? '' : btn('ground', t[0], sw(t[0]) + t[1], t[2]); }));
+      html += row('stair down', [['N', '↑'], ['E', '→'], ['S', '↓'], ['W', '←']].map(function (t) { return btn('ground', 's' + t[0], t[1] + ' ' + t[0], 'A stair that goes down toward the ' + t[0]); }));
+      if (one) {
+        html += row('fissure', Wd.GLYPHS.filter(function (g) { return d.placed.indexOf(g) < 0; }).map(function (g) { return btn('mouth', g, '<b>' + g + '</b>', 'The mouth of the fissure marked ' + g); }));
+        html += row('peg', S.pegs.map(function (q) { return q.n; }).filter(function (n) { return d.pegs.indexOf(n) < 0; }).sort().map(function (n) { return btn('peg', n, '▲ ' + n, 'Where you drove peg ' + n); }));
+        html += row('', [btn('note', '', 'Write a note…')]);
+      } else if (d.hasSel) {
+        html += row('these', [btn('dup', '', 'Copy'), btn('flip', 'h', 'Flip ↔'), btn('flip', 'v', 'Flip ↕'),
+          d.layer > 0 ? btn('shift', -1, 'To sheet ' + G.LAYER_NAME[d.layer - 1]) : '', d.layer < Wd.NLEV - 1 ? btn('shift', 1, 'To sheet ' + G.LAYER_NAME[d.layer + 1]) : '']);
+        html += '<div class="mf">or drag them to move them</div>';
+      }
+    } else if (d.kind === 'mouth') {
+      html += '<div class="mh">Fissure ' + d.g + '</div>';
+      html += row('joins', d.placed.filter(function (g) { return g !== d.g; }).map(function (g) { return btn('claim', g, '<b>' + g + '</b>', '', d.claim === g); })
+        .concat([btn('claim', 'blind', 'nothing — it is blind', '', d.claim === 'blind'), d.claim ? btn('claim', '', 'unsay') : '']));
+      html += row('', [btn('remove', '', 'Take the mark off')]);
+    } else {
+      html += '<div class="mh">' + (d.kind === 'peg' ? 'Peg ' + d.n : 'Note') + '</div>' + row('', [btn('remove', '', 'Take it off the sheet')]);
+    }
+    menuEl.innerHTML = html;
+    menuEl.classList.add('on'); menuOpen = true;
+    const r = menuEl.getBoundingClientRect();
+    menuEl.style.left = Math.max(6, Math.min(window.innerWidth - r.width - 6, at.x + 6)) + 'px';
+    menuEl.style.top = Math.max(6, Math.min(window.innerHeight - r.height - 6, at.y + 6)) + 'px';
+  }
+  menuEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  menuEl.addEventListener('click', function (e) {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const m = b.getAttribute('data-m'), v = b.getAttribute('data-v');
+    menuOpen = false; menuEl.classList.remove('on');
+    if (m === 'ground') ed.ground(v);
+    else if (m === 'mouth') ed.mark('mouth', v);
+    else if (m === 'peg') ed.mark('peg', +v);
+    else if (m === 'note') ed.note();
+    else if (m === 'claim') ed.claim(v);
+    else if (m === 'remove') ed.removeTarget();
+    else {
+      ed.closeMenu();
+      if (m === 'dup') ed.duplicateSelection(); else if (m === 'flip') ed.flipSelection(v); else if (m === 'shift') ed.shiftSelection(+v);
+    }
   });
+  window.addEventListener('pointerdown', function (e) {
+    if (menuOpen && !menuEl.contains(e.target) && e.target !== $('paper')) closeMenu();
+  }, true);
+
   $('tools').addEventListener('click', function (e) {
     const b = e.target.closest('button');
     if (!b) return;
-    const t = b.getAttribute('data-tool'), sh = b.getAttribute('data-sheet'), act = b.getAttribute('data-act');
-    if (t) ed.setTool(t, t === 'mouth' ? b.getAttribute('data-glyph') : t === 'peg' ? +$('pegNo').value : t === 'paint' ? b.getAttribute('data-brush') : null);
-    else if (sh !== null) { if (ed.stack()) ed.setStack(false); ed.setLayer(+sh); }
+    const sh = b.getAttribute('data-sheet'), act = b.getAttribute('data-act');
+    if (sh !== null) { if (ed.stack()) ed.setStack(false); ed.setLayer(+sh); }
     else if (act === 'stack') ed.setStack(!ed.stack());
     else if (act === 'undo') ed.undo();
-    else if (act === 'del') ed.deleteSelection();
-    else if (act === 'dup') ed.duplicateSelection();
-    else if (act === 'flip') ed.flipSelection(e.shiftKey ? 'v' : 'h');
-    else if (act === 'all') ed.selectAllOnLayer();
-    else if (act === 'ghost') { b.classList.toggle('on'); ed.setGhost(b.classList.contains('on')); }
     else if (act === 'assay') { if (!S.broken) assay(); }
     b.blur();
   });
-  $('pegNo').addEventListener('change', function () { ed.setTool('peg', Math.max(1, Math.min(NPEGS, +$('pegNo').value || 1))); this.blur(); });
   $('bAuto').onclick = function () { setAuto(!(ex.auto && !ex.one)); this.blur(); };
   $('bLeg').onclick = function () { nextLeg(); this.blur(); };
   $('bSpeed').onclick = function () { ex.speed = ex.speed === 0.5 ? 1 : ex.speed === 1 ? 2 : ex.speed === 2 ? 4 : 0.5; ui(); this.blur(); };
@@ -609,7 +647,7 @@
       case 'KeyM': if (!e.repeat) peg(); break;
       case 'KeyV': ex.firstPerson = !ex.firstPerson; break;
       case 'Delete': case 'Backspace': e.preventDefault(); ed.deleteSelection(); break;
-      case 'Escape': if (ex.peer) endPeer(); else if (ed.stack()) ed.setStack(false); else if (ed.hasSelection()) ed.clearSelection(); else ed.setTool('paint', 'f'); break;
+      case 'Escape': if (closeMenu()) break; if (ex.peer) endPeer(); else if (ed.stack()) ed.setStack(false); else ed.clearSelection(); break;
       case 'Digit1': case 'Digit2': case 'Digit3': if (ed.stack()) ed.setStack(false); ed.setLayer(+e.code.slice(5) - 1); break;
       case 'KeyT': ed.setStack(!ed.stack()); break;
       case 'BracketLeft': ed.shiftSelection(-1); break;

@@ -8,7 +8,7 @@ The walker goes by hand (`W` `A` `S` `D`), wanders on their own (`Space`), or wa
 
 The eye rides close behind the walker's head and shortens its arm when there is rock behind, without ever changing its line of sight. `R` and `F` (or a drag on the view) tip the gaze up and down: down through a grate or over a brink, up through whatever is open overhead. `E` reads a thing left behind, or gets down to a fissure at the foot of the wall.
 
-The paper is painted, not assembled. Each brush lays squares of one kind — floor, chasm, grate, water, rubble, stair — and the rock brush (or `Shift`-drag) cuts them away again, so a column is one click inside a room. The select tool lassoes ground and marks to be dragged, copied (`Ctrl`+`D`), flipped (`X`) or carried to another sheet (`[` `]`). *Stack* (`T`) shows the three sheets one above another, to be turned about, with stairs falling between them and claimed fissures drawn sheet to sheet.
+The paper has two gestures and almost no toolbar. A drag lays floor, in squares of one pace. The other mouse button — on one square, or dragged over several — opens a short menu at the pointer that asks what is there: a column (rock), a chasm, a grate, water, rubble, a stair, a fissure's mark, a peg, a note. Right-clicking a fissure's mark asks what it joins. Marks, pegs and whatever has just been right-dragged over are moved by dragging them. `Shift`-drag cuts floor away. *Stack* (`T`) shows the three sheets one above another, to be turned about, with stairs falling between them and claimed fissures drawn sheet to sheet.
 
 ## Files
 
@@ -16,8 +16,8 @@ The paper is painted, not assembled. Each brush lays squares of one kind — flo
 index.html     the page: layout, styles, the two panels and the cards
 world.js       the ground: the works as built, the slip that broke them, walking, seeing, scoring
 view3d.js      the left panel (three.js): geometry, light, the figure, the eye
-mapedit.js     the right panel: paper, brushes, selection, marks, links, pegs, notes, the stacked view, the unsealed overlay
-main.js        the surveyor: walking and wandering, the field-book, looking, pegs, chain, the assay
+mapedit.js     the right panel: paper, laying and cutting floor, what the pointer menu acts on, marks, pegs, notes, the stacked view, the unsealed overlay
+main.js        the surveyor: walking and wandering, the field-book, looking, pegs, chain, the pointer menu, the assay
 selftest.js    node selftest.js — checks the ground and the scorer
 vendor/        three.js r149 (MIT)
 ```

@@ -2,9 +2,10 @@
    chooses to put on it. Nothing here knows where the walker is.
 
    The paper is a lattice of squares, one to the pace, on one sheet per level.
-   A square is rock until something is painted on it: plain floor, or floor of a
-   particular kind (chasm, grate, water, rubble, stair). Painting rock cuts floor
-   away again, which is also how a column is put in a room. */
+   A square is rock until floor is laid on it. There are two gestures. A drag lays
+   floor. The other button — on one square, or dragged over several — asks what
+   should be there, and the answer is picked from a short menu at the pointer:
+   floor of a particular kind, rock again (a column, in a room), a mark, a peg. */
 (function (root) {
   'use strict';
   const G = root.G, Wd = G.world;
@@ -36,7 +37,8 @@
     const self = this, ctx = canvas.getContext('2d');
     const view = { cx: 0.5, cy: -8, s: 15 };
     const iso = { yaw: -0.62, tilt: 0.7, s: 10, gap: 7, ox: 0, oy: 0 };
-    let layer = 0, tool = 'paint', brush = 'f', stairDir = 'S', glyph = Wd.GLYPHS[0], pegNo = 1, armed = null, ghost = true, stack = false;
+    const ghost = true;
+    let layer = 0, stack = false, target = null;     // target: what the open menu is about
     let selC = new Set(), selP = new Set(), float = null, drag = null, hover = null;
     let w = 0, h = 0, dpr = 1, reveal = null, undo = [], noteBoxes = [];
     normalize(map);
@@ -44,21 +46,8 @@
     this.map = map;
     this.setMap = function (m) { map = self.map = normalize(m); clearSel(); undo = []; draw(); };
     this.layer = function () { return layer; };
-    this.setLayer = function (l) { layer = Math.max(0, Math.min(Wd.NLEV - 1, l)); clearSel(); armed = null; hooks.ui(); draw(); };
-    this.tool = function () { return tool; };
-    this.brush = function () { return brush; };
-    this.glyph = function () { return glyph; };
-    this.pegNo = function () { return pegNo; };
+    this.setLayer = function (l) { layer = Math.max(0, Math.min(Wd.NLEV - 1, l)); clearSel(); target = null; hooks.ui(); draw(); };
     this.stack = function () { return stack; };
-    this.setTool = function (t, arg) {
-      tool = t; armed = null;
-      if (t === 'paint' && arg) brush = arg;
-      if (t === 'mouth' && arg) glyph = arg;
-      if (t === 'peg' && arg) pegNo = arg;
-      if (stack) stack = false;
-      cursor(); hooks.ui(); draw();
-    };
-    this.setGhost = function (g) { ghost = g; draw(); };
     this.setReveal = function (r) { reveal = r; draw(); };     // r: { walker: fn -> {L,x,z,heading} } or null
     this.setStack = function (on) {
       stack = !!on; drag = null;
@@ -67,7 +56,7 @@
     };
     this.redraw = function () { draw(); };
 
-    function cursor() { canvas.style.cursor = stack ? 'grab' : tool === 'paint' ? 'crosshair' : tool === 'select' ? 'default' : 'pointer'; }
+    function cursor() { canvas.style.cursor = stack ? 'grab' : 'crosshair'; }
     function nextId() { map.seq = (map.seq || 0) + 1; return map.seq; }
     function changed() { hooks.change(); hooks.ui(); draw(); }
     function snapshot() { undo.push(JSON.stringify(map)); if (undo.length > 150) undo.shift(); }
@@ -77,7 +66,7 @@
       const m = JSON.parse(undo.pop());
       Object.keys(map).forEach(function (k) { delete map[k]; });
       Object.assign(map, m);
-      clearSel(); armed = null; drag = null; changed();
+      clearSel(); target = null; drag = null; changed();
     };
 
     /* ---------- paper coordinates ---------- */
@@ -139,19 +128,13 @@
     function span(d) {
       return { x0: Math.floor(Math.min(d.a.x, d.b.x)), x1: Math.floor(Math.max(d.a.x, d.b.x)), y0: Math.floor(Math.min(d.a.y, d.b.y)), y1: Math.floor(Math.max(d.a.y, d.b.y)) };
     }
-    // a stair runs down from where the stroke began to where it ended
-    function strokeDir(d) {
-      const dx = Math.floor(d.b.x) - Math.floor(d.a.x), dy = Math.floor(d.b.y) - Math.floor(d.a.y);
-      if (!dx && !dy) return stairDir;
-      return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
-    }
+    // a drag lays plain floor on rock, and leaves alone what has already been given a kind
     function paint(d) {
-      const r = span(d), C = cells(layer), b = d.erase ? 'x' : brush;
-      if (b === 's') stairDir = strokeDir(d);
-      const kind = b === 's' ? 's' + stairDir : b;
+      const r = span(d), C = cells(layer);
       snapshot();
       for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) {
-        if (b === 'x') delete C[K(x, y)]; else C[K(x, y)] = kind;
+        const k = K(x, y);
+        if (d.erase) delete C[k]; else if (!C[k]) C[k] = 'f';
       }
       changed();
     }
@@ -178,89 +161,43 @@
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (C[K(x, y)]) selC.add(K(x, y));
       eachPoint(function (o, id) { if (o.l === layer && o.x >= x0 && o.x <= x1 + 1 && o.y >= y0 && o.y <= y1 + 1) selP.add(id); });
     }
-    function selectRegion(cx, cy) {
-      const C = cells(layer);
-      clearSel();
-      if (!C[K(cx, cy)]) return;
-      const q = [[cx, cy]];
-      selC.add(K(cx, cy));
-      for (let i = 0; i < q.length; i++) {
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-          const nx = q[i][0] + d[0], ny = q[i][1] + d[1], k = K(nx, ny);
-          if (C[k] && !selC.has(k)) { selC.add(k); q.push([nx, ny]); }
-        });
-      }
-      eachPoint(function (o, id) {
-        if (o.l !== layer) return;
-        for (const ex of [-0.25, 0.25]) for (const ey of [-0.25, 0.25]) if (selC.has(K(Math.floor(o.x + ex), Math.floor(o.y + ey)))) selP.add(id);
-      });
-    }
-
     /* ---------- pointer ---------- */
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     canvas.addEventListener('pointerdown', function (e) {
       canvas.setPointerCapture(e.pointerId);
       hooks.focus();
-      const p = px(e), c = toCell(p);
+      const p = px(e), c = toCell(p), was = hooks.dismiss();
       if (stack) {
         drag = (e.button === 0 && !e.altKey) ? { kind: 'orbit', p: p, yaw: iso.yaw, tilt: iso.tilt } : { kind: 'slide', p: p, ox: iso.ox, oy: iso.oy };
         canvas.style.cursor = 'grabbing';
         return;
       }
-      if (e.button === 1 || e.button === 2 || e.altKey) { drag = { kind: 'pan', p: p, cx: view.cx, cy: view.cy }; return; }
-      if (tool === 'mouth' || tool === 'peg') {
-        snapshot();
-        let o;
-        if (tool === 'mouth') {
-          o = mouth(glyph);
-          if (!o) { o = { g: glyph, l: layer, x: 0, y: 0, claim: null }; map.mouths.push(o); }
-        } else {
-          o = map.pegs.find(function (q) { return q.n === pegNo; });
-          if (!o) { o = { n: pegNo, l: layer, x: 0, y: 0 }; map.pegs.push(o); }
-        }
-        o.l = layer; o.x = half(c.x); o.y = half(c.y);
-        drag = { kind: 'place', o: o };
-        changed(); return;
-      }
-      if (tool === 'link') {
-        const hit = markAt(p, true);
-        if (!hit || hit.kind !== 'm') { armed = null; draw(); return; }
-        const m = hit.o;
-        if (!armed) armed = m.g;
-        else if (armed === m.g) {
-          snapshot();
-          if (m.claim === 'blind') m.claim = null; else { unclaim(m); m.claim = 'blind'; }
-          armed = null; changed(); return;
-        } else { snapshot(); link(mouth(armed), m); armed = null; changed(); return; }
-        draw(); return;
-      }
-      if (tool === 'note') { hooks.note(p, function (text) {
-        if (!text) return;
-        snapshot(); map.notes.push({ id: nextId(), l: layer, x: half(c.x), y: half(c.y), text: text.slice(0, 48) }); changed();
-      }); return; }
-
-      // a mark, a peg or a note can be dragged whichever tool is in hand, and so can anything already picked up
-      const sel = tool === 'select' || e.ctrlKey || e.metaKey;
+      if (e.button === 1 || e.altKey) { drag = { kind: 'pan', p: p, cx: view.cx, cy: view.cy }; return; }
       const pid = pointAt(p), ck = K(Math.floor(c.x), Math.floor(c.y));
+      // the other button asks what should be here
+      if (e.button === 2 || e.ctrlKey || e.metaKey) {
+        drag = pid ? { kind: 'ask', id: pid } : { kind: 'lasso', a: c, b: c, p: p, did: false };
+        return;
+      }
+      // a mark, a peg or a note is dragged where it lies, and so is anything picked up
       if (pid) {
-        if (e.shiftKey && sel) { if (selP.has(pid)) selP.delete(pid); else selP.add(pid); }
-        else if (!selP.has(pid)) { clearSel(); selP.add(pid); }
-        drag = { kind: 'move', p: p, did: false };
+        if (!selP.has(pid)) { clearSel(); selP.add(pid); }
+        drag = { kind: 'move', p: p, did: false, lone: selC.size === 0 && selP.size === 1 };
         hooks.ui(); draw(); return;
       }
       if (selC.has(ck)) { drag = { kind: 'move', p: p, did: false }; return; }
-      if (sel) { drag = { kind: 'marquee', a: c, b: c, p: p, add: e.shiftKey, did: false }; return; }
-      if (selC.size || selP.size) { clearSel(); hooks.ui(); }
-      drag = { kind: 'paint', a: c, b: c, erase: e.shiftKey };
+      // otherwise the drag lays floor; a bare click that only puts something away lays nothing
+      const quiet = was || selC.size + selP.size > 0;
+      if (quiet) { clearSel(); hooks.ui(); }
+      drag = { kind: 'paint', a: c, b: c, p: p, erase: e.shiftKey, quiet: quiet, did: false };
       draw();
     });
     canvas.addEventListener('pointermove', function (e) {
       const p = px(e), c = toCell(p);
       hover = p;
       if (!drag) {
-        if (!stack && (tool === 'paint' || tool === 'select')) {
-          const over = selC.has(K(Math.floor(c.x), Math.floor(c.y))) || !!pointAt(p);
-          canvas.style.cursor = over ? 'move' : tool === 'paint' ? 'crosshair' : 'default';
+        if (!stack) {
+          canvas.style.cursor = (selC.has(K(Math.floor(c.x), Math.floor(c.y))) || pointAt(p)) ? 'move' : 'crosshair';
           draw();
         }
         return;
@@ -272,11 +209,7 @@
         iso.ox = drag.ox + p.x - drag.p.x; iso.oy = drag.oy + p.y - drag.p.y;
       } else if (drag.kind === 'pan') {
         view.cx = drag.cx - (p.x - drag.p.x) / view.s; view.cy = drag.cy - (p.y - drag.p.y) / view.s;
-      } else if (drag.kind === 'paint') {
-        drag.b = c;
-      } else if (drag.kind === 'place') {
-        drag.o.x = half(c.x); drag.o.y = half(c.y);
-      } else if (drag.kind === 'marquee') {
+      } else if (drag.kind === 'paint' || drag.kind === 'lasso') {
         drag.b = c; if (Math.hypot(p.x - drag.p.x, p.y - drag.p.y) > 4) drag.did = true;
       } else if (drag.kind === 'move') {
         const fine = selC.size === 0, q = fine ? 2 : 1;
@@ -290,27 +223,43 @@
       }
       draw();
     });
-    function release() {
+    function ask(e) {
+      hooks.ui(); draw();
+      const t = target, o = t.o || {}, r = t.rect;
+      hooks.menu({
+        kind: t.kind, g: o.g, n: o.n, claim: o.claim || null, layer: layer,
+        cur: t.kind === 'square' ? (cells(layer)[K(t.x, t.y)] || 'x') : null,
+        w: r ? r.x1 - r.x0 + 1 : 1, h: r ? r.y1 - r.y0 + 1 : 1,
+        placed: map.mouths.map(function (m) { return m.g; }), pegs: map.pegs.map(function (q) { return q.n; }),
+        hasSel: selC.size + selP.size > 0
+      }, { x: e.clientX, y: e.clientY });
+    }
+    function release(e) {
       const d = drag; drag = null;
       if (!d) return;
       if (d.kind === 'orbit' || d.kind === 'slide') { canvas.style.cursor = 'grab'; return; }
-      if (d.kind === 'paint') paint(d);
-      else if (d.kind === 'place') changed();
-      else if (d.kind === 'marquee') {
-        if (d.did) { const r = span(d); selectIn(r.x0, r.y0, r.x1, r.y1, d.add); }
-        else if (!d.add) clearSel();
-        hooks.ui(); draw();
-      } else if (d.kind === 'move' && d.did) { drop(); changed(); }
+      if (d.kind === 'paint') { if (d.did || !d.quiet) paint(d); else draw(); }
+      else if (d.kind === 'ask') {
+        let o = null, kind = d.id[0];
+        eachPoint(function (q, id) { if (id === d.id) o = q; });
+        if (!o) return;
+        clearSel();
+        target = { kind: kind === 'm' ? 'mouth' : kind === 'p' ? 'peg' : 'note', id: d.id, o: o };
+        ask(e);
+      } else if (d.kind === 'lasso') {
+        const cx = Math.floor(d.a.x), cy = Math.floor(d.a.y);
+        if (d.did) { const r = span(d); selectIn(r.x0, r.y0, r.x1, r.y1, false); target = { kind: 'region', rect: r }; }
+        else if (selC.has(K(cx, cy))) target = { kind: 'region', rect: null };
+        else { clearSel(); target = { kind: 'square', x: cx, y: cy, at: { x: half(d.a.x), y: half(d.a.y) } }; }
+        ask(e);
+      } else if (d.kind === 'move') {
+        if (d.did) { drop(); if (d.lone) clearSel(); changed(); }
+        else if (d.lone) { clearSel(); hooks.ui(); draw(); }
+      }
     }
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', release);
     canvas.addEventListener('pointerleave', function () { hover = null; if (!drag) draw(); });
-    canvas.addEventListener('dblclick', function (e) {
-      if (stack || tool !== 'select') return;
-      const c = toCell(px(e));
-      selectRegion(Math.floor(c.x), Math.floor(c.y));
-      hooks.ui(); draw();
-    });
     canvas.addEventListener('wheel', function (e) {
       e.preventDefault();
       const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
@@ -328,7 +277,62 @@
 
     /* ---------- commands ---------- */
     this.hasSelection = function () { return selC.size + selP.size > 0; };
-    this.clearSelection = function () { clearSel(); armed = null; hooks.ui(); draw(); };
+    this.clearSelection = function () { clearSel(); hooks.ui(); draw(); };
+
+    /* ---------- answers from the menu ---------- */
+    this.closeMenu = function () { if (target) { target = null; draw(); } };
+    // what the ground is: 'f' plain, 'x' rock, 'c' chasm, 'g' grate, 'w' water, 'r' rubble, 'sN'… a stair down to the N…
+    this.ground = function (kind) {
+      const t = target;
+      if (!t || (t.kind !== 'square' && t.kind !== 'region')) return;
+      snapshot();
+      const C = cells(layer), set = function (k) { if (kind === 'x') delete C[k]; else C[k] = kind; };
+      if (t.kind === 'square') set(K(t.x, t.y));
+      else if (t.rect) { for (let y = t.rect.y0; y <= t.rect.y1; y++) for (let x = t.rect.x0; x <= t.rect.x1; x++) set(K(x, y)); }
+      else selC.forEach(set);
+      clearSel(); target = null; changed();
+    };
+    this.mark = function (what, v) {
+      const t = target;
+      if (!t || t.kind !== 'square') return;
+      snapshot();
+      let o;
+      if (what === 'mouth') {
+        o = mouth(v);
+        if (!o) { o = { g: v, l: layer, x: 0, y: 0, claim: null }; map.mouths.push(o); }
+      } else {
+        o = map.pegs.find(function (q) { return q.n === v; });
+        if (!o) { o = { n: v, l: layer, x: 0, y: 0 }; map.pegs.push(o); }
+      }
+      o.l = layer; o.x = t.at.x; o.y = t.at.y;
+      target = null; changed();
+    };
+    this.note = function () {
+      const t = target;
+      if (!t || t.kind !== 'square') return;
+      target = null; draw();
+      hooks.note({ x: sx(t.at.x), y: sy(t.at.y) }, function (text) {
+        if (!text) return;
+        snapshot(); map.notes.push({ id: nextId(), l: layer, x: t.at.x, y: t.at.y, text: text.slice(0, 48) }); changed();
+      });
+    };
+    // what a fissure joins: another mark, 'blind', or '' to unsay it
+    this.claim = function (v) {
+      const t = target;
+      if (!t || t.kind !== 'mouth') return;
+      snapshot();
+      if (!v) unclaim(t.o);
+      else if (v === 'blind') { unclaim(t.o); t.o.claim = 'blind'; }
+      else if (mouth(v)) link(t.o, mouth(v));
+      target = null; changed();
+    };
+    this.removeTarget = function () {
+      const t = target;
+      if (!t || !t.id) return;
+      snapshot();
+      selP = new Set([t.id]); dropPoints();
+      clearSel(); target = null; changed();
+    };
     function dropPoints() {
       map.mouths.forEach(function (m) { if (selP.has('m:' + m.g)) unclaim(m); });
       map.mouths = map.mouths.filter(function (m) { return !selP.has('m:' + m.g); });
@@ -472,10 +476,10 @@
       outline(keys, function (k) { return !!C[k]; }, INK, 2.2);
     }
     function drawMouth(m, X, Y, faint) {
-      const on = selP.has('m:' + m.g) || armed === m.g;
+      const on = selP.has('m:' + m.g) || (target && target.o === m);
       ctx.globalAlpha = faint ? 0.45 : 1;
       ctx.beginPath(); ctx.arc(X, Y, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = armed === m.g ? '#f4c95d' : '#fffaf0'; ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.fill();
       ctx.lineWidth = on ? 2.5 : 1.5; ctx.strokeStyle = on ? BLUE : LAYER_INK[m.l]; ctx.stroke();
       ctx.fillStyle = INK; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(m.g, X, Y + 0.5);
@@ -614,32 +618,41 @@
         noteBoxes.push({ o: o, x: X - 3, y: Y - fs * 0.7, w: tw + 6, h: fs * 1.4 });
       });
 
+      // what the menu is asking about
+      if (target && target.kind === 'square') {
+        ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.strokeRect(sx(target.x), sy(target.y), view.s, view.s);
+      } else if (target && target.kind === 'region' && target.rect) {
+        const q = target.rect;
+        ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]);
+        ctx.strokeRect(sx(q.x0), sy(q.y0), (q.x1 - q.x0 + 1) * view.s, (q.y1 - q.y0 + 1) * view.s); ctx.setLineDash([]);
+      }
+
       // work in hand
-      if (drag && drag.kind === 'paint') {
-        const q = span(drag), b = drag.erase ? 'x' : brush, X = sx(q.x0), Y = sy(q.y0), W = (q.x1 - q.x0 + 1) * view.s, H = (q.y1 - q.y0 + 1) * view.s;
-        if (b === 'x') {
-          ctx.fillStyle = 'rgba(242,234,214,0.85)'; ctx.fillRect(X, Y, W, H);
-          ctx.strokeStyle = RUST; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
-        } else {
-          ctx.fillStyle = 'rgba(255,253,246,0.85)'; ctx.fillRect(X, Y, W, H);
-          if (b !== 'f') {
-            const kind = b === 's' ? 's' + strokeDir(drag) : b;
-            for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) feature(kind, sx(x), sy(y), view.s, x, y);
-          }
-          ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(X, Y, W, H);
-        }
-        const text = (q.x1 - q.x0 + 1) + ' × ' + (q.y1 - q.y0 + 1) + (b === 'x' ? '  cut' : b === 's' ? '  down to ' + strokeDir(drag) : '');
+      const label = function (text, X, Y) {
         ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
         const tw = ctx.measureText(text).width;
         ctx.fillStyle = 'rgba(242,234,214,0.9)'; ctx.fillRect(X, Y - 18, tw + 8, 16);
         ctx.fillStyle = INK; ctx.fillText(text, X + 4, Y - 4);
-      } else if (drag && drag.kind === 'marquee' && drag.did) {
-        const q = span(drag);
-        ctx.strokeStyle = BLUE; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-        ctx.strokeRect(sx(q.x0), sy(q.y0), (q.x1 - q.x0 + 1) * view.s, (q.y1 - q.y0 + 1) * view.s); ctx.setLineDash([]);
-      } else if (!drag && hover && tool === 'paint' && !pointAt(hover)) {
+      };
+      if (drag && (drag.kind === 'paint' || drag.kind === 'lasso') && (drag.did || (drag.kind === 'paint' && !drag.quiet))) {
+        const q = span(drag), X = sx(q.x0), Y = sy(q.y0), W = (q.x1 - q.x0 + 1) * view.s, H = (q.y1 - q.y0 + 1) * view.s;
+        const size = (q.x1 - q.x0 + 1) + ' × ' + (q.y1 - q.y0 + 1);
+        if (drag.kind === 'lasso') {
+          ctx.fillStyle = 'rgba(31,95,191,0.10)'; ctx.fillRect(X, Y, W, H);
+          ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
+          label(size, X, Y);
+        } else if (drag.erase) {
+          ctx.fillStyle = 'rgba(242,234,214,0.85)'; ctx.fillRect(X, Y, W, H);
+          ctx.strokeStyle = RUST; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(X, Y, W, H); ctx.setLineDash([]);
+          label(size + '  cut', X, Y);
+        } else {
+          ctx.fillStyle = 'rgba(255,253,246,0.8)'; ctx.fillRect(X, Y, W, H);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(X, Y, W, H);
+          label(size, X, Y);
+        }
+      } else if (!drag && hover && !target && !pointAt(hover)) {
         const c = toCell(hover);
-        ctx.strokeStyle = brush === 'x' ? RUST : 'rgba(43,33,24,0.55)'; ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(43,33,24,0.5)'; ctx.lineWidth = 1.2;
         ctx.strokeRect(sx(Math.floor(c.x)) + 0.5, sy(Math.floor(c.y)) + 0.5, view.s - 1, view.s - 1);
       }
 
