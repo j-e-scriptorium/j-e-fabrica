@@ -19,6 +19,7 @@ campus-magnus/              exhibit: Campus Magnus (the Plains peoples, 1700–1
 strata/                     exhibit: Strata (a where-and-when game)
 expansion-of-america/       exhibit: New States May Be Admitted (an epic of the map)
 five-amorous-videos/        exhibit: Five Amorous Videos (an essay in five films), with the films in media/
+groma/                      exhibit in progress: Groma (a ruin surveyed by hand); not yet in the catalogs
 ```
 
 Each exhibit is self-contained in its own folder (its own `index.html`, plus whatever data/scripts it needs) and gets a small "&larr; the Fabrica" link back to the homepage. Exhibits are otherwise free to have their own look and feel — the shell only wraps the homepage, the catalog and About pages, and an exhibit that is itself an essay, like `five-amorous-videos/`, which sets `<base href="../">` so that the shell's links resolve from its folder (and its other links and media paths are written from the site root).

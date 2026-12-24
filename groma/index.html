@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groma</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  :root { --rust: #9C4A2B; --paper: #f2ead6; --ink: #2b2118; --dark: #14110e; --gilt: #f4c95d; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--dark); color: var(--ink); font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+  button { font: inherit; cursor: pointer; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; background: #e7dcc0; border: 1px solid #b9a77f; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; margin: 0 1px; }
+
+  #bar { flex: none; display: flex; align-items: baseline; gap: 14px; padding: 6px 14px; background: var(--rust); color: #f5f5f0; }
+  #bar a { color: #f5f5f0; text-decoration: none; font-size: 13px; }
+  #bar a:hover { text-decoration: underline; }
+  #bar .title { font-variant: small-caps; letter-spacing: 0.08em; font-weight: bold; font-size: 17px; }
+  #bar .sub { font-style: italic; font-size: 13px; opacity: 0.85; }
+  #bar .right { margin-left: auto; display: flex; gap: 8px; }
+  #bar button { background: none; border: 1px solid rgba(245,245,240,0.5); color: #f5f5f0; border-radius: 3px; font-size: 12px; padding: 2px 9px; }
+  #bar button:hover { background: rgba(255,255,255,0.14); }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  #left { flex: 1.3; position: relative; min-width: 0; background: #000; }
+  #view { position: absolute; inset: 0; }
+  #view canvas { display: block; }
+  #compass { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(10,8,6,0.55); border: 1px solid rgba(239,230,208,0.25); border-radius: 3px; pointer-events: none; }
+  #controls { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 5px; }
+  #controls button { background: rgba(20,17,14,0.72); color: #efe6d0; border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; font-size: 12.5px; padding: 4px 10px; text-align: left; min-width: 104px; }
+  #controls button:hover { border-color: var(--gilt); }
+  #controls button.on { background: rgba(156,74,43,0.85); border-color: var(--gilt); }
+  #controls button small { opacity: 0.55; float: right; margin-left: 10px; font: 11px ui-monospace, Menlo, monospace; }
+  #book { position: absolute; left: 8px; bottom: 8px; min-width: 104px; background: rgba(20,17,14,0.72); border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; color: #efe6d0; padding: 6px 10px 7px; pointer-events: none; }
+  #book .hd { font-style: italic; font-size: 11px; opacity: 0.6; }
+  #legNow { font-size: 22px; color: var(--gilt); line-height: 1.25; font-variant-numeric: tabular-nums; }
+  #legs { list-style: none; margin: 2px 0 0; padding: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  #legs li { opacity: 0.85; }
+  #legs li:nth-child(n+4) { opacity: 0.55; }
+  #legs li:nth-child(n+7) { opacity: 0.3; }
+  #msg { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(560px, 62%); background: rgba(20,17,14,0.8); border: 1px solid rgba(239,230,208,0.3); border-radius: 3px; color: #efe6d0; font-style: italic; font-size: 14px; line-height: 1.45; padding: 7px 14px; text-align: center; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  #msg.on { opacity: 1; }
+
+  #right { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--paper); border-left: 3px solid #0a0806; }
+  #tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; padding: 6px 8px; background: #e4d9bd; border-bottom: 1px solid #b9a77f; }
+  #tools button { background: #f7f0de; border: 1px solid #b9a77f; border-radius: 3px; color: var(--ink); font-size: 13px; padding: 3px 8px; min-width: 28px; }
+  #tools button:hover { border-color: var(--rust); }
+  #tools button.on { background: var(--rust); border-color: var(--rust); color: #fff8e8; }
+  #tools button.placed:not(.on) { background: #d9cba4; }
+  #tools .sep { width: 1px; align-self: stretch; background: #b9a77f; margin: 0 3px; }
+  #tools .grp { display: flex; gap: 2px; align-items: center; }
+  #glyphs button { padding: 3px 0; width: 25px; min-width: 0; font-weight: bold; }
+  #pegNo { width: 38px; font: inherit; font-size: 13px; padding: 2px 3px; border: 1px solid #b9a77f; border-radius: 3px; background: #f7f0de; }
+  #tools .assay { margin-left: auto; background: var(--ink); color: #fff8e8; border-color: var(--ink); font-variant: small-caps; letter-spacing: 0.06em; padding: 3px 14px; }
+  #paperwrap { flex: 1; position: relative; min-height: 0; }
+  #paper { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  #noteIn { position: absolute; display: none; width: 190px; font: italic 13px Georgia, serif; padding: 2px 5px; border: 1px solid var(--rust); background: #fffdf6; }
+  #tip { flex: none; font-style: italic; font-size: 12.5px; color: #6b5a3c; padding: 4px 10px; background: #e4d9bd; border-top: 1px solid #b9a77f; min-height: 26px; }
+
+  #veil { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,6,4,0.72); z-index: 10; }
+  #veil.on { display: flex; }
+  #card { width: min(560px, 92vw); max-height: 88vh; overflow: auto; background: #f4ecd8; border: 1px solid #8a7850; box-shadow: 0 8px 40px rgba(0,0,0,0.6); padding: 22px 28px 18px; }
+  #card h2 { margin: 0 0 12px; font-weight: normal; font-style: italic; font-size: 21px; color: var(--rust); }
+  #card .leaf { white-space: pre-wrap; line-height: 1.6; font-size: 15px; }
+  #card .leaf.letter { font-style: italic; }
+  #card .leaf.carving { letter-spacing: 0.03em; }
+  #card .leaf.help { white-space: normal; font-size: 14px; }
+  #card .leaf.help p { margin: 0 0 9px; }
+  #card canvas { display: block; margin: 14px auto 0; max-width: 100%; border: 1px solid #6f6453; }
+  #card .figure { font-size: 62px; text-align: center; color: var(--rust); margin: 6px 0 10px; }
+  #card .figure small { font-size: 18px; font-style: italic; margin-left: 6px; color: var(--ink); }
+  #card .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  #card .row button, #card .list button { background: var(--rust); color: #fff8e8; border: 1px solid var(--rust); border-radius: 3px; padding: 5px 16px; font-size: 14px; }
+  #card .row button.quiet { background: none; color: var(--rust); }
+  #card .list { display: flex; flex-direction: column; gap: 6px; }
+  #card .list button { background: #fffaf0; color: var(--ink); border-color: #b9a77f; text-align: left; font-style: italic; }
+  #card .list button:hover { border-color: var(--rust); }
+</style>
+</head>
+<body>
+<header id="bar">
+  <a href="../index.html">&larr; the Fabrica</a>
+  <span class="title">Groma</span>
+  <span class="sub">a ruin, surveyed by hand</span>
+  <span class="right"><button id="bHelp">How it goes</button><button id="bNew">Begin again</button></span>
+</header>
+<main>
+  <section id="left">
+    <div id="view"></div>
+    <canvas id="compass" width="300" height="30"></canvas>
+    <div id="controls">
+      <button id="bAuto">▶ Wander</button>
+      <button id="bSpeed" title="How fast the surveyor wanders">1×</button>
+      <button id="bLook">Look closer <small>E</small></button>
+      <button id="bChain">Chain · 6</button>
+      <button id="bPeg">Peg · 9</button>
+      <button id="bSatchel">Satchel · 0</button>
+      <button id="bEye">Change eye <small>V</small></button>
+    </div>
+    <div id="book"><div class="hd">field-book · paces</div><div id="legNow">—</div><ol id="legs"></ol></div>
+    <div id="msg"></div>
+  </section>
+  <section id="right">
+    <div id="tools">
+      <button data-tool="draw" title="Rule, move and stretch boxes">▭ Pen</button>
+      <span class="sep"></span>
+      <span class="grp" id="glyphs"></span>
+      <button data-tool="link" title="Join two mouths as one fissure">Link</button>
+      <span class="sep"></span>
+      <span class="grp"><button data-tool="peg" title="Mark where a peg stands">▲ Peg</button><input id="pegNo" type="number" min="1" max="9" value="1" title="Which peg"></span>
+      <button data-tool="note" title="Write on the sheet">Note</button>
+      <span class="sep"></span>
+      <span class="grp"><button data-sheet="0" title="Sheet for the first level">I</button><button data-sheet="1" title="Sheet for the second level">II</button><button data-sheet="2" title="Sheet for the third level">III</button></span>
+      <button data-act="ghost" class="on" title="Show the other sheets through this one">Through</button>
+      <span class="sep"></span>
+      <button data-act="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button data-act="del" title="Remove what is selected (Delete)">Remove</button>
+      <button data-act="assay" id="bAssay" class="assay" title="Send the plan up to the assessor (from the way in)">Assay</button>
+    </div>
+    <div id="paperwrap"><canvas id="paper"></canvas><input id="noteIn" type="text" maxlength="48" placeholder="a note…"></div>
+    <div id="tip"></div>
+  </section>
+</main>
+<div id="veil"><div id="card"></div></div>
+<script src="vendor/three.min.js"></script>
+<script src="world.js"></script>
+<script src="view3d.js"></script>
+<script src="mapedit.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
