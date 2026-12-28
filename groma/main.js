@@ -6,6 +6,8 @@
   const $ = function (id) { return document.getElementById(id); };
   const SAVE = 'groma.v1', BASE = 2.5, NPEGS = 9, NCHAINS = 6, PITCH = 1.38;
   const ROSE = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const READINGS = 3;                  // how many times the assessor will read the plan
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
   const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 
   /* ---------- what is kept between sittings ---------- */
@@ -20,6 +22,8 @@
   let S;
   try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; }
   if (!S || S.v !== 1) S = fresh();
+  // a plan begun when readings were not counted keeps one in hand
+  if (!S.counted) { S.counted = true; if (S.assays.length >= READINGS) S.assays = S.assays.slice(-(READINGS - 1)); }
   const seen = new Set(S.seen), done = new Set(S.done), found = new Set(S.found), told = new Set(S.told);
   let saveTimer = null;
   function save() {
@@ -406,16 +410,26 @@
     }).join('') + '</div>' : '<div class="leaf">Chain, pegs, candle-ends, squared paper. Nothing yet that was not issued to you.</div>') +
       '<div class="row"><button data-act="close">Close it</button></div>');
   }
-  function help() {
+  // What has to be known before the first step, and no more.
+  function brief() {
     card('<h2>Groma</h2><div class="leaf help">' +
-      '<p>You have been sent down to survey a ruin. Nobody will tell you where you are. The paper on the right is blank, and stays blank until you rule something on it.</p>' +
+      '<p>You have been sent down to survey a ruin. Nothing will tell you where you are, and the paper on the right stays blank until you draw on it.</p>' +
+      '<p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk and turn; or press <kbd>Space</kbd> and let the surveyor wander while you draw. The field-book counts the paces of each straight leg, and a pace is one square of the paper.</p>' +
+      '<p><b>Drag</b> on the paper to draw floor. <b>Right-click</b> it for anything else.</p>' +
+      '<p>When the plan is as true as you can make it, carry it back here. The assessor will read it ' + NUM[READINGS] + ' times, and the last reading stands.</p>' +
+      '</div><div class="row"><button data-act="close">Go down</button><button data-act="help" class="quiet">The rest of it</button></div>', function () { S.helped = true; save(); });
+  }
+  function help() {
+    card('<h2>How it goes</h2><div class="leaf help">' +
+      '<p>You have been sent down to survey a ruin. Nobody will tell you where you are. The paper on the right is blank, and stays blank until you draw on it.</p>' +
       '<p><b>Walking.</b> <kbd>W</kbd><kbd>S</kbd> go, <kbd>A</kbd><kbd>D</kbd> turn (or the arrows). Or press <kbd>Space</kbd> and let the surveyor wander while you draw; <kbd>N</kbd> has them walk one straight leg and stop, so the paper can keep up. Any walking key takes the reins back.</p>' +
       '<p><b>Measuring.</b> The field-book counts paces for each straight leg. On good floor a pace is one square of the paper. On rubble, in water and on stairs it is not. <kbd>C</kbd> throws the chain for an exact measure to the wall ahead — you have six throws.</p>' +
       '<p><b>Looking.</b> <kbd>R</kbd> looks up and <kbd>F</kbd> looks down; or drag on the view to turn your head. Down is how you see through a grate or over a brink; up, what is open above you. <kbd>E</kbd> examines what is at hand: reads a thing left behind, or gets down to put an eye to a fissure. <kbd>M</kbd> drives a numbered peg with a candle-end where you stand, or pulls the one at your feet. A peg is the only proof that a place is the place you think it is, and the surveyor can be sent back to any peg, or to the way in, with <i>Walk to</i>.</p>' +
       '<p><b>Drawing.</b> The paper is squares, one to the pace. <b>Click</b> a square to make it floor; click it again to clear it. <b>Drag</b> to draw floor along the way the pointer goes; the paces it has run show beside it. <b>Right-click</b> a square — or right-drag over several — and say from the little menu what is there: floor, a column, a chasm, a grate, water, rubble, a stair, a fissure\'s mark, a peg, a note. Marks and pegs are dragged to move them; so is anything you have just right-dragged over. <kbd>Shift</kbd>-drag rubs floor out, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, the wheel zooms.</p>' +
       '<p><b>Sheets.</b> One sheet per level, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. <i>Stack</i> shows all three at once, one above another, to be turned about by dragging.</p>' +
       '<p><b>Fissures.</b> Each has a mark daubed over it. Put the mark on your paper where the mouth is; then right-click the mark and say which other mark it joins, or that it is blind.</p>' +
-      '<p><b>The assay.</b> When you think the plan is true, carry it back to the way in and send it up to the assessor. He returns one figure and no reasons. You may go back down and mend the plan as often as you like.</p>' +
+      '<p><b>The assay.</b> Carry the plan back to the way in and send it up. The assessor returns a figure for the whole, one for each sheet, and how many fissures are rightly joined — no reasons. He will read it ' + NUM[READINGS] + ' times, and the last reading stands.</p>' +
+      '<p><b>What he marks.</b> Where there is floor, and what the fissures join. Floor drawn where there is none counts against the plan as surely as floor left out, so a guess is a wager; ground you could not walk to, but have placed rightly, counts double. What kind of floor it is — water, rubble, a grate — he does not mark: that is for your own reasoning.</p>' +
       '</div><div class="row"><button data-act="close">Go down</button></div>', function () { S.helped = true; save(); });
   }
   // The assessor does not come down. The plan goes up to him, by the way it came in,
@@ -424,12 +438,15 @@
     const c = curCell(), st = Wd.start;
     return !!c && c.L === st.L && Math.abs(c.x - st.x) <= 2 && Math.abs(c.y - st.y) <= 2 && c.floor === 'flag';
   }
+  function left() { return Math.max(0, READINGS - S.assays.length); }
+  function rank(t) { return t < 30 ? 'not yet a plan' : t < 55 ? 'a sketch' : t < 75 ? 'a working plan' : t < 90 ? 'a fair plan' : t < 100 ? 'a true plan' : 'a plan to build from'; }
   function assay() {
+    if (!left()) { sealCard(); return; }
     if (!atWayIn()) { say('The assessor waits at the head of the stair. The plan has to be carried back to the way in.'); return; }
     const sc = Wd.score(S.map), q = function (v) { return Math.round(v * 20) * 5; };
-    const a = { t: q(sc.total) };
-    S.assays.push(a); save();
-    const n = S.assays.length, t = a.t;
+    const a = { t: q(sc.total), s: sc.sheets.map(q), j: sc.joined };
+    S.assays.push(a); save(); ui();
+    const n = S.assays.length, t = a.t, more = left();
     const remark = t < 30 ? 'He hands it back without comment.'
       : t < 55 ? '“There is a house in here somewhere,” he allows.'
       : t < 75 ? '“Sound in parts. Not the parts you would wish.”'
@@ -437,11 +454,15 @@
       : t < 100 ? '“I could find fault with it. I would have to look.”'
       : '“I have nothing to add.” He signs it.';
     const earlier = S.assays.slice(0, -1).map(function (x) { return x.t + '%'; }).join(', ');
-    card('<h2>The ' + (ORD[n - 1] || n + 'th') + ' assay</h2>' +
+    card('<h2>The ' + (ORD[n - 1] || n + 'th') + ' reading</h2>' +
       '<div class="leaf">The assessor walks your plan against the ground and finds it</div>' +
       '<div class="figure">' + t + '<small>% true</small></div>' +
-      '<div class="leaf">' + remark +
-      (earlier ? '<br><br><i>Earlier assays: ' + earlier + '.</i>' : '') + '</div>' +
+      '<div class="rank">' + rank(t) + '</div>' +
+      '<div class="parts">' + a.s.map(function (v, i) { return '<span>sheet ' + G.LAYER_NAME[i] + ' <b>' + v + '</b></span>'; }).join('') +
+      '<span>fissures <b>' + a.j + '</b> of ' + Wd.GLYPHS.length + '</span></div>' +
+      '<div class="leaf">' + remark + '<br><br><i>' +
+      (more ? 'He will read it ' + (more === 1 ? 'once more' : more === 2 ? 'twice more' : NUM[more] + ' times more') + '.' : 'That was the last reading, and it stands.') +
+      (earlier ? ' Earlier: ' + earlier + '.' : '') + '</i></div>' +
       '<div class="row"><button data-act="close">Back down</button>' +
       (S.broken ? '' : '<button data-act="seal" class="quiet">Break the seal</button>') + '</div>');
   }
@@ -455,6 +476,7 @@
     const act = b.getAttribute('data-act'), rd = b.getAttribute('data-read');
     if (rd) { read(Wd.finds.find(function (f) { return f.id === rd; })); return; }
     if (act === 'seal') { sealCard(); return; }
+    if (act === 'help') { S.helped = true; save(); help(); return; }
     if (act === 'break') { S.broken = true; ed.setReveal({ walker: walker }); save(); ui(); }
     closeCard();
   });
@@ -509,7 +531,8 @@
     const stk = ed.stack();
     document.querySelectorAll('#tools [data-sheet]').forEach(function (b) { b.classList.toggle('on', !stk && +b.getAttribute('data-sheet') === ed.layer()); });
     $('bStack').classList.toggle('on', stk);
-    $('bAssay').textContent = S.broken ? 'Seal broken' : 'Assay';
+    $('bAssay').textContent = S.broken ? 'Seal broken' : left() ? 'Assay · ' + left() : 'Break the seal';
+    $('bAssay').title = left() ? 'Send the plan up to the assessor, from the way in. He will read it ' + left() + ' more time' + (left() === 1 ? '' : 's') + '.' : 'The readings are spent. Lay the true plan over yours.';
     $('tip').textContent = stk ? 'Drag to turn the stack about; the wheel zooms, Shift+wheel spreads the sheets.'
       : ed.hasSelection() ? 'Drag what is picked up to move it; right-click it for more; click elsewhere to put it down.'
       : 'Click a square to make it floor, again to clear it; drag to draw floor.  Right-click, or right-drag over several, for everything else.';
@@ -707,7 +730,7 @@
   lastCell = curCell(); lastKey = lastCell ? Wd.key(lastCell) : '';
   if (lastCell) lookAbout(lastCell);
   book(); ui(); beckon();
-  if (!S.helped) help();
+  if (!S.helped) brief();
   requestAnimationFrame(frame);
 
   // a handle for the bench tests

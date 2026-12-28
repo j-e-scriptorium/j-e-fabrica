@@ -1,6 +1,6 @@
 # Groma
 
-A ruin surveyed by hand. The left panel is the ruin, walked in over-the-shoulder 3D; the right panel is squared paper that stays blank until the player rules something on it. Nothing tracks the walker's position. The plan is scored only on request, as a single figure, by an assessor who must be visited at the way in.
+A ruin surveyed by hand. The left panel is the ruin, walked in over-the-shoulder 3D; the right panel is squared paper that stays blank until the player rules something on it. Nothing tracks the walker's position. The plan is scored only on request, three times at most, by an assessor who must be visited at the way in; he returns a figure for the whole, one for each sheet, and a count of fissures rightly joined, and the last reading stands.
 
 Prototype. Mouse and keyboard; no build step.
 
@@ -26,7 +26,7 @@ vendor/        three.js r149 (MIT)
 
 `world.js` holds two storeys **as built**, in ASCII, each symmetric about the column x = 19. The present-day ruin is derived from them in code: every cell with x ≥ `FAULT_X` moves by `SLIP_Y` paces north and `SLIP_L` levels down. Everything authored — lamps, fissure mouths, things to find — is placed in as-built coordinates and carried with its block. Where the two blocks now happen to abut open-to-open, there is a way through; everywhere else the plane between them is rendered as one scored face of stone, its grooves pitched along the slip.
 
-The scorer (`score`) compares the squares the player has painted, measured in paces from the way in, with every open cell of the present-day ground, sheet by level. Any kind of floor counts as ground; the kind is not scored.
+The scorer (`score`) compares the squares the player has painted, measured in paces from the way in, with every open cell of the present-day ground, sheet by level. Any kind of floor counts as ground; the kind is not scored, and the player is told so.
 
 - half strict overlap (intersection over union), half a tolerant match that forgives one pace either way;
 - ground no walker can reach counts double;
@@ -44,7 +44,8 @@ The scorer (`score`) compares the squares the player has painted, measured in pa
 | `world.js` `score` | weights of plan against fissures, tolerance, weight of unreachable ground |
 | `main.js` `NCHAINS`, `NPEGS`, `BASE` | chain throws, pegs, walking speed |
 | `view3d.js` `ARM`, `ELEV`, `TILT` | how far behind the eye rides, how high, and how far it looks down |
-| `main.js` `assay` | rounding of the figure; where the assessor will receive it |
+| `main.js` `READINGS` | how many times the assessor will read the plan (the last reading stands) |
+| `main.js` `assay` | rounding of the figures; where the assessor will receive it |
 | `main.js` `lookAbout` | how far the wanderer sees (decides how much it bothers to walk) |
 
 ## Checking it

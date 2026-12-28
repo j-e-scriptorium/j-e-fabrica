@@ -394,38 +394,44 @@
      Returns fractions in [0,1]; nothing here says *which* part is right. */
   function score(map) {
     let inter = 0, union = 0, recN = 0, recD = 0, precN = 0, precD = 0;
+    const sheets = [];
+    const fig = function (i, u, rn, rd, pn, pd) {
+      const iou = u ? i / u : 0, rec = rd ? rn / rd : 0, prec = pd ? pn / pd : 0;
+      return { iou: iou, recall: rec, precision: prec, plan: (iou + ((rec + prec) ? 2 * rec * prec / (rec + prec) : 0)) / 2 };
+    };
     for (let L = 0; L < NLEV; L++) {
       const T = truth[L], D = new Set();
+      let i = 0, u = 0, rn = 0, rd = 0, pn = 0, pd = 0;
       Object.keys((map.cells && map.cells[L]) || {}).forEach(function (k) {
-        const i = k.indexOf(',');
-        D.add((+k.slice(0, i) + start.x) + ',' + (+k.slice(i + 1) + start.y));
+        const c = k.indexOf(',');
+        D.add((+k.slice(0, c) + start.x) + ',' + (+k.slice(c + 1) + start.y));
       });
       const hasT = function (k) { return T.cells.has(k) || T.opt.has(k); };
       const hasD = function (k) { return D.has(k); };
       T.cells.forEach(function (w, k) {
         const xy = k.split(',');
-        union += w; recD += w;
-        if (D.has(k)) inter += w;
-        if (near(hasD, +xy[0], +xy[1])) recN += w;
+        u += w; rd += w;
+        if (D.has(k)) i += w;
+        if (near(hasD, +xy[0], +xy[1])) rn += w;
       });
       D.forEach(function (k) {
         if (T.opt.has(k)) return;
         const xy = k.split(',');
-        precD += 1;
-        if (!T.cells.has(k)) union += 1;
-        if (near(hasT, +xy[0], +xy[1])) precN += 1;
+        pd += 1;
+        if (!T.cells.has(k)) u += 1;
+        if (near(hasT, +xy[0], +xy[1])) pn += 1;
       });
+      sheets.push(fig(i, u, rn, rd, pn, pd).plan);
+      inter += i; union += u; recN += rn; recD += rd; precN += pn; precD += pd;
     }
-    const iou = union ? inter / union : 0;
-    const rec = recD ? recN / recD : 0, prec = precD ? precN / precD : 0;
-    const f1 = (rec + prec) ? 2 * rec * prec / (rec + prec) : 0;
-    const plan = (iou + f1) / 2;
+    const all = fig(inter, union, recN, recD, precN, precD);
+    const iou = all.iou, rec = all.recall, prec = all.precision, plan = all.plan;
     let ok = 0;
     const claims = {};
     (map.mouths || []).forEach(function (m) { if (m.claim) claims[m.g] = m.claim; });
     GLYPHS.forEach(function (g) { if (claims[g] && claims[g] === truthClaims[g]) ok++; });
     const fiss = ok / GLYPHS.length;
-    return { plan: plan, fissures: fiss, total: 0.75 * plan + 0.25 * fiss, iou: iou, recall: rec, precision: prec };
+    return { plan: plan, fissures: fiss, joined: ok, total: 0.75 * plan + 0.25 * fiss, iou: iou, recall: rec, precision: prec, sheets: sheets };
   }
 
   // Where the eye goes when it is put to the mouth of a fissure.
